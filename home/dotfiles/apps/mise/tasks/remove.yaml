@@ -19,6 +19,21 @@
 # apps/mise/playbook.yaml directly, skipping the parent's pre_tasks). Defaulting
 # it to {} makes the check fail SAFE: with no index to prove ffmpeg is
 # unshared, the removal is skipped rather than assumed harmless.
+# whisperx was retired from the managed toolset on 2026-10-29. Run its removal
+# during upgrade as well as explicit teardown, before the config-driven install
+# step, so it cannot be reinstalled first on either macOS or Linux.
+- name: "Retire: check for topic-managed whisperx installs"
+  ansible.builtin.command: mise ls --installed pipx:whisperx
+  register: mise_whisperx_installed
+  changed_when: false
+  failed_when: false
+  tags: [upgrade]
+
+- name: "Retire: uninstall whisperx without touching shared ffmpeg"
+  ansible.builtin.command: mise uninstall --all pipx:whisperx
+  when: mise_whisperx_installed.stdout | trim | length > 0
+  tags: [upgrade]
+
 - name: "Remove: find other topics that require ffmpeg"
   ansible.builtin.set_fact:
     mise_ffmpeg_consumers: >-
