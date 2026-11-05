@@ -1,0 +1,22 @@
+home/dotfiles/apps/mise/topic.yml
+  s_77d3b692985a60::t_bd37d4b7dda477 6-17
+tests/topics/test_rust_ownership.py
+  s_77d3b692985a60::t_f20677c953609f 46-54,59-62,64-66,71-93,95
+  s_77d3b692985a60::t_3fcd9b5dff4ee2 1-45,55-58,63,67-70,94,96-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "177a394cb7e16f89988117dde5fc5494cc2e7d10",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
