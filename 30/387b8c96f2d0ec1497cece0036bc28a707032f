@@ -1,0 +1,24 @@
+"backlog/tasks/dot-282 - Add-a-rust-topic-that-installs-rustup.md"
+  s_77d3b692985a60::t_2722f36d363b3a 100
+  s_77d3b692985a60::t_11170168019113 4,9
+  s_77d3b692985a60::t_f50d062b7e5089 84-99,101
+"backlog/tasks/dot-281 - Switch-lychee-to-cargo-as-primary-with-aqua-fallback.md"
+  s_77d3b692985a60::t_9014bc2235b2b9 4,11
+  s_77d3b692985a60::t_5bccfe93f7bab8 69-70,72-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "30387b8c96f2d0ec1497cece0036bc28a707032f",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
