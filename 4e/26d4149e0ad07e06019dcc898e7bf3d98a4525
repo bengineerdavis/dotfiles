@@ -1,0 +1,28 @@
+"backlog/decisions/decision-1 - Provisioning-answers-shared-answers-machine-answers-in-machines.yml.md"
+  s_64c37cc93e90b2::t_50a4ddf89731a3 73-94
+docs/LAYOUT.md
+  s_64c37cc93e90b2::t_c8344d64ef94bc 94-137
+home/dotfiles/apps/loreai/README.md
+  s_64c37cc93e90b2::t_58632afeffb3b3 30-57,66-69,74-80
+  s_64c37cc93e90b2::t_c7488504f05261 81
+changelog.d/20261104_120000_loreai_provisioning_registry.md
+  s_64c37cc93e90b2::t_b6825de69a6b39 1-17
+docs/GLOSSARY.md
+  s_64c37cc93e90b2::t_3f5b6324e8730e 104-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4e26d4149e0ad07e06019dcc898e7bf3d98a4525",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
