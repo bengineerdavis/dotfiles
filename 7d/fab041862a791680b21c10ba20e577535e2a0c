@@ -1,0 +1,41 @@
+tests/topics/test_loreai_registry_answers.py
+  s_64c37cc93e90b2::t_0b7c6332b384ae 487
+  s_64c37cc93e90b2::t_e72d1b19c845e0 522-537,541-550
+  s_64c37cc93e90b2::t_69e0879d17e0d3 454-483,488
+  s_64c37cc93e90b2::t_4b7d7632ac7cc1 505-509
+  s_64c37cc93e90b2::t_a9109527ac87cc 451,538-540
+  s_64c37cc93e90b2::t_94fc644a5683b1 484-486
+  s_64c37cc93e90b2::t_5d585b87db3279 421-450
+  s_64c37cc93e90b2::t_8702ceeddece69 489-504,510-521
+  s_64c37cc93e90b2::t_a8cae32b29464a 416-420,452-453
+home/dotfiles/apps/loreai/tasks/prompts.yaml
+  s_64c37cc93e90b2::t_2bebeabcde65d2 256-258
+  s_64c37cc93e90b2::t_585e4456d4dabe 38-47
+  s_64c37cc93e90b2::t_ede9d6091bae01 32
+  s_64c37cc93e90b2::t_e8e49af72f266f 36
+  s_64c37cc93e90b2::t_50190e0d22ed87 15-31,34-35,48-49,51,53-54
+  s_64c37cc93e90b2::t_90add08ae56a2c 177
+  s_64c37cc93e90b2::t_57f81bd08a1d07 33,37,50,52,175-176,191-193,221-222
+  s_64c37cc93e90b2::t_3b976a846fba3c 223-226
+home/dotfiles/apps/loreai/tasks/registry-answers.yaml
+  s_64c37cc93e90b2::t_52ba4ab92ca6f0 76-77,82-84,103
+  s_64c37cc93e90b2::t_1db02320a9f80d 172-180
+  s_64c37cc93e90b2::t_3647baf74291d4 55-57
+  s_64c37cc93e90b2::t_29d3942a02fdbc 121-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7dfab041862a791680b21c10ba20e577535e2a0c",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
