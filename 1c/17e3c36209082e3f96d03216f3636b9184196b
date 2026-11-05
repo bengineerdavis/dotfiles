@@ -1,0 +1,41 @@
+.github/workflows/tests.yml
+  s_e782e2a56bddfd::t_cddb7c8c313ab5 49,55-72
+  s_e782e2a56bddfd::t_5e0ee8086222b6 1-48,50-54,73-97
+AGENTS.md
+  s_e782e2a56bddfd::t_54b3025b18ca4a 727-738
+tests/scripts/test_check_suite_baseline.py
+  s_e782e2a56bddfd::t_09e0d3cb7d05e7 51
+  s_3e96cef15ef9ec::t_3347d23c8a75db 1-50,52-79
+changelog.d/20261104_204500_bengineerdavis_ci-test-gate.md
+  s_e782e2a56bddfd::t_48cd98814ea141 1-4
+tests/scripts/test_ci_workflow.py
+  s_e782e2a56bddfd::t_d96465e8e9de17 33-35,54
+  s_e782e2a56bddfd::t_adaea2eea1fdff 16-32,36-53,55-73
+  s_e782e2a56bddfd::t_e28219827eb774 1-15
+scripts/check_suite_baseline.py
+  s_e782e2a56bddfd::t_650dc4abfad0bd 1-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1c17e3c36209082e3f96d03216f3636b9184196b",
+  "prompts": {},
+  "sessions": {
+    "s_3e96cef15ef9ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e55fc04daffeOCI4kGKTGHmmZL",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
