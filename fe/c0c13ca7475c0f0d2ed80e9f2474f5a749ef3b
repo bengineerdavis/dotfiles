@@ -1,0 +1,21 @@
+.github/workflows/tests.yml
+  s_77d3b692985a60::t_c3dc21fe2bfb62 93
+tests/scripts/test_ci_workflow.py
+  s_77d3b692985a60::t_105444bfef27cd 74-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fec0c13ca7475c0f0d2ed80e9f2474f5a749ef3b",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
