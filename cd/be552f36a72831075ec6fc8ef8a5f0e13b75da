@@ -1,0 +1,21 @@
+home/dotfiles/config/repos.yaml
+  s_64c37cc93e90b2::t_b98462d1221b67 46-48
+docs/LAYOUT.md
+  s_64c37cc93e90b2::t_b98462d1221b67 163-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cdbe552f36a72831075ec6fc8ef8a5f0e13b75da",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
