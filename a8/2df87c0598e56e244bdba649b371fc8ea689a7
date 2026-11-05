@@ -1,0 +1,24 @@
+home/.chezmoidata/opencode.yaml
+  s_64c37cc93e90b2::t_37d015aec36eac 90-91
+  s_64c37cc93e90b2::t_5bc18eec1dffae 85-89
+home/.chezmoidata/uv.yaml
+  s_64c37cc93e90b2::t_9a0f4b5154b6ab 14-18,20
+tests/topics/test_opencode_config_layers.py
+  s_64c37cc93e90b2::t_6611e43e4f9cca 191,206,267,286,306,328,377,426,472,512
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a82df87c0598e56e244bdba649b371fc8ea689a7",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
