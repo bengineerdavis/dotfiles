@@ -1,0 +1,36 @@
+tests/backlog/test_queue_integrity.py
+  s_e782e2a56bddfd::t_7133c97250d1e3 88-124
+  s_e782e2a56bddfd::t_57262a46fd185b 86-87
+"backlog/decisions/decision-2 - codex-routes-through-the-Lore-gateway-DOT-104-premise-retired.md"
+  s_e782e2a56bddfd::t_9e910cc2289d12 27,94
+"backlog/decisions/decision-3 - VM-verify-config-and-symlink-deployments-before-apply-merge-and-PR-gates.md"
+  s_e782e2a56bddfd::t_ade74fb1e26737 2
+"backlog/tasks/dot-271 - Build-the-VM-verified-config-gate-pre-PR-and-CI-enforcement-for-destabilizing-global-config-changes.md"
+  s_e782e2a56bddfd::t_d382f946c53734 8,14
+"backlog/tasks/dot-272 - Verify-managed-symlinks-resolve-after-payload-or-path-changes-in-the-VM-gate.md"
+  s_e782e2a56bddfd::t_2def849e520f06 7,13
+"backlog/tasks/dot-273 - Wire-the-post-apply-post-pull-verification-hook-for-chezmoi-apply-and-chezmoi-update.md"
+  s_e782e2a56bddfd::t_d5d21e4c03caeb 8,14
+"backlog/tasks/dot-274 - Consolidate-opencode.json-and-opencode.jsonc-to-one-config-file-defaulting-to-opencode.json.md"
+  s_e782e2a56bddfd::t_fe1e8fbc596ce8 8,19
+"backlog/tasks/dot-275 - Define-what-an-incident-is-via-code-review-or-design-review.md"
+  s_e782e2a56bddfd::t_a066eedd030416 7,13,21
+"backlog/tasks/dot-276 - Deploy-the-mise-global-config-as-a-chezmoi-managed-copy.md"
+  s_e782e2a56bddfd::t_52f9564f0919fe 14,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "80e883adf764d2f65b3e1db8b2193bdadbaf6e03",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
