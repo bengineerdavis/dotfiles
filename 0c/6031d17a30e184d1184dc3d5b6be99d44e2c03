@@ -1,0 +1,23 @@
+.lore.md
+  s_77d3b692985a60::t_ed3220f6d8094e 13-15,22-27,43,52,63-65,69-71,95-97,99,104-106,117,125-127,129-132,138,227-229,270,314-316,355-357,361-363,397-398
+  s_77d3b692985a60::t_0dc8913dba3b3e 399,470,473,487,496,514,547,562,613
+"backlog/drafts/draft-16 - Decide-the-Python-version-matrix-for-the-test-suite.md"
+  s_77d3b692985a60::t_73f3b43c776a52 22,37,53,116
+  s_77d3b692985a60::t_8d5995e48e9e7a 1-21,23-36,38-52,54-115,117-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0c6031d17a30e184d1184dc3d5b6be99d44e2c03",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
