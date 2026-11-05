@@ -1,0 +1,23 @@
+changelog.d/20261104_173000_bengineerdavis_mise-rust-ownership.md
+  s_77d3b692985a60::t_59016006766a68 1-9
+docs/TOPIC-RECIPES.md
+  s_77d3b692985a60::t_7442d71c86dbf3 91-104
+home/dotfiles/apps/mise/README.md
+  s_77d3b692985a60::t_46c252cdc63753 7-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a117001df6217a43993f739b53639e16c6fc59eb",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
