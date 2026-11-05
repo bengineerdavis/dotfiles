@@ -1,0 +1,21 @@
+tests/pii_redactor/test_pii_redactor_llm.py
+  s_566cc3694c6f58::t_4e5d8b23f4d49e 37-47
+tests/clipped/test_clipped_no_hang.py
+  s_566cc3694c6f58::t_a46062aec5025e 17,68,108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ad94b3b3f524dd1ca986270aec8a81494d4a68c",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
