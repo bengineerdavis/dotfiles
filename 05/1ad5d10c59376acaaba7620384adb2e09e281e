@@ -1,0 +1,21 @@
+tests/test_python_floors.py
+  s_e782e2a56bddfd::t_62217671e1dc08 65-67,73
+  s_e782e2a56bddfd::t_a276653b46fbbb 68-72
+  s_e782e2a56bddfd::t_dc5c16cb14b5c9 74,78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "051ad5d10c59376acaaba7620384adb2e09e281e",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
