@@ -1,0 +1,19 @@
+"backlog/tasks/dot-98 - uv-work-machine-capture-flag-this-Mac-and-capture-the-private-index.md"
+  s_64c37cc93e90b2::t_10753962c9f121 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "385ddd2e4b7da73a368e0bd7332c15f0216e8603",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
