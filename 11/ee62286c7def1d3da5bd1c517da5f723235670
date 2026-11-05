@@ -1,0 +1,27 @@
+scripts/check-docs-links.py
+  s_77d3b692985a60::t_7bfe31a7fa9e43 135
+smartparts/python/interactive_setup.py
+  s_77d3b692985a60::t_7bfe31a7fa9e43 111,202,245
+scripts/check_merge_gates.py
+  s_77d3b692985a60::t_7bfe31a7fa9e43 136
+tests/merge_gates/test_real_managed.py
+  s_77d3b692985a60::t_7bfe31a7fa9e43 45
+pyproject.toml
+  s_77d3b692985a60::t_7bfe31a7fa9e43 34-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11ee62286c7def1d3da5bd1c517da5f723235670",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
