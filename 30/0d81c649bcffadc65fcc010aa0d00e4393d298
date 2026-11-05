@@ -1,0 +1,19 @@
+"backlog/tasks/dot-296 - Make-the-Xcode-CLI-Tools-prerequisite-usable-unattended.md"
+  s_77d3b692985a60::t_544367a5d2988c 1-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "300d81c649bcffadc65fcc010aa0d00e4393d298",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
