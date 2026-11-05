@@ -1,0 +1,22 @@
+pyproject.toml
+  s_1bccdaaa83738d::t_d95ccd424752f5 118-119
+tools/skill-trust/pyproject.toml
+  s_1bccdaaa83738d::t_800352370d1f49 47-48
+  s_1bccdaaa83738d::t_51e023b36f8a9d 21-46,49-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d699c09c659b3f0fb5bbc2f8ccd96b83b869838b",
+  "prompts": {},
+  "sessions": {
+    "s_1bccdaaa83738d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562150efffdhvBQesuEGPQC3V",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
