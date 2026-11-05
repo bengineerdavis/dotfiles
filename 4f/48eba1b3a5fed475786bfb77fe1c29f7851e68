@@ -1,0 +1,14 @@
+.lore.md
+  h_3789f648fd203c 43,54-56,80-82,89-91,95-102,129,132,161-163,215-223,254-256,269-270,278-280,312,337-339,352-353,379-381,385-387,445-447,457-462,499,597-605
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f48eba1b3a5fed475786bfb77fe1c29f7851e68",
+  "prompts": {},
+  "humans": {
+    "h_3789f648fd203c": {
+      "author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
