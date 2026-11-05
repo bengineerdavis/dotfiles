@@ -1,0 +1,25 @@
+home/dotfiles/machines.yml
+  s_64c37cc93e90b2::t_a4dc78096d59b7 1,3-6,8-15,17-19,21-30,32-37
+tests/topics/test_machines_registry_data.py
+  s_64c37cc93e90b2::t_9a957d9c845778 75-80
+  s_64c37cc93e90b2::t_b5a9b47ba0008d 63
+  s_64c37cc93e90b2::t_d0e4c7ece38ee4 1-62,64-74
+home/dotfiles/config/repos.yaml
+  s_64c37cc93e90b2::t_7b3cc5ebb41173 42-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fb9f214a79ce45014d194296a774414332126b7",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
