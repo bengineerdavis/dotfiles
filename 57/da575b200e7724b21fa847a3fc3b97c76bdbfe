@@ -1,0 +1,21 @@
+"backlog/tasks/dot-171 - G2-document-and-establish-the-catalogue-and-machine-file-contract.md"
+  s_64c37cc93e90b2::t_4f3b3dbd406a18 43-62
+"backlog/tasks/task-242 - Wire-provisioning-answers-into-machines.yml-loreai-pilot.md"
+  s_64c37cc93e90b2::t_40a701ae4ec6a7 23-24,32-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "57da575b200e7724b21fa847a3fc3b97c76bdbfe",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
