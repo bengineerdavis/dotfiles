@@ -1,0 +1,19 @@
+"backlog/drafts/draft-17 - Decide-how-far-to-restructure-the-agent-steering-files.md"
+  s_77d3b692985a60::t_5627ddc9a0952c 1-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1eaaa4e862414f5a5b5cf9fa99f63012ad46c9af",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
