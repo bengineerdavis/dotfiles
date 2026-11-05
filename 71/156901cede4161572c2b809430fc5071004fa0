@@ -1,0 +1,29 @@
+scripts/check-docs-links.py
+  s_77d3b692985a60::t_685c7d33be04ce 95-102,106,120-134,136-146
+  s_77d3b692985a60::t_05e91271fad7fa 31-50
+  s_77d3b692985a60::t_f81d73c5ae117d 181-194
+  s_77d3b692985a60::t_4b1a33f45ef377 135,147
+tests/hooks/test_docs_link_checker.py
+  s_77d3b692985a60::t_a92bbab51d000d 186-188
+  s_77d3b692985a60::t_a84860c7f5055b 142-144,148-149,158
+  s_77d3b692985a60::t_bf8ddb2550ba34 114-141,145-147,150-157,159-164
+  s_77d3b692985a60::t_909e45a152076a 165,184
+docs/LINK-CHECKING.md
+  s_77d3b692985a60::t_e3f96ac95f61a9 123-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71156901cede4161572c2b809430fc5071004fa0",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
