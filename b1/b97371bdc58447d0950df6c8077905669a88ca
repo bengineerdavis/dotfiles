@@ -1,0 +1,33 @@
+docs/CROSS-PLATFORM.md
+  s_77d3b692985a60::t_292b87bd7b3f36 3-19,22-25
+  s_77d3b692985a60::t_d7725f233b4b31 20-21,26-28
+  s_64c37cc93e90b2::t_7aa9248b0d7f3b 1-2
+docs/TESTING.md
+  s_77d3b692985a60::t_97a420d514081a 1-110
+docs/TRUST-LADDER.md
+  s_77d3b692985a60::t_5e8ad146f0c75a 1-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b1b97371bdc58447d0950df6c8077905669a88ca",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
