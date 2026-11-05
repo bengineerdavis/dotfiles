@@ -1,0 +1,27 @@
+home/dotfiles/apps/loreai/tasks/registry-answers.yaml
+  s_64c37cc93e90b2::t_37eb7fdc80a860 1-183
+home/dotfiles/apps/loreai/templates/loreai-env.zsh.j2
+  s_64c37cc93e90b2::t_8725e9a4628976 1,3-10
+home/dotfiles/apps/loreai/defaults/main.yaml
+  s_64c37cc93e90b2::t_8725e9a4628976 43-48
+home/dotfiles/apps/loreai/tasks/prompts.yaml
+  s_64c37cc93e90b2::t_8725e9a4628976 15-81,175-181,191-194,201-202,204,213,221-227,237,256-258
+tests/topics/test_loreai_registry_answers.py
+  s_64c37cc93e90b2::t_37eb7fdc80a860 1-521
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "87e7883e73ac32489d914bf9bc3a1d24db64f142",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
