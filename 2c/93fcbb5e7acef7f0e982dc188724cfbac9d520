@@ -1,0 +1,31 @@
+tests/chezmoi/test_czd_drift_status.py
+  s_e8a664eefbb83b::t_c9c63f095c8dec 132-158
+home/bin/executable_czd
+  s_e8a664eefbb83b::t_ee3fc170517606 18-19
+  s_e8a664eefbb83b::t_825ff21ceae97c 61-67
+  s_566cc3694c6f58::t_c000fd5e8d4655 68-70,72-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2c93fcbb5e7acef7f0e982dc188724cfbac9d520",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
