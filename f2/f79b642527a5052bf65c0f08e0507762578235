@@ -1,0 +1,21 @@
+AGENTS.md
+  s_77d3b692985a60::t_0a9ecb3f312a0b 575-578,580,582-585,590-593,597-603,745-769,796-799,801-803,868-869,876-878
+docs/README.md
+  s_77d3b692985a60::t_ab87e0200a3bc7 25-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2f79b642527a5052bf65c0f08e0507762578235",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
