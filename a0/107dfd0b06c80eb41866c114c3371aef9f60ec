@@ -1,0 +1,19 @@
+"backlog/tasks/dot-171 - G2-document-and-establish-the-catalogue-and-machine-file-contract.md"
+  s_64c37cc93e90b2::t_5307c19c652838 9,43-46,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0107dfd0b06c80eb41866c114c3371aef9f60ec",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
