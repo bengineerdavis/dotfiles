@@ -1,0 +1,24 @@
+scripts/check_suite_baseline.py
+  s_e782e2a56bddfd::t_d74a9d62a4a532 1,3,5,7-10,12,14-15,17-22,32-37,39,43-60,64-66,69-70,72-76,97,107-118,121,127,133
+AGENTS.md
+  s_e782e2a56bddfd::t_f3d24be6a67090 663-669
+tests/scripts/test_check_suite_baseline.py
+  s_e782e2a56bddfd::t_7ad1ba9f3b4485 13,31-37,41,44,48-54,56-61,68-76
+  s_e782e2a56bddfd::t_d438db2e5db492 5-12,55,62,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "42773abf847b41ffb039137ce638fce2e1200b5d",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
