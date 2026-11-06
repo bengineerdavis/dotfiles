@@ -1,0 +1,25 @@
+"backlog/tasks/dot-290 - Prove-and-address-OpenCode-resilience-to-plugin-failures.md"
+  s_64c37cc93e90b2::t_9eac71c2bfe13c 95
+"backlog/tasks/dot-282 - Add-a-rust-topic-that-installs-rustup.md"
+  s_64c37cc93e90b2::t_9eac71c2bfe13c 100
+"backlog/tasks/dot-98 - uv-work-machine-capture-flag-this-Mac-and-capture-the-private-index.md"
+  s_64c37cc93e90b2::t_9eac71c2bfe13c 18
+"backlog/tasks/dot-296 - Make-the-Xcode-CLI-Tools-prerequisite-usable-unattended.md"
+  s_64c37cc93e90b2::t_9eac71c2bfe13c 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "26f7b2619bae41a84e638c4f810117bb6240ebd6",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
