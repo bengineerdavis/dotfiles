@@ -1,0 +1,40 @@
+"backlog/decisions/decision-4 - codex-routes-through-the-Lore-gateway-DOT-104-premise-retired.md"
+  s_77d3b692985a60::t_287dc86afbd3a1 2
+  s_77d3b692985a60::t_f1ea7b4835f452 1,3-96
+"backlog/tasks/dot-104 - Give-codex-an-authenticated-provider-Darwin-only-for-now.md"
+  s_77d3b692985a60::t_a29db91f6904ec 19
+.lore.md
+  s_77d3b692985a60::t_da9d991cd272a4 447-448,474-475
+  s_77d3b692985a60::t_64457d7c2cdddf 40
+  s_77d3b692985a60::t_b378398548dfb0 28,33-37,48-49,51-52,54-55,63-64,66-67,72-73,81-83,86-87,89-90,92-93,95-96,98-102,110-111,113-114,116-117,119-120,122-123,125-126,128-129,132,140-141,144,147,152-153,212-213,216,218-219,224,239-240,254-271,292-293,304-312,334-336,343-345,349-353,361-369,388-390,394-395,403-411,424-425,450-451,453-454,459-460,477-478,488,504-506,513,515,519,525-527,537-538
+  s_181305b9710e0f::t_77a869209c4dbe 189,496
+  s_77d3b692985a60::t_e654a7e1a778d5 38-39
+  s_77d3b692985a60::t_ad3373301da256 225
+  s_77d3b692985a60::t_cb900b986bb91c 426
+  s_77d3b692985a60::t_02f443c53a9699 514
+  s_77d3b692985a60::t_7edb94707a5ffd 520
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7eb3a2a8e12bf172155e5b35f88ede597d3f025f",
+  "prompts": {},
+  "sessions": {
+    "s_181305b9710e0f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e7fbf1970ffeHTWvyuNRQ662rF",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
