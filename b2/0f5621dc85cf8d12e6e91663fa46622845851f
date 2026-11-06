@@ -1,0 +1,109 @@
+.lore.md
+  s_77d3b692985a60::t_342e43e30dff62 7-9,12-13,21-29,33-35,39-45,50-51,55-56,61-80,84-85,87-88,90-94,105-106,113-114,116-120,124-128,138-139,147-148,150-151,158-159,161-162,164-165,167-168,171,173-174,178-179,182,190-192,196-198,200-208,213-215,219-221,224-225,230-239,249-250,258-259,269-271,289-296,301-309,313-317,319-320,324-326,330-332,336-337,339-340,354-356,360-361,369-371,375-376,378-382,390-391,399-400,431-439,443-444,448-473,490-495,517-518,535-537,544-545,547-548,550-551,556-557,562-564,571-575,582-584,600-603,605-609,613-620,625-630,637-652,654-678,683-684,688-689,697-698,702-712,714-715,722-731,742-751,756-757,771-778,792-799,803-804,809-811,823-824,828-830
+AGENTS.md
+  s_77d3b692985a60::t_5053a82f834d0f 473-486,589-592,594,596-599,604-607,611-617,778-802,829-832,834-836,901-902,909-911
+CHANGELOG.md
+  s_77d3b692985a60::t_2b77957b579fa1 21-90
+"backlog/decisions/decision-1 - Provisioning-answers-shared-answers-machine-answers-in-machines.yml.md"
+  s_77d3b692985a60::t_dc49b870bda229 73-94
+"backlog/decisions/decision-2 - codex-routes-through-the-Lore-gateway-DOT-104-premise-retired.md"
+  s_77d3b692985a60::t_8d89d398bf205e 27,94
+"backlog/drafts/draft-17 - Decide-how-far-to-restructure-the-agent-steering-files.md"
+  s_77d3b692985a60::t_c22ac7cad38c68 1-144
+"backlog/tasks/dot-171 - G2-document-and-establish-the-catalogue-and-machine-file-contract.md"
+  s_77d3b692985a60::t_2e8153ca07a86e 9,50-64
+"backlog/tasks/dot-271 - Build-the-VM-verified-config-gate-pre-PR-and-CI-enforcement-for-destabilizing-global-config-changes.md"
+  s_77d3b692985a60::t_dd241a43efdc88 14
+"backlog/tasks/dot-272 - Verify-managed-symlinks-resolve-after-payload-or-path-changes-in-the-VM-gate.md"
+  s_77d3b692985a60::t_cae4fdd7b72656 13
+"backlog/tasks/dot-273 - Wire-the-post-apply-post-pull-verification-hook-for-chezmoi-apply-and-chezmoi-update.md"
+  s_77d3b692985a60::t_3651ed1239bcff 14
+"backlog/tasks/dot-274 - Consolidate-opencode.json-and-opencode.jsonc-to-one-config-file-defaulting-to-opencode.json.md"
+  s_77d3b692985a60::t_d1324984320e39 19
+"backlog/tasks/dot-275 - Define-what-an-incident-is-via-code-review-or-design-review.md"
+  s_77d3b692985a60::t_dbb73a30e45c9b 13,21
+"backlog/tasks/dot-276 - Deploy-the-mise-global-config-as-a-chezmoi-managed-copy.md"
+  s_77d3b692985a60::t_0e0325ec815a33 14,26
+"backlog/tasks/dot-282 - Add-a-rust-topic-that-installs-rustup.md"
+  s_77d3b692985a60::t_3a58ec943caac2 100
+"backlog/tasks/dot-290 - Prove-and-address-OpenCode-resilience-to-plugin-failures.md"
+  s_77d3b692985a60::t_47e61531ede98f 95
+"backlog/tasks/dot-296 - Make-the-Xcode-CLI-Tools-prerequisite-usable-unattended.md"
+  s_77d3b692985a60::t_d59b95e644e978 1-112
+"backlog/tasks/dot-98 - uv-work-machine-capture-flag-this-Mac-and-capture-the-private-index.md"
+  s_77d3b692985a60::t_a3f42c2850904c 18
+"backlog/tasks/task-242 - Wire-provisioning-answers-into-machines.yml-loreai-pilot.md"
+  s_77d3b692985a60::t_e20b07c43434f4 23
+docs/GLOSSARY.md
+  s_77d3b692985a60::t_57163a15a90fa5 108-127
+docs/LAYOUT.md
+  s_77d3b692985a60::t_2791e131ef6a98 94-137,163-170
+docs/README.md
+  s_77d3b692985a60::t_68880548d40a7f 25-27
+home/.chezmoidata/opencode.yaml
+  s_77d3b692985a60::t_bec9945ad103ba 85-91
+home/.chezmoidata/uv.yaml
+  s_77d3b692985a60::t_bc09ab23fe132a 14-18,20
+home/.chezmoiignore
+  s_77d3b692985a60::t_a9faac89a0273d 28-41
+home/bin/executable_clipped
+  s_77d3b692985a60::t_7e4e855af3869c 34,49-55,60-66,206-225
+home/bin/executable_czd
+  s_77d3b692985a60::t_07d3a914ae0fa7 1-101
+home/dotfiles/apps/loreai/README.md
+  s_77d3b692985a60::t_33abf03ec5ba4c 30-57,66-69,74-81
+home/dotfiles/apps/loreai/defaults/main.yaml
+  s_77d3b692985a60::t_fca86f762a1f26 43-48
+home/dotfiles/apps/loreai/tasks/prompts.yaml
+  s_77d3b692985a60::t_c969017cddbba5 15-81,175-181,191-194,201-202,204,213,221-227,237,256-258
+home/dotfiles/apps/loreai/tasks/registry-answers.yaml
+  s_77d3b692985a60::t_40018cb874888e 1-183
+home/dotfiles/apps/loreai/templates/loreai-env.zsh.j2
+  s_77d3b692985a60::t_279c40dd392825 1,3-10,45-53
+home/dotfiles/config/repos.yaml
+  s_77d3b692985a60::t_91dc885dde5d9e 42-53
+home/dotfiles/machines.yml
+  s_77d3b692985a60::t_01275426dcea31 1,3-6,8-15,17-19,21-30,32-37
+pyproject.toml
+  s_77d3b692985a60::t_a54560098ab6c8 84-89
+tests/backlog/test_queue_integrity.py
+  s_77d3b692985a60::t_e762d1583cefb5 86-124
+tests/chezmoi/test_ansible_owned_paths.py
+  s_77d3b692985a60::t_ef171b5d4783f0 1-84
+tests/chezmoi/test_czd_drift_status.py
+  s_77d3b692985a60::t_7e8f65f0ae60b1 1-131
+tests/clipped/conftest.py
+  s_77d3b692985a60::t_11215d396c202f 46-52,59-81
+tests/clipped/test_clipped_no_hang.py
+  s_77d3b692985a60::t_5503341084d03b 1-117
+tests/loreai/test_service_environment.py
+  s_77d3b692985a60::t_64c6510db26f5b 15-20,23-31,39-41
+tests/pii_redactor/test_pii_redactor_llm.py
+  s_77d3b692985a60::t_21bcce902ba1b5 18,32-55
+tests/restart_stale/conftest.py
+  s_77d3b692985a60::t_515aeab2b6e98b 30,39-55
+tests/topics/test_chezmoidata_host_keys.py
+  s_77d3b692985a60::t_a6ecd97553ff59 1-44
+tests/topics/test_loreai_registry_answers.py
+  s_77d3b692985a60::t_7a0de0535ee11f 1-521
+tests/topics/test_machines_registry_data.py
+  s_77d3b692985a60::t_77506945d96961 1-80
+tests/topics/test_opencode_config_layers.py
+  s_77d3b692985a60::t_740528d4df0102 191,206,267,286,306,328,377,426,472,512
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b20f5621dc85cf8d12e6e91663fa46622845851f",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
