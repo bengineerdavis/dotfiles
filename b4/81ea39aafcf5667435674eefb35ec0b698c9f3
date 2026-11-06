@@ -1,0 +1,21 @@
+"backlog/decisions/decision-4 - Share-configuration-trials-through-one-observable-human-and-agent-lifecycle.md"
+  s_e782e2a56bddfd::t_ec627feffa47f5 2,30
+"backlog/tasks/dot-289 - Define-the-configuration-trial-workflow-for-topics-and-machine-configurations.md"
+  s_e782e2a56bddfd::t_ae0dc1ddd8d5ee 13,20,22,28,37,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b481ea39aafcf5667435674eefb35ec0b698c9f3",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
