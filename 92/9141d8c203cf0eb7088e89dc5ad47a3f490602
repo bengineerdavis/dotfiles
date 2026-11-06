@@ -1,0 +1,23 @@
+.lore.md
+  s_77d3b692985a60::t_22db368f49548f 19-21,33-35,40,43,54-56,63-65,98-99,119-121,140-142,147,159-162,164-165,189,197-198,201,216-219,225,269-271,343-345,403-405,447-449,474-476,496,514,520
+"backlog/decisions/decision-4 - codex-routes-through-the-Lore-gateway-DOT-104-premise-retired.md"
+  s_77d3b692985a60::t_a3532d6dd92079 2
+"backlog/tasks/dot-104 - Give-codex-an-authenticated-provider-Darwin-only-for-now.md"
+  s_77d3b692985a60::t_8b93d34e14a861 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "929141d8c203cf0eb7088e89dc5ad47a3f490602",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
