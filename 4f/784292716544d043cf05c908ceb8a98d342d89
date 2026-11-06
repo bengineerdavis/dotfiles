@@ -1,0 +1,27 @@
+tests/loreai/test_opencode_setup_parity.py
+  s_5b4ec6f52675f3::t_cbddff3abbcb0c 11-13
+  s_5b4ec6f52675f3::t_97be85c5a6c777 14
+  s_5b4ec6f52675f3::t_5fbac5fe851dd9 16
+  s_5b4ec6f52675f3::t_f383a95290bb18 15
+  s_5b4ec6f52675f3::t_97d894906e6517 61-71
+home/dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc
+  s_5b4ec6f52675f3::t_f18415d0983250 45-48
+tests/topics/test_opencode_config_layers.py
+  s_5b4ec6f52675f3::t_5296a70d55f973 228-231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f784292716544d043cf05c908ceb8a98d342d89",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
