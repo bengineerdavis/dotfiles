@@ -1,0 +1,24 @@
+tests/pii_redactor/test_pii_redactor_unit.py
+  s_77d3b692985a60::t_e5e096965e5824 12-13
+  s_77d3b692985a60::t_ac69faec3b6b5d 75-80,92-99
+tests/pii_redactor/test_pii_redactor_cli.py
+  s_77d3b692985a60::t_3c546271032ce8 40,49,57,63
+tests/pii_redactor/test_pii_redactor_release.py
+  s_77d3b692985a60::t_ac382cba57ed08 129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "394d716b0b9ca7437e0b32b1b3ff45448a5eaf93",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
