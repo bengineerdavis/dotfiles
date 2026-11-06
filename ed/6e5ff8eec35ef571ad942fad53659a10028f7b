@@ -1,0 +1,30 @@
+tests/pii_redactor/pii_redactor_harness.py
+  s_77d3b692985a60::t_c3ee4f54eff551 12,14-15,23,25-32,37,40-46
+tests/pii_redactor/test_pii_redactor_release.py
+  s_77d3b692985a60::t_e28a638a50df5b 46-58,62-63
+  s_e782e2a56bddfd::t_fadc898b5279a8 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ed6e5ff8eec35ef571ad942fad53659a10028f7b",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
