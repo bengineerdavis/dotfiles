@@ -1,0 +1,23 @@
+tests/docs/test_suite_baseline_matches_agents_table.py
+  s_566cc3694c6f58::t_eeca5e382fff6a 49
+  s_566cc3694c6f58::t_b03cbdb565eb05 21
+  s_566cc3694c6f58::t_07206f2c8f62fa 26,32-33,35-37,40,43-44
+  s_566cc3694c6f58::t_c4f38919d8f2c2 65
+  s_566cc3694c6f58::t_77797ef096ef82 1-20,22-25,27-31,34,38-39,41-42,45-48,50-64,66-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b879d2f7b58953a36f64c9fc07b0a58d9b026ca6",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
