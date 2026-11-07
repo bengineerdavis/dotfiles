@@ -1,0 +1,19 @@
+"backlog/tasks/dot-302 - Make-a-second-changelog-re-run-a-no-op-instead-of-a-failure.md"
+  s_77d3b692985a60::t_26923ced28f1fe 60-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f7da06461f2693861da3fcc1b02f4a817862456d",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
