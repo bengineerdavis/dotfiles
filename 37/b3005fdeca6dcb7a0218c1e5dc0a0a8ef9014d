@@ -1,0 +1,21 @@
+docs/WORKTREES.md
+  s_566cc3694c6f58::t_168fdf3148ff89 69-74
+CONTRIBUTING.md
+  s_566cc3694c6f58::t_6405fd3fa607cf 118-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37b3005fdeca6dcb7a0218c1e5dc0a0a8ef9014d",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
