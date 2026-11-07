@@ -1,0 +1,20 @@
+"backlog/tasks/dot-300 - Add-actionlint-to-CI-so-workflow-edits-are-checked.md"
+  s_77d3b692985a60::t_29cbd7018c4313 6-7,13-43,48-51,68-70
+  s_77d3b692985a60::t_0b2ecee1d3fc5c 1-5,8-12,44-47,52-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d5ba8f7897b5dc93cace8f9aaba1fe07fad15372",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
