@@ -1,0 +1,23 @@
+changelog.d/20261107_190000_changelog_rerun_noop.md
+  s_77d3b692985a60::t_3ff1e069744bb0 1-10
+.github/workflows/changelog.yml
+  s_77d3b692985a60::t_2b6fafd4d8bb23 75-79,81-84,88-92,103-104,106-108
+tests/scripts/test_changelog_workflow.py
+  s_77d3b692985a60::t_9fce88ab1ccedd 183-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a9df7a280a3b01fb09470d63c25b64f0c74e751c",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
