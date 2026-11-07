@@ -1,0 +1,69 @@
+.lore.md
+  s_77d3b692985a60::t_dee8df5f67ad44 19-21,33-35,40,43,54-56,63-65,98-99,119-121,140-142,147,159-162,164-165,189,197-198,201,216-219,225,269-271,343-345,403-405,447-449,474-476,496,514,520
+CHANGELOG.md
+  s_77d3b692985a60::t_044cb667bb8943 21-40
+"backlog/decisions/decision-1 - Provisioning-answers-shared-answers-machine-answers-in-machines.yml.md"
+  s_77d3b692985a60::t_073e573a01a451 73-94
+"backlog/decisions/decision-4 - codex-routes-through-the-Lore-gateway-DOT-104-premise-retired.md"
+  s_77d3b692985a60::t_3b6155450611b0 2
+"backlog/tasks/dot-104 - Give-codex-an-authenticated-provider-Darwin-only-for-now.md"
+  s_77d3b692985a60::t_80665206125f24 19
+"backlog/tasks/dot-171 - G2-document-and-establish-the-catalogue-and-machine-file-contract.md"
+  s_77d3b692985a60::t_1298e3fa06ba5c 9,50-64
+"backlog/tasks/dot-282 - Add-a-rust-topic-that-installs-rustup.md"
+  s_77d3b692985a60::t_d7476cbcfb3fa8 100
+"backlog/tasks/dot-290 - Prove-and-address-OpenCode-resilience-to-plugin-failures.md"
+  s_77d3b692985a60::t_5bb5ed32ead646 95
+"backlog/tasks/dot-296 - Make-the-Xcode-CLI-Tools-prerequisite-usable-unattended.md"
+  s_77d3b692985a60::t_70d75132743ef9 67
+"backlog/tasks/dot-98 - uv-work-machine-capture-flag-this-Mac-and-capture-the-private-index.md"
+  s_77d3b692985a60::t_9f60ac21d1fa48 18
+"backlog/tasks/task-242 - Wire-provisioning-answers-into-machines.yml-loreai-pilot.md"
+  s_77d3b692985a60::t_be93f447817aad 23
+docs/GLOSSARY.md
+  s_77d3b692985a60::t_ddcfeab3def566 108-127
+docs/LAYOUT.md
+  s_77d3b692985a60::t_31c430771ae075 94-137,163-170
+home/.chezmoidata/opencode.yaml
+  s_77d3b692985a60::t_a7edcab2ab8750 85-91
+home/.chezmoidata/uv.yaml
+  s_77d3b692985a60::t_5b95d2454c9439 14-18,20
+home/dotfiles/apps/loreai/README.md
+  s_77d3b692985a60::t_4ccf32a976d672 30-57,66-69,74-81
+home/dotfiles/apps/loreai/defaults/main.yaml
+  s_77d3b692985a60::t_404a88320fe5f6 43-48
+home/dotfiles/apps/loreai/tasks/prompts.yaml
+  s_77d3b692985a60::t_25ebffa0f6d41c 15-81,175-181,191-194,201-202,204,213,221-227,237,256-258
+home/dotfiles/apps/loreai/tasks/registry-answers.yaml
+  s_77d3b692985a60::t_335a79e0ae730a 1-183
+home/dotfiles/apps/loreai/templates/loreai-env.zsh.j2
+  s_77d3b692985a60::t_d3f947d6732450 1,3-10
+home/dotfiles/config/repos.yaml
+  s_77d3b692985a60::t_44a3e9aa64d9a0 42-53
+home/dotfiles/machines.yml
+  s_77d3b692985a60::t_37a2e60aa44e98 1,3-6,8-15,17-19,21-30,32-37
+tests/topics/test_chezmoidata_host_keys.py
+  s_77d3b692985a60::t_299f015ebcb6ec 1-44
+tests/topics/test_loreai_registry_answers.py
+  s_77d3b692985a60::t_470e625308c3c8 1-521
+tests/topics/test_machines_registry_data.py
+  s_77d3b692985a60::t_ee405c39ff1600 1-80
+tests/topics/test_opencode_config_layers.py
+  s_77d3b692985a60::t_e23725655e1c58 191,206,267,286,306,328,377,426,472,512
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "15e29e1c11c2c512de4c1c234d09fe69ec7b0282",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
