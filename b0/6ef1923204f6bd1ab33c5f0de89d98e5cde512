@@ -1,0 +1,19 @@
+"backlog/tasks/dot-304 - Revisit-the-roborev-review-skill-s---wait-default-a-blocking-wait-that-outlives-its-shell.md"
+  s_566cc3694c6f58::t_387bab9e8d6f4d 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b06ef1923204f6bd1ab33c5f0de89d98e5cde512",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
