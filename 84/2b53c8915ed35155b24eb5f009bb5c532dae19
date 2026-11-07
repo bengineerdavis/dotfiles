@@ -1,0 +1,21 @@
+"backlog/tasks/dot-73 - Close-out-the-12-environmental-suite-failures-the-pii-half-is-now-diagnosed.md"
+  s_566cc3694c6f58::t_4b6d2915be27e5 80-91
+  s_566cc3694c6f58::t_07b2ce36678f6e 4,9,51
+  s_566cc3694c6f58::t_cc6a793cb07808 11-12,92-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "842b53c8915ed35155b24eb5f009bb5c532dae19",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
