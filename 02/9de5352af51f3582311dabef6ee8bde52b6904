@@ -1,0 +1,21 @@
+changelog.d/20261107_091000_bengineerdavis_lore_help_trap.md
+  s_e782e2a56bddfd::t_d2ea714e32597d 1-7
+home/dotfiles/apps/loreai/README.md
+  s_e782e2a56bddfd::t_65f415d43ae57a 338-357
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "029de5352af51f3582311dabef6ee8bde52b6904",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
