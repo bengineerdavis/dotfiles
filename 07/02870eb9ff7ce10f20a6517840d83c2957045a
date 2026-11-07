@@ -1,0 +1,24 @@
+"backlog/tasks/dot-297 - Report-the-Lore-v2-SQLite-import-gap-upstream.md"
+  s_e782e2a56bddfd::t_7e922c6cdc652d 1-39
+"backlog/tasks/dot-242.1 - Restore-the-OpenRouter-provider-identity-while-the-Lore-plugin-is-disabled.md"
+  s_e782e2a56bddfd::t_feb5edab64d502 57-64
+  s_e782e2a56bddfd::t_42cc7561075780 4,35-36,43-51
+"backlog/tasks/dot-298 - Report-the-Lore-subcommand---help-trap-upstream.md"
+  s_e782e2a56bddfd::t_0d474c825edd39 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0702870eb9ff7ce10f20a6517840d83c2957045a",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
