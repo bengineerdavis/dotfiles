@@ -1,0 +1,22 @@
+changelog.d/20261105_185000_bengineerdavis_branch-sync.md
+  s_e782e2a56bddfd::t_b3558ddf178104 7-9
+  s_e782e2a56bddfd::t_e7c98f7b49cc0b 3-6,10-13
+docs/BRANCH-SYNC.md
+  s_e782e2a56bddfd::t_b47e5ce142cfe1 60-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c73ce4714a8c7813d35c667b0491b36dd6353927",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
