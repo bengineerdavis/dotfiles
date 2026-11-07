@@ -1,0 +1,22 @@
+"backlog/tasks/dot-289 - Define-the-configuration-trial-workflow-for-topics-and-machine-configurations.md"
+  s_77d3b692985a60::t_ec98bd0bce6d73 22
+  s_77d3b692985a60::t_98fad051436f16 28
+  s_77d3b692985a60::t_94caea0b66ff45 37
+  s_77d3b692985a60::t_61fde70d71da5c 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "99eecd249ac736ff2c532b14dfa1fe18471d7930",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
