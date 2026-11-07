@@ -1,0 +1,21 @@
+dot_config/opencode/commands/new.md
+  s_b1705fb8c46288::t_d465f57752d825 1-21
+changelog.d/20261026_180000_bengineerdavis_opencode_contextual_new.md
+  s_b1705fb8c46288::t_9ccdb45ac4d831 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "64f555290faa0f0e88c4062ccbb260c1fa1cd726",
+  "prompts": {},
+  "sessions": {
+    "s_b1705fb8c46288": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e86d17045ffe1HLPEq3DR0VSi1",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
