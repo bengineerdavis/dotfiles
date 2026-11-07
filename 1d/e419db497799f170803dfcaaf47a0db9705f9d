@@ -1,0 +1,39 @@
+.github/workflows/changelog.yml
+  s_181305b9710e0f::t_f5cddd17f2ddc8 7-15,24-26,34-37,40-43,55,98-128
+changelog.d/20261107_090000_changelog_collector_retry.md
+  s_181305b9710e0f::t_cba37a1b880e01 1-15
+tests/scripts/test_changelog_workflow.py
+  s_181305b9710e0f::t_b534040d3f3f6c 54-57
+  s_181305b9710e0f::t_0fb623164a8a13 152
+  s_181305b9710e0f::t_773a83a7e3f992 115
+  s_181305b9710e0f::t_de2e6fa773adf3 100
+  s_181305b9710e0f::t_66003b877006e5 7-12,17-18
+  s_181305b9710e0f::t_271f9251ffd7f3 3-5,16,19-20
+  s_181305b9710e0f::t_217d7d3bfce9b1 1-2,6,13-15,21-53,61-94,96-99,101-114,116-143,145-151,153-154,156-200
+  s_181305b9710e0f::t_20b96c2a6f8ddf 58-60
+  s_e8a664eefbb83b::t_4b6991709869cf 95,144,155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1de419db497799f170803dfcaaf47a0db9705f9d",
+  "prompts": {},
+  "sessions": {
+    "s_181305b9710e0f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e7fbf1970ffeHTWvyuNRQ662rF",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
