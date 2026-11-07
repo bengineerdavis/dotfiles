@@ -1,0 +1,19 @@
+"backlog/tasks/dot-291 - Declare-worktrunk-as-the-worktree-manager-topic.md"
+  s_64c37cc93e90b2::t_123cabdefae328 22,28,30-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ace813bec7b8ba0facb36cfe4372a6715c3416b",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
