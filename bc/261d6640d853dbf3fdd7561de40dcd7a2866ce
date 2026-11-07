@@ -1,0 +1,19 @@
+"backlog/tasks/dot-165 - Add-a-pytest-hook-to-pre-commit-or-decide-deliberately-not-to.md"
+  s_77d3b692985a60::t_aca3af9cc2dfb2 26-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bc261d6640d853dbf3fdd7561de40dcd7a2866ce",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
