@@ -1,0 +1,20 @@
+ROADMAP.md
+  s_64c37cc93e90b2::t_473388a6d401f2 52-63
+  s_64c37cc93e90b2::t_3627b089be42af 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2c65472f357919de3cca7ae7d07d0841f956bb13",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
