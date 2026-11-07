@@ -1,0 +1,20 @@
+"backlog/tasks/dot-301 - Surface-a-failed-changelog-collection-outside-the-Actions-tab.md"
+  s_77d3b692985a60::t_0b2ecee1d3fc5c 1-5,8-12,37-40,45-60
+  s_77d3b692985a60::t_0f30930e19b561 6-7,13-36,41-44,61-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d2a3efefae8c5bd0da3923cb01b08c2d29e32e72",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
