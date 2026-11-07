@@ -1,0 +1,19 @@
+docs/research/macos-vm-testing/FINDINGS.md
+  s_5b4ec6f52675f3::t_50167fa3b9b8d8 1-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8c26319abc7da3cb6a18307c918291ecf9ff88d2",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
