@@ -1,0 +1,28 @@
+"backlog/tasks/dot-306 - Adopt-a-per-machine-repo-catalogue-so-one-committed-list-serves-both-layouts.md"
+  s_bf093db2e39e1b::t_45da4eacb85a08 27
+  s_e8a664eefbb83b::t_c644b3db4613ef 11,13,15-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1dfad84f2e173ac9892a14c21779e383426e7444",
+  "prompts": {},
+  "sessions": {
+    "s_bf093db2e39e1b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e43ea1926ffecE702rKnAyObjk",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
