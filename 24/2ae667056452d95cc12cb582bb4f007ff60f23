@@ -1,0 +1,21 @@
+"backlog/tasks/dot-303 - Topic-VM-runs-leave-state-that-breaks-chezmoi-locally.md"
+  s_0a78e9eb09ac70::t_a4f6764a28979e 103-112
+"backlog/tasks/dot-309 - Guarantee-a-killed-VM-test-run-leaves-no-VM-behind.md"
+  s_0a78e9eb09ac70::t_e86dc9a093b163 58-104,119-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "242ae667056452d95cc12cb582bb4f007ff60f23",
+  "prompts": {},
+  "sessions": {
+    "s_0a78e9eb09ac70": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e432ceea2ffeXzg3TfRlaN8Wmc",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
