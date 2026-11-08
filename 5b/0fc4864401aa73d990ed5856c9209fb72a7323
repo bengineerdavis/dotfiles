@@ -1,0 +1,28 @@
+.lore.md
+  s_e782e2a56bddfd::t_8e59d0af0e62a6 564-566
+  s_566cc3694c6f58::t_de2ce7c69c98e7 17,52,66-68,85,90-92,99-101,109,141-143,151,162,215-217,227-229,237,270,291-297,300,303,312,314-315,317-321,386,424-425,443,451-453,457-458,463-465,467,516-518,532,567-569,585-587
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5b0fc4864401aa73d990ed5856c9209fb72a7323",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
