@@ -1,0 +1,20 @@
+"backlog/tasks/dot-308 - Extend-the-loreai-molecule-scenario-to-verify-the-X-Lore-Provider-header-on-a-Debian-guest.md"
+  s_5b4ec6f52675f3::t_938e0e9f38858a 21-24,30,32
+  s_5b4ec6f52675f3::t_6ed865ed4f2588 1-20,25-29,31,33-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bc634029e4b9679a56e5af08ba78c254b90e5336",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
