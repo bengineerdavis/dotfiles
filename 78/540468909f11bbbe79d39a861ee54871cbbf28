@@ -1,0 +1,26 @@
+docs/WORKTREES.md
+  s_566cc3694c6f58::t_b4900a05658a57 69-74
+tests/docs/test_suite_baseline_matches_agents_table.py
+  s_566cc3694c6f58::t_b4900a05658a57 1-72
+CONTRIBUTING.md
+  s_566cc3694c6f58::t_b4900a05658a57 118-123
+.lore.md
+  s_566cc3694c6f58::t_b4900a05658a57 7-9,20,25-27,54-56,58,105-107,141-143,145,156,182-184,197-199,203-205,210,227-229,231,260-261,282,285,294,296-297,317-319,335-337,358-359,389-392,400-401,415-417,421-423,425,430-432,439-440,446,451-453,463-465,468-470,480-482,486-491,498-500,513-515,519-523,537-539,541,547,552-554,570-572,579-580,582-583,591-593,597-599,603-605
+  s_566cc3694c6f58::t_c9e58b95b26452 616
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "78540468909f11bbbe79d39a861ee54871cbbf28",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
