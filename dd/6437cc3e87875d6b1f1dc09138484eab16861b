@@ -1,0 +1,19 @@
+"backlog/tasks/dot-312 - backlog-py-writes-new-task-files-at-mode-600-which-breaks-the-commit-hooks.md"
+  s_e8a664eefbb83b::t_470ce8a3a0042d 3,11,13-22,26-38,40,42,47-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dd6437cc3e87875d6b1f1dc09138484eab16861b",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
