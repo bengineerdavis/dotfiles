@@ -1,0 +1,19 @@
+docs/research/topic-vm-tests/CLEANUP-GUARANTEES.md
+  s_77d3b692985a60::t_6265c6f4c41d51 99-106,108-114,116-152,166-193,197-212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eacdab484962836a386001540a8e76b85bb9da35",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
