@@ -1,0 +1,29 @@
+"backlog/tasks/dot-310 - Guard-the-chezmoi-source-tree-against-molecule-controller-scratch-.molecule-artifacts-break-the-scan.md"
+  s_566cc3694c6f58::t_538aefed34a98b 1-33
+.lore.md
+  s_5b4ec6f52675f3::t_9687915e2b2981 7-9,13-15,149-151,155-156,158-159,192,200-201,227-229,233-235,242-244,263-264,269-271,281-289,318,332-337,359-361,389,391-392,413,442-443,445,450-457,471-472,474-475,496,543-551,555-557,562
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eee64f60e5a499dd0246ac1ebd8a16f2e3b89e63",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
