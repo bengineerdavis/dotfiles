@@ -1,0 +1,57 @@
+docs/research/prek-migration-strategy-handoff.md
+  s_0e89a552f507ec::t_1aa6b76121ce5b 60-64
+  s_0e89a552f507ec::t_ccb57eb3208741 72-74
+  s_0e89a552f507ec::t_981da81912fe2a 1-59,65-71,75-102
+tests/hooks/test_bats_hook_payload_root.py
+  s_0e89a552f507ec::t_ebea82a4618c9d 7,15,20,30,32
+home/dotfiles/apps/mise/files/config.toml
+  s_0e89a552f507ec::t_45e21031982b46 33,136-137
+.github/workflows/tests.yml
+  s_0e89a552f507ec::t_19b41f05bdae63 3,66
+docs/REFERENCES.md
+  s_0e89a552f507ec::t_04f05ed022ee06 30-31
+  s_0e89a552f507ec::t_0ea4db143187c2 32
+  s_0e89a552f507ec::t_0823c5dc7d4eef 131
+prek.toml
+  s_0e89a552f507ec::t_c3a96e9178b7fd 72-87
+  s_0e89a552f507ec::t_49dc2b234a67d4 1-32,45-47,58,67-69,90-91,112-115,127-131
+  s_0e89a552f507ec::t_bd2e34e7628a7c 37-44,52-57,62-65,88,94-110,118-125,134-141
+  s_0e89a552f507ec::t_c134d997197adf 33,48,59,70-71,92-93,116-117,132-133,142-180
+  s_566cc3694c6f58::t_0b2e02545cb555 34-36,49-51,60-61,66,89,111,126
+pyproject.toml
+  s_0e89a552f507ec::t_c0899b853a8b77 42,144
+tests/scripts/test_ci_workflow.py
+  s_0e89a552f507ec::t_c9e2155033399d 6,39
+docs/PYTHON.md
+  s_0e89a552f507ec::t_f0422fcc474779 44
+  s_0e89a552f507ec::t_9b94cecc2f1cbc 35,46-48
+  s_0e89a552f507ec::t_17d74ece654505 42
+tests/hooks/test_docs_link_checker.py
+  s_0e89a552f507ec::t_2f6eb108225fb6 9,22
+home/dotfiles/config/editors.yaml
+  s_0e89a552f507ec::t_7fe0f15cc479f8 91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f69bc998d0610fc3babe12c300bf5fd375734046",
+  "prompts": {},
+  "sessions": {
+    "s_0e89a552f507ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4324864effeCQ3n9JWsbdiooo",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
