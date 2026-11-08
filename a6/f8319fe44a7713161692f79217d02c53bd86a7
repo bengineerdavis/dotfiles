@@ -1,0 +1,23 @@
+.lore.md
+  s_e8a664eefbb83b::t_b5fc076cac25ef 19-21,69-71,170-171,203-205,368-369,394-396,415-417,465-467,471-473,507-509,513-515,606-607
+  s_e8a664eefbb83b::t_070efdbb4ff5a7 608
+"backlog/tasks/dot-311 - Prove-topic-convergence-on-macOS-from-a-Linux-workstation-and-decide-what-a-per-OS-VM-fleet-costs.md"
+  s_e8a664eefbb83b::t_357f90a7d676ce 1-11,13-44
+  s_e8a664eefbb83b::t_d0453a2570c75c 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6f8319fe44a7713161692f79217d02c53bd86a7",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
