@@ -1,0 +1,19 @@
+"backlog/tasks/dot-59 - Switch-the-hook-runner-to-prek-and-retire-the-pipx-pre-commit.md"
+  s_0e89a552f507ec::t_651ed399cec4c8 4,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0390b13284433de0be21acc387f1bb4879240da3",
+  "prompts": {},
+  "sessions": {
+    "s_0e89a552f507ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4324864effeCQ3n9JWsbdiooo",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
