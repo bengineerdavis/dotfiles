@@ -1,0 +1,23 @@
+docs/research/cross-os-vm-testing.md
+  s_0a78e9eb09ac70::t_f72a45344fe685 520-744
+  s_0a78e9eb09ac70::t_1ed4340b18194b 868-921
+  s_0a78e9eb09ac70::t_90eeebe63ce384 745-867
+  s_0a78e9eb09ac70::t_5e0e1105b5dea0 1-285
+  s_0a78e9eb09ac70::t_5b211411ea5ca7 286-519
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "42c7b610916271afee3fd9ea77e42027168106c1",
+  "prompts": {},
+  "sessions": {
+    "s_0a78e9eb09ac70": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e432ceea2ffeXzg3TfRlaN8Wmc",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
