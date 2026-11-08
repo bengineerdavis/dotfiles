@@ -1,0 +1,19 @@
+"backlog/tasks/dot-314 - Update-the-stale-known-failures-baseline-and-AGENTS.md-table-together-fold-into-agent-retro-ci-guard-s-rebase.md"
+  s_566cc3694c6f58::t_96860b2abf7cde 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c878ee0f92cbd972c7c183a28c70a2371928ef7",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
