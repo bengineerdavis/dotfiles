@@ -1,0 +1,21 @@
+tests/permissions/test_opencode_tiers.py
+  s_566cc3694c6f58::t_e8a15d7a82abf6 213-221
+opencode.jsonc
+  s_566cc3694c6f58::t_5eac6326836abd 433-439
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff4e886a15d1a844ee68500d7ed894e805b8b513",
+  "prompts": {},
+  "sessions": {
+    "s_566cc3694c6f58": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e66e617d5ffeX1nB88Qu3jRcNU",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
