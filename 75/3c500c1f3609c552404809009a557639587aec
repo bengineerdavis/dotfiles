@@ -1,0 +1,21 @@
+changelog.d/20261108_133900_dot305_lore_rules_drift_guard.md
+  s_f041da4b70100f::t_50c5b26c2fdf46 1-10
+tests/docs/test_lore_md_rules_survive.py
+  s_f041da4b70100f::t_2af2f77d30c09c 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "753c500c1f3609c552404809009a557639587aec",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
