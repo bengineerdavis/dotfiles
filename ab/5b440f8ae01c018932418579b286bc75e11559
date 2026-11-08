@@ -1,0 +1,19 @@
+"backlog/tasks/dot-313 - A-declared-hook-stage-with-a-foreign-shim-is-silently-dead.md"
+  s_e782e2a56bddfd::t_66a071d01046f1 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ab5b440f8ae01c018932418579b286bc75e11559",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
