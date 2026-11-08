@@ -1,0 +1,21 @@
+"backlog/tasks/dot-306 - Adopt-a-per-machine-repo-catalogue-so-one-committed-list-serves-both-layouts.md"
+  s_e8a664eefbb83b::t_a221411ce95c2a 1-39
+"backlog/tasks/dot-307 - Worktree-state-is-invisible-to-backlog-py-and-no-agent-tooling-covers-it.md"
+  s_e8a664eefbb83b::t_2ed374da210a20 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d44a4df0572160e67e73d51f6fe0f0ac6ba5c6d7",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
