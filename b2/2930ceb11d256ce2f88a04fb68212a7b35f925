@@ -1,0 +1,26 @@
+"backlog/tasks/dot-164 - Reconcile-prek-and-pre-commit.md"
+  s_0e89a552f507ec::t_18b314fe2dba86 4,8
+  s_0e89a552f507ec::t_88d58b79933731 17-20
+"backlog/tasks/dot-315 - Ask-about-.github-issue-templates-and-labels-when-stamping-templates.md"
+  s_0e89a552f507ec::t_91590341ebebba 1-46
+"backlog/tasks/dot-59 - Switch-the-hook-runner-to-prek-and-retire-the-pipx-pre-commit.md"
+  s_0e89a552f507ec::t_fc7cb81d3f8477 74-77
+  s_0e89a552f507ec::t_31f9d209ff8cc9 41-43
+  s_0e89a552f507ec::t_2a7ec3d7509ba1 40,44-62,68-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b22930ceb11d256ce2f88a04fb68212a7b35f925",
+  "prompts": {},
+  "sessions": {
+    "s_0e89a552f507ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4324864effeCQ3n9JWsbdiooo",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
