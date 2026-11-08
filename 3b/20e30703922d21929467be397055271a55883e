@@ -1,0 +1,35 @@
+changelog.d/20261107_123000_bengineerdavis_gita-worktree.md
+  s_e8a664eefbb83b::t_5d9b8c59d9a5a7 1-15
+tests/topics/test_gita_work_tree.py
+  s_e8a664eefbb83b::t_88652a27047803 1-62,64-66,68-70,74-130,134-201,210-220,233
+  s_e8a664eefbb83b::t_22d15cc40a2f3d 221-225,228-232
+  s_e8a664eefbb83b::t_909cf27c55be07 202-209,226-227
+  s_e8a664eefbb83b::t_36a02a08f5c852 131-133
+  s_e8a664eefbb83b::t_937fd8cf2ef5b0 63,67,71-73,234-248
+home/dotfiles/apps/gita/README.md
+  s_e8a664eefbb83b::t_7afaf3775d920e 77-106
+home/dotfiles/apps/gita/defaults/main.yaml
+  s_e8a664eefbb83b::t_1f3896db9ac35e 15-33
+home/dotfiles/apps/gita/tasks/install.yaml
+  s_e8a664eefbb83b::t_ed7e4293d023fb 89-92
+home/dotfiles/apps/gita/tasks/remove.yaml
+  s_e8a664eefbb83b::t_3dfdc0b9a2b3c3 40-48
+home/dotfiles/apps/gita/tasks/work-tree.yaml
+  s_e8a664eefbb83b::t_69b5975d8fa968 1-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3b20e30703922d21929467be397055271a55883e",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
