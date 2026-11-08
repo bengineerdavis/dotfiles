@@ -1,0 +1,19 @@
+"backlog/tasks/dot-309 - Guarantee-a-killed-VM-test-run-leaves-no-VM-behind.md"
+  s_77d3b692985a60::t_60f6a71cb3d19e 98-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b175bc869d5b1d88ae40e917587817b4d54f8bae",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
