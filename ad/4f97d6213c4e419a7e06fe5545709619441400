@@ -1,0 +1,21 @@
+docs/research/topic-vm-tests/CLEANUP-GUARANTEES.md
+  s_77d3b692985a60::t_e88831bc443f42 1-149
+docs/research/topic-vm-tests/prototype-cleanup-model.html
+  s_77d3b692985a60::t_9a2aad18e66208 1-371
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad4f97d6213c4e419a7e06fe5545709619441400",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
