@@ -1,0 +1,20 @@
+"backlog/tasks/dot-76 - Adopt-molecule-for-topic-testing-with-the-vagrant-driver-where-macOS-is-required.md"
+  s_e8a664eefbb83b::t_497cc57032630d 81-124
+  s_e8a664eefbb83b::t_73b770c980e54c 74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "75405112efc106aab5103e3840f083a3eab3af67",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
