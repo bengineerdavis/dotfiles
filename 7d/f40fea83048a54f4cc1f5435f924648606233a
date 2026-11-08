@@ -1,0 +1,30 @@
+home/dotfiles/apps/loreai/molecule/debian-lima/converge.yml
+  s_5b4ec6f52675f3::t_01e498e432b450 15-17
+  s_5b4ec6f52675f3::t_a9bb0fed02980b 4-7,18-40
+home/dotfiles/apps/loreai/molecule/debian-lima/verify.yml
+  s_5b4ec6f52675f3::t_fabd8d8c30ec11 45-48,53-54,59-62
+  s_5b4ec6f52675f3::t_21dfff62787d8e 49-52,55-58
+home/dotfiles/apps/loreai/molecule/debian-lima/prepare.yml
+  s_5b4ec6f52675f3::t_d4d23c1b46bfdc 45-53
+  s_5b4ec6f52675f3::t_dfa2a7be4fa48d 30-32,35-36,41-42,44,55-57
+  s_5b4ec6f52675f3::t_a549364409a198 22,24-26
+  s_5b4ec6f52675f3::t_e68374c5be152c 11-14
+  s_5b4ec6f52675f3::t_b112407cf6084f 8,10,37-40,43
+  s_5b4ec6f52675f3::t_64bb5b0be7cb1f 3-5,15-20,33-34,54,58-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7df40fea83048a54f4cc1f5435f924648606233a",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
