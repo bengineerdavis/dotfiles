@@ -1,0 +1,19 @@
+home/dotfiles/apps/loreai/tasks/prompts.yaml
+  s_5b4ec6f52675f3::t_db1e8a7e621585 222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84d3d668ebff6dd7cba2331cbf2f600e69a94faa",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
