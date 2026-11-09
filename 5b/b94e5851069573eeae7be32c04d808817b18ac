@@ -1,0 +1,28 @@
+home/dotfiles/apps/dotagents/tasks/install.yaml
+  s_243939918a41e6::t_24a87073ebb8a8 19-23,31,41
+  s_243939918a41e6::t_d8ac95c98cf243 67
+changelog.d/20261108_230000_dotfiles_topic_upgrade_tags.md
+  s_243939918a41e6::t_2cb0346b04f95d 1-10
+home/dotfiles/apps/lima/tasks/install.yaml
+  s_243939918a41e6::t_8bba5a4008871e 2-9,26,35,46,51,62
+  s_243939918a41e6::t_1d3150f1cc0487 110,120,128
+tests/topics/test_task_tag_coverage.py
+  s_243939918a41e6::t_b384fe33961404 150-152
+  s_243939918a41e6::t_7cf6e16a9b8277 1-149,153-201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5bb94e5851069573eeae7be32c04d808817b18ac",
+  "prompts": {},
+  "sessions": {
+    "s_243939918a41e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e40b98269ffeQo7Wxs06aw20J2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
