@@ -1,0 +1,19 @@
+AGENTS.md
+  s_e8a664eefbb83b::t_1fd75890778649 669-693
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8af04cc923473d9fd41f6b64f8e8843fece2ed7f",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
