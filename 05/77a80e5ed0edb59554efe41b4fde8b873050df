@@ -1,0 +1,19 @@
+docs/research/backlog-id-alloc/FINDINGS.md
+  s_5b4ec6f52675f3::t_bcadd8039bf555 1-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0577a80e5ed0edb59554efe41b4fde8b873050df",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
