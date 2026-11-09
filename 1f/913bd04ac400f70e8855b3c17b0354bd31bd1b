@@ -1,0 +1,31 @@
+home/dotfiles/apps/apt/files/apt_keyring.py
+  s_d6a450032b4cba::t_80c564533e5637 85,87-89
+  s_d6a450032b4cba::t_0fae0aa7c4bfa9 250,253
+  s_d6a450032b4cba::t_8aa9c110ea7045 84,86,90-98
+home/dotfiles/apps/docker/tasks/install.yaml
+  s_d6a450032b4cba::t_acaf166f091685 53,56-74,83-91,94
+tests/topics/test_apt_tasks.py
+  s_d6a450032b4cba::t_b69755e2aeef23 109
+  s_d6a450032b4cba::t_ca6eaeb384eed1 87-90,103-105
+  s_d6a450032b4cba::t_6f2ae67b1aa374 107
+  s_d6a450032b4cba::t_0a908d0818ee8c 85-86,102
+  s_d6a450032b4cba::t_a2c90b0e78f959 84,91-101,106,108,110-112
+  s_d6a450032b4cba::t_800752f2a47f8c 167-177,200-201,203
+  s_d6a450032b4cba::t_75e60b38e5b0c0 178-199,202,204-205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f913bd04ac400f70e8855b3c17b0354bd31bd1b",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
