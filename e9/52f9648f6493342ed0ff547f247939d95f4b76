@@ -1,0 +1,21 @@
+"backlog/tasks/dot-318 - Preview-changes-in-a-disposable-Lima-VM-before-the-author-runs-update.md"
+  s_d6a450032b4cba::t_0a696f9eb27e03 1-67
+"backlog/tasks/dot-319 - Healing-loop-background-agent-acts-on-VM-preview-findings.md"
+  s_d6a450032b4cba::t_773eef96b562e5 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e952f9648f6493342ed0ff547f247939d95f4b76",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
