@@ -1,0 +1,20 @@
+"backlog/tasks/dot-336 - Give-the-shadow-guard-an-exemption-for-the-commit-that-removes-the-duplicate.md"
+  s_e8a664eefbb83b::t_22ea9de7b9456c 1-10,15,48-51,57-73
+  s_e8a664eefbb83b::t_9cfa95e352affb 11-14,16-47,52-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "90b4f30dc108d99e9d30c2aaeca7c033d7191b2e",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
