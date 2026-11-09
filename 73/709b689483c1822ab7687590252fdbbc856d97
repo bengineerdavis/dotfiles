@@ -1,0 +1,21 @@
+tests/gita/test_work_registration.py
+  s_77d3b692985a60::t_1ee3f7a2514ac3 114-119
+  s_77d3b692985a60::t_1b5d1c377e7410 113,120-121
+  s_77d3b692985a60::t_0dfdcffe5e228b 388-418
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73709b689483c1822ab7687590252fdbbc856d97",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
