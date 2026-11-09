@@ -1,0 +1,19 @@
+tests/scripts/test_check_branch_sync.py
+  s_d6a450032b4cba::t_35cd20722eefba 148-149,181-182,217-218,272-273,306-307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b8f1dfa96ed3fe9e7901c77795bec6d4200bd000",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
