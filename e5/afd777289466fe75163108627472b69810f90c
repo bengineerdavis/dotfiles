@@ -1,0 +1,20 @@
+"backlog/tasks/dot-209 - Factor-a-general-git-repository-template-out-of-this-work-using-copier.md"
+  s_5b4ec6f52675f3::t_35fe9b443ac60a 45-82,85-107
+  s_5b4ec6f52675f3::t_283a1ef842c9c8 83-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e5afd777289466fe75163108627472b69810f90c",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
