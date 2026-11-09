@@ -1,0 +1,20 @@
+"backlog/tasks/task-242 - Wire-provisioning-answers-into-machines.yml-loreai-pilot.md"
+  s_e8a664eefbb83b::t_4bcd339a1bf58e 67
+  s_e8a664eefbb83b::t_1436d0a4bbbe67 4,20-26,38-40,42-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d3ab5cbcafa2bd5422a71795e16f95911bb6902",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
