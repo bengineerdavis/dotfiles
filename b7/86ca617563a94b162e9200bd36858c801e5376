@@ -1,0 +1,21 @@
+"backlog/tasks/dot-330 - Keep-tools-skill-trust-in-sync-with-the-repo-source-not-stale.md"
+  s_d6a450032b4cba::t_ef5f3224945e24 2
+  s_d6a450032b4cba::t_f158ecfd6eb5a3 1
+  s_d6a450032b4cba::t_0a4d52844a74b7 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b786ca617563a94b162e9200bd36858c801e5376",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
