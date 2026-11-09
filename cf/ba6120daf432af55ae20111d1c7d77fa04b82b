@@ -1,0 +1,20 @@
+"backlog/tasks/dot-323 - Resolve-the-VM-cleanup-changes-on-macOS-where-none-of-the-mechanisms-run.md"
+  s_77d3b692985a60::t_0b8e89269ff8ef 1-115,117-118
+  s_77d3b692985a60::t_af4cad19a53fd7 116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cfba6120daf432af55ae20111d1c7d77fa04b82b",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
