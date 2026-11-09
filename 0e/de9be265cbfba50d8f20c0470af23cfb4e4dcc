@@ -1,0 +1,28 @@
+home/dotfiles/apps/opencode/molecule/default/molecule.yml
+  s_77d3b692985a60::t_2ddddc1990cd84 45-52
+scripts/run-molecule.sh
+  s_77d3b692985a60::t_fea4cb2dcc1fdd 151-165,170
+  s_77d3b692985a60::t_636ba7167cb9b0 128-132,136-143,145-146,148-149
+  s_77d3b692985a60::t_f1bdd54dd66592 133-135,144,147
+  s_77d3b692985a60::t_9976b63977699e 98-114,117-123,125-126
+  s_77d3b692985a60::t_ea948a57051dbf 124
+  s_77d3b692985a60::t_509912d5096159 127
+home/dotfiles/apps/lima/README.md
+  s_77d3b692985a60::t_7058b828c9687c 68-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ede9be265cbfba50d8f20c0470af23cfb4e4dcc",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
