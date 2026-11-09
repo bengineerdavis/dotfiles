@@ -1,0 +1,19 @@
+"backlog/tasks/dot-329 - Main-is-red-because-the-gita-role-needs-a-mise-install-the-CI-runner-cannot-supply.md"
+  s_e8a664eefbb83b::t_81be319d647570 96-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4239273f523da541f4fb6534b32f1f75a08e10f1",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
