@@ -1,0 +1,29 @@
+tests/gita/test_work_registration.py
+  s_77d3b692985a60::t_4ad3543ae917fb 312-329
+  s_77d3b692985a60::t_b5e6a23f0350bf 55-57,61-62,67-77,87,354,375
+  s_77d3b692985a60::t_06a9b23342238e 358-359
+  s_77d3b692985a60::t_f8160cfc88e71a 254-256
+  s_77d3b692985a60::t_5fcaf7e70b70ab 334-335,342-343,376-378
+  s_77d3b692985a60::t_be0a6c620720bc 360-366
+  s_77d3b692985a60::t_c3ae1e29395d08 58-60,63-66
+  s_77d3b692985a60::t_dbdec1bbbfddef 355-357
+  s_77d3b692985a60::t_17fe97636d0397 304-311,330-333,336-341,344-353,367-374
+.github/workflows/tests.yml
+  s_77d3b692985a60::t_50ab88d8d78e01 99-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1c34559adff989bcaf7ab6ada03be5a0d28d6bc0",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
