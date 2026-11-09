@@ -1,0 +1,29 @@
+"backlog/tasks/dot-316 - Check-machine-level-git-state-for-artifacts-that-cannot-run.md"
+  s_0e89a552f507ec::t_6a8652161d950b 53-58
+.lore.md
+  s_e782e2a56bddfd::t_f68bf8060c2732 40-42,81-83,167-169,189,194-196,227-229,276,290-292,320-321,339,389-391,504-506,591-593,606-608
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cb387e7b7cb9688ef82d667635de6e12d11f7f61",
+  "prompts": {},
+  "sessions": {
+    "s_0e89a552f507ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4324864effeCQ3n9JWsbdiooo",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
