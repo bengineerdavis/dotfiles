@@ -1,0 +1,21 @@
+scripts/check-branch-sync.py
+  s_e782e2a56bddfd::t_2982e2bf351914 60-66,68-73,77-78,80-82,86-99,139-144,147-150,153,158-159,165
+tests/scripts/test_check_branch_sync.py
+  s_e782e2a56bddfd::t_2d6a43652903f1 4-7,195,198-204,223,244-254,276-278,282-322,329,333-359
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6342df4dad941fbe10db524fa00aebeb5ced19d0",
+  "prompts": {},
+  "sessions": {
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
