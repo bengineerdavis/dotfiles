@@ -1,0 +1,21 @@
+changelog.d/20261109_093000_retro_stale_branch_drift.md
+  s_f041da4b70100f::t_921248984a47a3 1-8
+docs/WORKTREES.md
+  s_f041da4b70100f::t_e9f7d8b19c15f8 37-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a5b29597a6c5f0fc650bf2720dd16261b8980dcf",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
