@@ -1,0 +1,19 @@
+.lore.md
+  s_64c37cc93e90b2::t_e6fd42ba0df480 152-154,158-160,170-172,182-184,378,387,392-394,448-450,493-495,516-518
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a31b0c8879532ca100bcad6b43a93b712f00c0d9",
+  "prompts": {},
+  "sessions": {
+    "s_64c37cc93e90b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e810fe670ffeuSppN8tjc9c1Zf",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
