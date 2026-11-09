@@ -1,0 +1,21 @@
+AGENTS.md
+  s_0e89a552f507ec::t_69639603e786f2 238-251
+docs/WORKTREES.md
+  s_0e89a552f507ec::t_2200bfc3e5adb0 89-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f80962ebe95474990aa81380353ba6703edfcb87",
+  "prompts": {},
+  "sessions": {
+    "s_0e89a552f507ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4324864effeCQ3n9JWsbdiooo",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
