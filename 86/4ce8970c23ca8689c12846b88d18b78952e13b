@@ -1,0 +1,19 @@
+"backlog/tasks/dot-324 - A-stale-Molecule-artifact-in-the-main-checkout-fails-four-chezmoi-tests.md"
+  s_77d3b692985a60::t_77e14ea8d00ae6 1-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "864ce8970c23ca8689c12846b88d18b78952e13b",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
