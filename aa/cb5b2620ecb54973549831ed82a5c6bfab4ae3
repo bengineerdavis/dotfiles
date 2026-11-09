@@ -1,0 +1,23 @@
+"backlog/tasks/dot-208 - Build-the-LEDGER-for-the-trust-ladder.md"
+  s_5b4ec6f52675f3::t_2338c46e6b1867 98-105
+"backlog/tasks/dot-57 - Bootstrap-the-multi-agent-coordination-layer-worktrees-frozen-leases-risk-tiered-merge-gates-t.md"
+  s_5b4ec6f52675f3::t_0dcfb80dad9d9b 363-371
+"backlog/tasks/dot-322 - Move-PR-review-local-and-let-agents-open-PRs-automatically.md"
+  s_5b4ec6f52675f3::t_aacee83ecf54bf 119-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aacb5b2620ecb54973549831ed82a5c6bfab4ae3",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
