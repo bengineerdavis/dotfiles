@@ -1,0 +1,20 @@
+tests/topics/test_task_tag_coverage.py
+  s_243939918a41e6::t_af772999779f7d 79-83
+  s_243939918a41e6::t_0ae00fff6b851d 112-119,123,125-147,154,161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1b00a369539d97f90f4627ab903ab4131ce792f9",
+  "prompts": {},
+  "sessions": {
+    "s_243939918a41e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e40b98269ffeQo7Wxs06aw20J2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
