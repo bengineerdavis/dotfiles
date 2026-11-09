@@ -1,0 +1,28 @@
+"backlog/tasks/dot-238 - Roll-out-the-backlog-cutover-on-the-other-machine.md"
+  s_e8a664eefbb83b::t_e1688ff067ae18 4,32
+  s_f041da4b70100f::t_e294ad515e64f9 9,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a7dc461733c8e70abce8d27c3bb21f7f4b53ce4",
+  "prompts": {},
+  "sessions": {
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
