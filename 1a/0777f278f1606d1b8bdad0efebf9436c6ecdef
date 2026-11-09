@@ -1,0 +1,20 @@
+"backlog/tasks/dot-337 - Run-CI-locally-with-Dagger-so-environment-differences-surface-before-a-push.md"
+  s_77d3b692985a60::t_e3010797d126ef 43-45
+  s_77d3b692985a60::t_434f7e9169cad7 1-42,46-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1a0777f278f1606d1b8bdad0efebf9436c6ecdef",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
