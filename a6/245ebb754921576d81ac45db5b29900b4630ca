@@ -1,0 +1,25 @@
+AGENTS.md
+  s_f041da4b70100f::t_7f32ada0bd854e 513-519
+changelog.d/20261109_001200_retro_environment_notes.md
+  s_f041da4b70100f::t_f0c1a17cebc892 1-12
+docs/WORKTREES.md
+  s_f041da4b70100f::t_399c2aa864b1b1 29-36
+CONTRIBUTING.md
+  s_f041da4b70100f::t_00a8880fd44e5a 124-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6245ebb754921576d81ac45db5b29900b4630ca",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
