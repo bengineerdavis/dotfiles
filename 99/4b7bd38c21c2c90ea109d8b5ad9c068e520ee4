@@ -1,0 +1,19 @@
+"backlog/tasks/dot-325 - Eliminate-the-run-identity-collisions-so-concurrent-VM-runs-stop-sharing-a-name.md"
+  s_77d3b692985a60::t_832a43220b1882 1-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "994b7bd38c21c2c90ea109d8b5ad9c068e520ee4",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
