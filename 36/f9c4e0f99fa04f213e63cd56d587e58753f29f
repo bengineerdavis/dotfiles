@@ -1,0 +1,19 @@
+"backlog/tasks/dot-332 - apt_keyring-asc-to-gpg-must-update-signed-by.md"
+  s_d6a450032b4cba::t_9060fc7f5cb6e6 1-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36f9c4e0f99fa04f213e63cd56d587e58753f29f",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
