@@ -1,0 +1,28 @@
+home/dotfiles/apps/apt/files/apt_keyring.py
+  s_d6a450032b4cba::t_fe99bb5d58a096 90-91
+  s_d6a450032b4cba::t_9a1f7f8209d2fd 175,181
+  s_d6a450032b4cba::t_5c88828f9ab88c 89
+  s_d6a450032b4cba::t_43eb11eebdf86d 97-98
+home/dotfiles/apps/docker/tasks/install.yaml
+  s_d6a450032b4cba::t_3dbd265b689d93 79-82,84,91-97
+  s_d6a450032b4cba::t_ac84b235f16e12 98
+tests/topics/test_apt_keyring.py
+  s_d6a450032b4cba::t_9505ece35f69d3 299-320
+  s_d6a450032b4cba::t_d11a8cf22f0395 321-322
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b7ba45661ebbf382a93112004faea5c0c34755f1",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
