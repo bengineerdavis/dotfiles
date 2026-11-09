@@ -1,0 +1,21 @@
+"backlog/tasks/dot-321 - mise-fresh-install-overflows-small-disks.md"
+  s_d6a450032b4cba::t_887c9ffa02e820 1-47
+"backlog/tasks/dot-320 - mise-phase-order-runs-upgrade-before-install.md"
+  s_d6a450032b4cba::t_43dcee8deb9baf 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66b6a3b4939bfe9236b849fa8ec16b4157e9b956",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
