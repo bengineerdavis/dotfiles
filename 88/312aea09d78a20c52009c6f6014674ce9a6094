@@ -1,0 +1,22 @@
+"backlog/tasks/dot-305 - Lore-re-distillation-corrupts-.lore.md-entries-verify-rules-survive-every-rewrite.md"
+  s_f041da4b70100f::t_467708d7261694 26-42
+  s_f041da4b70100f::t_27ca51f23097cf 8-9,77-88
+  s_f041da4b70100f::t_c34d8953598916 49-53
+  s_f041da4b70100f::t_8d2e4738fe81ec 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "88312aea09d78a20c52009c6f6014674ce9a6094",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
