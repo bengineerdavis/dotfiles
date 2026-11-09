@@ -1,0 +1,37 @@
+.lore.md
+  s_f041da4b70100f::t_40dd9ddb4bf2a7 420,465
+  s_f041da4b70100f::t_f68d8229a81c97 7-8,10-14,176-177,478-479
+  s_f041da4b70100f::t_d0925f0aeb3f41 173-174,269-271,341-343,377-379,418-419,439-440
+  s_f041da4b70100f::t_511464f737ccca 175
+  s_f041da4b70100f::t_7406436b29fd77 441
+  s_f041da4b70100f::t_389fa3b573aa0e 463-464
+  s_f041da4b70100f::t_5c19fbce11ca24 480
+CONTRIBUTING.md
+  s_0e89a552f507ec::t_2f25bfe3b951b3 124-137
+docs/agents/issue-tracker.md
+  s_0e89a552f507ec::t_c64b51f09fe2e3 70-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "541cd2a74c1a034ab89c199eff39129976c91790",
+  "prompts": {},
+  "sessions": {
+    "s_0e89a552f507ec": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4324864effeCQ3n9JWsbdiooo",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
