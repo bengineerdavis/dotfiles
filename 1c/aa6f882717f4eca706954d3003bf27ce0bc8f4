@@ -1,0 +1,19 @@
+home/dot_config/user-tmpfiles.d/tmp.conf
+  s_77d3b692985a60::t_7efc2cd7e90fd1 15-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1caa6f882717f4eca706954d3003bf27ce0bc8f4",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
