@@ -1,0 +1,19 @@
+"backlog/tasks/dot-328 - Make-backlog-py-task-id-allocation-branch-aware-a-next-id-verb.md"
+  s_5b4ec6f52675f3::t_a4fb3b18bd3a8f 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a3e12653337998b642d38db61d736d9e4e9ba57",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
