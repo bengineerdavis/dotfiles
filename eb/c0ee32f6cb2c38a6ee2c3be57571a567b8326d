@@ -1,0 +1,21 @@
+"backlog/tasks/dot-322 - Move-PR-review-local-and-let-agents-open-PRs-automatically.md"
+  s_5b4ec6f52675f3::t_9b80d5a992b1d1 53-67
+  s_5b4ec6f52675f3::t_97d1f290b293af 94-118
+  s_5b4ec6f52675f3::t_b963406b6fc061 30-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ebc0ee32f6cb2c38a6ee2c3be57571a567b8326d",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
