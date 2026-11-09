@@ -1,0 +1,19 @@
+"backlog/tasks/dot-335 - write-atomic-should-preserve-the-destination-mode-by-default.md"
+  s_d6a450032b4cba::t_e449695b131184 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a984bc8df3a5168731fedcb878c3a388c558681",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
