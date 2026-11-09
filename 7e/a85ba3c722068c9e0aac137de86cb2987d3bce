@@ -1,0 +1,21 @@
+"backlog/tasks/dot-317 - changelog-collector-never-deletes-fragments-mv-then-git-rm-ordering-is-dead-code.md"
+  s_f041da4b70100f::t_bbc038cee1659b 33-38
+  s_f041da4b70100f::t_3d7b0aa3d5b068 1-11,15,29-32,39-55
+  s_f041da4b70100f::t_ed19035eaa3438 12-14,16-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ea85ba3c722068c9e0aac137de86cb2987d3bce",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
