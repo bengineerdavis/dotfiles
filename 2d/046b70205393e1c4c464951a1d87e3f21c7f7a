@@ -1,0 +1,21 @@
+changelog.d/20261108_164000_opencode_retire_script_rename.md
+  s_f041da4b70100f::t_0607ff8417a485 1-10
+tests/topics/test_opencode_legacy_config.py
+  s_f041da4b70100f::t_827805aaad2752 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2d046b70205393e1c4c464951a1d87e3f21c7f7a",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
