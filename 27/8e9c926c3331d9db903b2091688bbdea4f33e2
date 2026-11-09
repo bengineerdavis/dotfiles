@@ -1,0 +1,21 @@
+tests/topics/test_apt_tasks.py
+  s_d6a450032b4cba::t_f8cf08380a05f2 239-240
+  s_d6a450032b4cba::t_4df0ba2e3ee697 83-85
+  s_d6a450032b4cba::t_efebc5fa103b5f 76-79,82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "278e9c926c3331d9db903b2091688bbdea4f33e2",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
