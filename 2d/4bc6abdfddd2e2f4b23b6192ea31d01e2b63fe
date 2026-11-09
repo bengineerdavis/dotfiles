@@ -1,0 +1,25 @@
+tests/run_molecule/test_run_molecule.py
+  s_77d3b692985a60::t_fd42eb2f0de5c5 396-397,401-406,409
+  s_77d3b692985a60::t_8b7a60915d18e8 219-288,304-324,335-336,345-346,349,398-400
+  s_77d3b692985a60::t_f420d388e66a5d 295
+  s_77d3b692985a60::t_05e1a70f14a3d1 291-294,297-303,327-334,337-344,347-348,353-393,407
+  s_77d3b692985a60::t_b9f3c4b461eaf5 289-290,296,325-326,350-352,394-395,408
+changelog.d/20261108_160000_vm_cleanup_guarantees.md
+  s_77d3b692985a60::t_caf15db39abfab 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2d4bc6abdfddd2e2f4b23b6192ea31d01e2b63fe",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
