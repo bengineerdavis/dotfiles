@@ -1,0 +1,19 @@
+"backlog/tasks/dot-327 - Own-a-bash-topic-on-macOS-so-the-machine-uses-Homebrew-bash.md"
+  s_77d3b692985a60::t_5549aeeeafdab7 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c734b0b8323c3fe4917b4c3ae574f0f5d1e39ab0",
+  "prompts": {},
+  "sessions": {
+    "s_77d3b692985a60": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e8740494fffeKeLAPc4yoUweyC",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
