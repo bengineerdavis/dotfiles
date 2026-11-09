@@ -1,0 +1,19 @@
+home/dotfiles/apps/apt/tasks/retired.yaml
+  s_d6a450032b4cba::t_995e686b0b2ca2 17,22-23,32-33,37-38,47,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10066b6acc7a685ceb9de1f042533aa4c265595a",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
