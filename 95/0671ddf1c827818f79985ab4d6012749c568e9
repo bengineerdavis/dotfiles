@@ -1,0 +1,21 @@
+"backlog/tasks/dot-326 - Build-a-repeatable-template-sweep-so-shareable-practice-is-found-and-routed.md"
+  s_5b4ec6f52675f3::t_70d01984ef83ad 2
+  s_5b4ec6f52675f3::t_883ca4193b2040 62-69
+  s_5b4ec6f52675f3::t_f2fb834e43b415 1,3-61,70-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "950671ddf1c827818f79985ab4d6012749c568e9",
+  "prompts": {},
+  "sessions": {
+    "s_5b4ec6f52675f3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e58bfe5ffealV1mdyv7sCFxi",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
