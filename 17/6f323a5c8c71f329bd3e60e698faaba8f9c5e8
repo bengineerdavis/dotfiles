@@ -1,0 +1,19 @@
+"backlog/tasks/dot-331 - Pin-the-ansible-python-interpreter-to-stop-discovery-warning.md"
+  s_d6a450032b4cba::t_f13dd1ed719337 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "176f323a5c8c71f329bd3e60e698faaba8f9c5e8",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
