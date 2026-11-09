@@ -1,0 +1,19 @@
+home/dotfiles/executable_update.sh
+  s_d6a450032b4cba::t_46e58212d74239 70-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "05a6ac92b85871987f1f0ab1160b384e79c720ff",
+  "prompts": {},
+  "sessions": {
+    "s_d6a450032b4cba": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e423e7b84ffegzKpqCenkL4fTe",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
