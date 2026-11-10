@@ -1,0 +1,23 @@
+"backlog/tasks/dot-340 - Gate-ansible-core-deprecations-so-a-topic-cannot-land-carrying-one.md"
+  s_42e85e1244790e::t_2c9f8b407b1574 13,49-52
+  s_42e85e1244790e::t_93f75f7b64dd4f 19-44
+  s_42e85e1244790e::t_cf119a8d5ed492 1-12,14-18,45-48,53-69
+.lore.md
+  s_42e85e1244790e::t_8340a5e0f925a7 233-235,377-379
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "696af7bae57762a4c0fa4bee6d13290bbf0501bc",
+  "prompts": {},
+  "sessions": {
+    "s_42e85e1244790e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e3f0e8033ffeVSMDwgEjmG4RHv",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
