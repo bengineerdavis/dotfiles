@@ -1,0 +1,59 @@
+"backlog/tasks/dot-338 - Capture-Ansible-topic-authoring-and-maintenance-practice-as-skills-in-ai-prompt-library.md"
+  s_42e85e1244790e::t_720f6394be1d86 32
+  s_42e85e1244790e::t_f0842f3ef44f4d 1-31,33-57
+.lore.md
+  s_e8a664eefbb83b::t_a6eec757e7e36e 498-500
+  s_e782e2a56bddfd::t_69b2e7172d90cb 124,154-157,159,161-162,242-243,377,409-411,421-429,495-496,510-511,516-517,528-529,537-538,558-559,579-586,591-594,601-602,606
+  s_e8a664eefbb83b::t_c795ef114adab5 349-351,497
+  s_243939918a41e6::t_2c02d73853c243 100
+  s_e782e2a56bddfd::t_6bf65d9af2fa9e 123
+  s_e782e2a56bddfd::t_dd39ea3aed42c1 125
+  s_e782e2a56bddfd::t_fd6625d800b622 151-153
+  s_e8a664eefbb83b::t_145f10163e139f 347-348
+  s_e8a664eefbb83b::t_9da12ed4316088 352
+  s_e782e2a56bddfd::t_7d35e1d2f7d047 378-380
+  s_e782e2a56bddfd::t_8474331a5c633a 530
+  s_e782e2a56bddfd::t_206da3146afdd7 595-596
+  s_e782e2a56bddfd::t_6f920fee9fbd5f 600
+  s_e782e2a56bddfd::t_dd5f902381639a 607-608
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9b26ee3f8860ccfadd9dd20afcaceb0e460ba68d",
+  "prompts": {},
+  "sessions": {
+    "s_243939918a41e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e40b98269ffeQo7Wxs06aw20J2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_42e85e1244790e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e3f0e8033ffeVSMDwgEjmG4RHv",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e782e2a56bddfd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_f012126fdffePEfisYIYnHjGHg",
+        "model": "~deepseek/deepseek-pro-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e8a664eefbb83b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e562b9ef7ffegZ7yZFOwToj50e",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
