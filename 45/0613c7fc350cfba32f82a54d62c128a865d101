@@ -1,0 +1,21 @@
+docs/agents/issue-tracker.md
+  s_f041da4b70100f::t_29b5ffd87dea12 26,39-43
+tests/backlog/test_queue_integrity.py
+  s_f041da4b70100f::t_77c5d3d448d122 125-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "450613c7fc350cfba32f82a54d62c128a865d101",
+  "prompts": {},
+  "sessions": {
+    "s_f041da4b70100f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4327c7e8ffejOR6HAMi5N4Hi2",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
