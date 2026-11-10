@@ -1,0 +1,24 @@
+.lore.md
+  s_42e85e1244790e::t_16bdc43c14033a 218-220,266-268,489-491,504-506,612-613
+  s_42e85e1244790e::t_aef6d7f6641d96 614
+"backlog/tasks/dot-339 - Remove-the-bare-top-level-fact-vars-then-make-the-class-fail-loudly.md"
+  s_42e85e1244790e::t_da17cf1258b394 11,76-80
+  s_42e85e1244790e::t_0600d0f865415e 17-71
+  s_42e85e1244790e::t_d9508b06183d3f 1-10,12-16,72-75,81-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "548b30dbe2ef1052c0eec9d6fac59fae9af59106",
+  "prompts": {},
+  "sessions": {
+    "s_42e85e1244790e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e3f0e8033ffeVSMDwgEjmG4RHv",
+        "model": "unknown"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
