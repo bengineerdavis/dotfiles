@@ -294,11 +294,210 @@ install nothing.
 1. **The baseline-gate interaction** (above) — the only real design question.
 1. Write `scripts/check_payload_imports.py`; it is the actual proof, and the tox
    config is only the harness.
-1. Decide whether `3.13`/`3.12` are worth adding. They sit between floors and
-   add ~6 min each for no distinct boundary. Recommendation: skip until a
-   boundary appears.
+1. Decide whether `3.13`/`3.12` are worth adding. See the support-policy section
+   below: they are now affordable (>=3.12 resolves), but indistinguishable from
+   3.14 for this codebase. Recommendation: skip until a boundary appears.
 1. The global mise config pins `python = "3.15"` while the repo runs 3.14.8. The
    author has stated this was a mistake — interpreter version belongs in the
    repo's ansible/dotfiles config, not global mise. The tox matrix is the
    mechanism that pre-proves the 3.15 move; fixing the global pin is separate
    work.
+
+## Support policy: what the community actually does
+
+Question asked: should versions still receiving **security** fixes count as
+supported, or only versions receiving **bugfix** fixes? The answer split the
+research in an unexpected way — the codified standard says one thing, and
+practitioners argue for both.
+
+### The authoritative status table
+
+<https://devguide.python.org/versions/> (read 2026-11-17):
+
+| Branch | Status          | First release | End of life |
+| ------ | --------------- | ------------- | ----------- |
+| 3.16   | feature (dev)   | *2027-10-06*  | *2032-10*   |
+| 3.15   | bugfix          | 2026-10-09    | *2031-10*   |
+| 3.14   | bugfix          | 2025-10-07    | *2030-10*   |
+| 3.13   | security        | 2024-10-07    | *2029-10*   |
+| 3.12   | security        | 2023-10-02    | *2028-10*   |
+| 3.11   | security        | 2022-10-24    | *2027-10*   |
+| 3.10   | **end-of-life** | 2021-10-04    | 2026-10-01  |
+
+The phase definitions matter for this decision:
+
+- **bugfix** — "bug fixes and security fixes are accepted. New binaries are
+  built and released roughly every two months."
+- **security** — "only security fixes are accepted and **no more binaries are
+  released**. New source-only versions can be released as needed."
+- **end-of-life** — five years after release, support ends, cycle frozen.
+
+So `3.10` is EOL as of 2026-10-01 — 47 days before this research. Anything
+claiming a 3.10 floor is claiming support for a version upstream stopped fixing.
+
+### SPEC 0 — the codified community standard
+
+<https://scientific-python.org/specs/spec-0000/> (read 2026-11-17). Endorsed by
+numpy, scipy, matplotlib, pandas, scikit-learn, scikit-image, networkx, xarray,
+IPython. The rule:
+
+> 1. Support for Python versions be dropped **3 years** after their initial
+>    release.
+> 1. Support for core package dependencies be dropped 2 years after their
+>    initial release.
+
+The deliberately narrower window matters: CPython gives five years, SPEC 0 gives
+three. NEP 29 (the predecessor) names and **rejects** the wider policy:
+
+> **All CPython supported versions.** Supporting these is a very clear and
+> conservative approach. However, it means that there exists a four year lag
+> between when a new feature is introduced into the language and when a project
+> is able to use it.
+> — <https://numpy.org/neps/nep-0029-deprecation_policy.html>
+
+and SPEC 0's own motivation: *"Combinations of packages need to be tested, which
+impacts also on continuous integration times and infrastructure upkeep."*
+
+Under `release + 3 years`, from 2026-11-17: 3.12 (2023-10-02) is **due for
+removal**, 3.13 (2024-10-07) is due 2027-10, 3.14 due 2028-10, 3.15 due 2029-10.
+
+### Practitioner positions — both sides are argued in public
+
+**For tracking upstream security support** (the position under examination),
+stated most directly in a documented ADR:
+
+> CPython keeps publishing source-only security releases for a version well past
+> SPEC 0's window, and a version still receiving them is one people are
+> reasonably still running — so dropping a version upstream is still fixing
+> strands users for our convenience. SPEC 0's window is a floor beneath the
+> upstream one, not a schedule to follow to the letter.
+>
+> A Python version is supported for as long as CPython ships security fixes for
+> it.
+> — <https://docs.remotestore.dev/latest/explanation/design/adrs/0039-support-tracks-upstream-security-fixes/>
+
+That ADR also records the honest cost: *"it commits CI to the full interpreter
+matrix for longer than SPEC 0 would have… in `ci.yml` the oldest legs are never
+the critical path, so it is job-minutes and almost no wall-clock."*
+
+**astropy** argues the same direction in its own tracker, with a downstream
+argument rather than a maintenance one:
+
+> we do have users on older Python versions and every time an upstream package
+> that we rely on for consistency of numerical results (astropy, numpy, scipy)
+> deprecates a Python version, we have the following choice: (1) deprecate that
+> Python as well and force users to install a new Python (which means users on
+> older Pythons will just stop getting updates and won't know why unless they
+> read the changelogs) or (2) keep supporting the previous version…
+> — <https://github.com/astropy/astropy/issues/20184>
+
+**Against — SPEC 0 as written.** The same astropy thread contains the counter-
+argument from `neutrinoceros`: *"I tend to be against bumping minimal
+requirements prematurely… compliance (not violating the SPEC) is much more
+valuable than (potentially pointless) pro-active enforcement."* Also in that
+thread, `taldcroft` states the maintenance cost concretely: *"I spent a good 4
+hours (at a cost of US$600 to astropy) making it work with python 3.11."*
+
+**And the "minimum" reading.** `jorisvandenbossche` (pandas) states the reading
+that resolves much of the dispute:
+
+> SPEC0 does not require you to drop a version immediately when allowed
+> according to their schedule, only that it is fine to drop it from that point
+> — <https://github.com/pandas-dev/pandas/issues/60059>
+
+**A middle path exists but is unmerged.** `scientific-python/specs` PR #389
+"Add LTS to SPEC 0" proposes an optional extra year for projects that want it:
+*"Certain projects (e.g., projects that have more resources) may wish to provide
+long-term support (LTS) of an additional year."* It is still a **draft** as of
+this research, with reviewers objecting that it contradicts SPEC 0's opening
+claim that all projects should adopt one common policy
+(<https://github.com/scientific-python/specs/pull/389>). So "support longer than
+SPEC 0" has a named, in-flight form in the standard body — it is not an
+idiosyncratic position.
+
+### The argument that actually decides this repo
+
+Konstin (uv maintainer), on `requires-python`:
+
+> there are two and a half things users want to declare: One is the minimum
+> required python version: the required syntax features and std api version. The
+> other(s) are the python versions and interpreters that you want to lock for,
+> and you want to run tests and other tasks on. These **may or may not be the
+> same** … this is the part [that] is outside the PEP/`requires-python`'s scope
+> and imho well-suited for tool specific configuration.
+> — <https://discuss.python.org/t/requires-python-and-pre-release-python-versions/62959/16>
+
+Henry Schreiner makes the same distinction between *guaranteed* and *tested*
+compatibility, and warns against encoding "not yet tested" as a hard constraint:
+
+> I think un-editable metadata like requires-python and dependencies should only
+> record known failures, not "hasn't been tested on this yet" limits.
+> — <https://discuss.python.org/t/requires-python-upper-limits/12663>
+
+This is the separation that lets the two populations in this repo be treated
+differently without contradiction: **`requires-python` is a compatibility
+statement; the tox `env_list` is a testing statement.** Widening the matrix does
+not require widening `requires-python`, and vice versa — they answer different
+questions.
+
+### Measured: the floor is bounded by dependencies, not by opinion
+
+Attempting to lower `requires-python` and resolve:
+
+```
+# requires-python = ">=3.11"
+error: No solution found when resolving dependencies for split
+       (markers: python_full_version == '3.11.*' and sys_platform == 'darwin')
+  cause: ansible-core==2.21.5 depends on Python>=3.12 …
+  hint: Consider using a more restrictive `requires-python` value (like >=3.12).
+
+# requires-python = ">=3.12"  → Resolved 77 packages in 8ms
+# requires-python = ">=3.13"  → Resolved 77 packages in 8ms
+```
+
+**3.11 is unreachable** — `ansible-core==2.21.5` (in the `test-vm` group)
+requires `>=3.12`. 3.12 and 3.13 both resolve cleanly.
+
+And the code itself is not the obstacle: every file under `tests/` and
+`scripts/` parses at 3.11, 3.12 and 3.13 (`ast.parse` at 3.11/3.12/3.13: **0
+failures**). `tools/skill-trust/skill_trust/cli.py` uses PEP 758 bare `except`
+syntax, which is 3.14-only — but that is a separate project with its own
+`requires-python`, not part of this repo's floor.
+
+### What this changes
+
+The current `requires-python = ">=3.14"` is a **choice**, not a constraint:
+3.12 would resolve. Its inline comment says as much — *"what both machines
+run"* — which is a statement about the author's machines, not about the code.
+
+Three coherent positions, in preference order:
+
+1. **Matrix = 3.14, 3.15, dev. `requires-python` stays `>=3.14`.** Smallest
+   change; matches SPEC 0's shape minus 3.12. Misses any latent 3.12/3.13
+   incompatibility, which the parse test says is unlikely to exist but does not
+   prove.
+1. **Matrix = 3.12, 3.13, 3.14, 3.15, dev; `requires-python` lowered to
+   `>=3.12`.** Matches the "security fixes count as supported" position this
+   research set out to test, is affordable (measured: resolves), and costs
+   ~12 min more CI. Note this makes 3.12 a supported floor while SPEC 0 says it
+   is due for removal — defensible under the ADR position above, contradicted by
+   the SPEC 0 letter.
+1. **Matrix = 3.14, 3.15, dev now; add 3.12/3.13 as their own task.** Defers the
+   `requires-python` question without blocking the matrix work.
+
+Recommendation: **(3)**, because it front-loads the decision you actually have
+evidence for (3.14/3.15 and the pending 3.15 move) and leaves the policy
+question — which genuinely has two respectable answers above — as its own
+reviewable change rather than a side effect of wiring tox.
+
+### What this research did not establish
+
+- **No primary source was found** stating a policy of "test every version
+  receiving security fixes" as an ecosystem norm. The ADR above is one project's
+  documented choice, the astropy thread is one project's argument, and SPEC 0's
+  LTS amendment is unmerged. Do not cite this as community consensus.
+- **Nothing verifies what the second machine's `/usr/bin/python3` actually is.**
+  `docs/CROSS-PLATFORM.md` says Debian 12's is 3.10.12; Debian 12 (bookworm)
+  ships Python **3.11.2**, and 3.10.12 is Ubuntu 22.04 / Pop!\_OS 22.04. The
+  payload floor argument rests on this and it is unverified — one command on
+  that host settles it.
