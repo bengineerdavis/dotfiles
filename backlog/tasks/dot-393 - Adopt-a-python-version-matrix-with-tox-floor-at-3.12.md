@@ -1,8 +1,9 @@
 ---
-id: DOT-387
+id: DOT-393
 title: Adopt a python version matrix with tox, floor at 3.12
 status: To Do
 created_date: 2026-11-19 20:58
+updated_date: 2026-11-19 21:31
 ---
 
 ## Description
@@ -26,12 +27,15 @@ proven across interpreters before it is trusted.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [ ] `tox.toml` declares 3.12, 3.13, 3.14, 3.15 plus an on-demand `dev` env
 - [ ] `tox list` shows the four versions as defaults and `dev` as additional
 - [ ] `tox run -e 3.12` runs the suite green apart from the known-failure baseline
 - [ ] the `python-matrix` pre-push hook passes when actually exercised as a push hook
 - [ ] PR #180 merged, and the worktree retired
+
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -51,9 +55,11 @@ that is not in the checkout's object database (no `git fetch`, which is
 prohibited). A normal push is rejected; force-push is deny-tier for agents.
 The author must run:
 
-    cd ~/.local/share/chezmoi/.worktrees/pii-redactor-streaming
-    git push --force-with-lease=refs/heads/pii-redactor-streaming:96dad3fa8925adc5612b12a0e706b7f1e41a3df5 \
-      origin pii-redactor-streaming
+```
+cd ~/.local/share/chezmoi/.worktrees/pii-redactor-streaming
+git push --force-with-lease=refs/heads/pii-redactor-streaming:96dad3fa8925adc5612b12a0e706b7f1e41a3df5 \
+  origin pii-redactor-streaming
+```
 
 Safe: the only discarded commit is the bot's merge, which the next automated
 branch update recreates.
@@ -99,5 +105,7 @@ the baselined lore assertions — DOT-305 owns that content loss.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
