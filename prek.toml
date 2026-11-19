@@ -109,6 +109,31 @@ entry = "python3 scripts/check-docs-links.py"
 pass_filenames = false
 stages = ["pre-push"]
 
+# 2c. The python matrix, at push time.
+#
+#     The measured reason this is affordable: running all four environments in
+#     parallel costs 8m17s against 7m22s for one — the interpreters are the
+#     cheap part, the suite's ansible and subprocess work dominates either way.
+#     So the whole matrix fits in one push hook instead of a per-version choice.
+#
+#     Deliberately a separate hook from the pre-commit stage: a push is the
+#     point where a bad branch leaves the machine, and `tox` reports per-env
+#     pass/fail rather than a single opaque pytest exit.
+#
+#     --parallel (-p) matters: serially this is ~30 minutes.
+#
+#     tox is invoked through `uv tool run` rather than assumed on PATH. The
+#     versions are pinned in tox.toml (requires =), so the hook does not
+#     re-declare them.
+[[repos.hooks]]
+id = "python-matrix"
+name = "Python matrix - every supported interpreter"
+language = "system"
+entry = "uv tool run --from tox --with tox-uv tox p"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+
 # 2d. Branch sync: a push whose branch no longer merges with main lands a
 #     conflict on whoever merges next. Checking here makes it the pusher's
 #     problem, while the fix is still small.
