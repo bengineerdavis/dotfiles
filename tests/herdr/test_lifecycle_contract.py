@@ -52,6 +52,7 @@ without further edits.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -688,7 +689,7 @@ def test_no_orphan_teardown_state_in_remove():
     )
 
 
-def test_playbook_passes_ansible_syntax_check():
+def test_playbook_passes_ansible_syntax_check(tmp_path):
     # mutation: a task-structure error (bad module arg, malformed block, a
     # Jinja block left unclosed at the YAML level) — static greps do not
     # execute Ansible, so the real syntax checker is the only structural
@@ -727,6 +728,12 @@ def test_playbook_passes_ansible_syntax_check():
     # dependency — measured in CI 2026-11-05. versions come from the repo's
     # requirements.yml, so this checks against the pins the topics are graded
     # on rather than whatever happens to be installed.
+    # A private collections path. The default (~/.ansible/collections) is
+    # shared machine state, so two suites running at once -- exactly what
+    # `tox --parallel` does across python versions -- race on it and one
+    # fails with a half-installed collection. That failure reads as a
+    # playbook defect, which is how it was first mistaken here.
+    collections = tmp_path / "ansible-collections"
     install = subprocess.run(
         [
             "uv",
@@ -739,6 +746,13 @@ def test_playbook_passes_ansible_syntax_check():
             "install",
             "-r",
             "requirements.yml",
+            "-p",
+            str(collections),
+            # --force: without it galaxy reports "Nothing to do" when the
+            # collections already exist in the SHARED default path, leaving
+            # the private path empty and the syntax check unable to resolve
+            # them. The copy is what makes the run independent.
+            "--force",
         ],
         cwd=PAYLOAD_ROOT / "dotfiles",
         capture_output=True,
@@ -764,6 +778,7 @@ def test_playbook_passes_ansible_syntax_check():
         cwd=PAYLOAD_ROOT / "dotfiles",
         capture_output=True,
         text=True,
+        env={**os.environ, "ANSIBLE_COLLECTIONS_PATH": str(collections)},
     )
     assert proc.returncode == 0, (
         f"ansible-playbook --syntax-check failed (rc={proc.returncode}, read "
