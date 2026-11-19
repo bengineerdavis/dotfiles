@@ -485,10 +485,35 @@ Three coherent positions, in preference order:
 1. **Matrix = 3.14, 3.15, dev now; add 3.12/3.13 as their own task.** Defers the
    `requires-python` question without blocking the matrix work.
 
-Recommendation: **(3)**, because it front-loads the decision you actually have
-evidence for (3.14/3.15 and the pending 3.15 move) and leaves the policy
-question — which genuinely has two respectable answers above — as its own
-reviewable change rather than a side effect of wiring tox.
+### Decided (2026-11-19)
+
+**Option 2, with 3.12 as the absolute floor.** The author chose to treat
+versions still receiving upstream security fixes as supported, so the matrix is
+3.12, 3.13, 3.14, 3.15 plus `dev` on demand, and `requires-python` is `>=3.12`.
+
+This contradicts SPEC 0's letter (which would drop 3.12 now) and follows the
+ADR position recorded above. Three things made it affordable rather than
+aspirational:
+
+- 3.12 and 3.13 both resolve in 8ms — only 3.11 is unreachable, because
+  `ansible-core` needs 3.12.
+- Every file under `tests/` and `scripts/` already parses at 3.12.
+- Four environments in parallel cost 8m17s against 7m22s for one, so the whole
+  matrix fits in a pre-push hook instead of being a CI-only concern.
+
+Two real defects surfaced the moment 3.12 actually ran, which is the argument
+for the matrix in one sentence:
+
+1. `tools/skill-trust` used PEP 758 syntax while its own floor said 3.14, and
+   the root suite collects `tools/` — so a 3.12 run could not import it. Floor
+   and formatter target both came down to 3.12.
+1. The floors guard probed with a 3.14-only construct, so on 3.12 it failed for
+   a reason unrelated to what it guards. `feature_version` can make the running
+   parser stricter but cannot teach a 3.12 parser 3.14 grammar; the probe is now
+   PEP 695, which behaves identically on both interpreters.
+
+3.10 and 3.11 are disregarded entirely: 3.10 is end-of-life, and 3.11 cannot
+resolve against this dependency set.
 
 ### What this research did not establish
 
