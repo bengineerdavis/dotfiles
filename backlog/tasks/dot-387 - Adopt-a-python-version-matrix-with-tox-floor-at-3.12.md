@@ -38,8 +38,8 @@ proven across interpreters before it is trusted.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
-Work is committed on branch `pii-redactor-streaming` (HEAD `9a9327df`,
-23 ahead of `origin/main`, 0 behind, clean tree) in worktree
+Work is committed on branch `pii-redactor-streaming` (HEAD `8bcb3db5`,
+25 ahead of `origin/main`, 0 behind, clean tree) in worktree
 `~/.local/share/chezmoi/.worktrees/pii-redactor-streaming`.
 
 HANDOFF DOCUMENT: `.worktrees/handoff-tox-matrix.md` in that worktree (gitignored
@@ -79,6 +79,13 @@ FOLLOW-UPS: `docs/CROSS-PLATFORM.md` may name the wrong Python (says Debian 12
 ships 3.10.12; it ships 3.11.2 — verify on the host). `tools/skill-trust` has no
 standalone test invocation, which is how its floor drifted from its formatter
 target. The baseline gate's EXPECTED_FAILURES is ~86% stale (DOT-314).
+
+RETRO: `docs/PYTHON.md` § Support window records the five measured findings
+(a floor nothing runs is a choice; a formatter target can silently redefine
+the floor; `feature_version` cannot teach an old parser new syntax; shared
+machine state defeats parallelism; the interpreters are the cheap part).
+Changelog fragment: `changelog.d/20261119_210000_python_matrix_retro.md`.
+Decision record: `docs/research/tox-python-matrix.md` § Decided (2026-11-19).
 
 Do not hand-edit `.lore.md`; a daemon rewrites it and it conflicts. Do not delete
 the baselined lore assertions — DOT-305 owns that content loss.
