@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -703,23 +704,46 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     # (and `chezmoi status` must be clean first).)
     import subprocess
 
-    ansible = None
-    for candidate in ("ansible-playbook", "ansible"):
-        # --frozen: without it uv re-locks THIS repo's uv.lock, and on a
-        # machine with a private system index (/etc/uv/uv.toml) that writes
-        # employer URLs into the committed lock - caught live by
-        # tests/uv/test_lock_sources.py on 2026-10-01.
-        probe = subprocess.run(
-            ["uv", "run", "--frozen", "--with", "ansible-core", candidate, "--version"],
-            capture_output=True,
-            text=True,
-        )
-        if probe.returncode == 0:
-            ansible = candidate
-            break
-    assert ansible == "ansible-playbook", (
-        "ansible-playbook unavailable via `uv run --with ansible-core` — the "
-        "syntax check cannot run; run the suite with --with ansible-core"
+    # One prefix for all three ansible calls below, decided once.
+    #
+    # An ansible this interpreter already has is preferred. `uv run --with
+    # ansible-core` reaches the shared uv cache, and when several tox
+    # environments run in parallel -- which the python matrix does -- that cache
+    # is contended and a call intermittently returns nonzero. The failure then
+    # reads as "ansible is unavailable" when the cause is a cache race.
+    #
+    # --frozen on the fallback: without it uv re-locks THIS repo's uv.lock, and
+    # on a machine with a private system index (/etc/uv/uv.toml) that writes
+    # employer URLs into the committed lock - caught live by
+    # tests/uv/test_lock_sources.py on 2026-10-01.
+    local_playbook = shutil.which("ansible-playbook")
+    local_galaxy = shutil.which("ansible-galaxy")
+    if local_playbook and local_galaxy:
+        playbook_cmd: list[str] = [local_playbook]
+        galaxy_cmd: list[str] = [local_galaxy]
+    else:
+        playbook_cmd = [
+            "uv",
+            "run",
+            "--frozen",
+            "--with",
+            "ansible-core",
+            "ansible-playbook",
+        ]
+        galaxy_cmd = [
+            "uv",
+            "run",
+            "--frozen",
+            "--with",
+            "ansible-core",
+            "ansible-galaxy",
+        ]
+
+    probe = subprocess.run([*playbook_cmd, "--version"], capture_output=True, text=True)
+    assert probe.returncode == 0, (
+        "ansible-playbook could not be run, either from PATH or via "
+        f"`uv run --with ansible-core` (rc={probe.returncode}): "
+        f"{probe.stderr.strip()}"
     )
 
     # Install the collections the playbook imports. Without them the syntax
@@ -736,12 +760,7 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     collections = tmp_path / "ansible-collections"
     install = subprocess.run(
         [
-            "uv",
-            "run",
-            "--frozen",
-            "--with",
-            "ansible-core",
-            "ansible-galaxy",
+            *galaxy_cmd,
             "collection",
             "install",
             "-r",
@@ -757,6 +776,9 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
         cwd=PAYLOAD_ROOT / "dotfiles",
         capture_output=True,
         text=True,
+        # A private collections home as well: ANSIBLE_COLLECTIONS_PATH alone
+        # does not stop galaxy writing its own caches under ~/.ansible.
+        env={**os.environ, "ANSIBLE_HOME": str(tmp_path / "ansible-home")},
     )
     assert install.returncode == 0, (
         f"ansible-galaxy could not install requirements.yml "
@@ -765,12 +787,7 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
 
     proc = subprocess.run(
         [
-            "uv",
-            "run",
-            "--frozen",
-            "--with",
-            "ansible-core",
-            "ansible-playbook",
+            *playbook_cmd,
             "--syntax-check",
             "apps/herdr/playbook.yaml",
         ],
@@ -778,7 +795,11 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
         cwd=PAYLOAD_ROOT / "dotfiles",
         capture_output=True,
         text=True,
-        env={**os.environ, "ANSIBLE_COLLECTIONS_PATH": str(collections)},
+        env={
+            **os.environ,
+            "ANSIBLE_COLLECTIONS_PATH": str(collections),
+            "ANSIBLE_HOME": str(tmp_path / "ansible-home"),
+        },
     )
     assert proc.returncode == 0, (
         f"ansible-playbook --syntax-check failed (rc={proc.returncode}, read "
