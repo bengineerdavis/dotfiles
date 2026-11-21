@@ -49,7 +49,7 @@ Work is committed on branch `pii-redactor-streaming` (HEAD `fb12d64d`,
 HANDOFF DOCUMENT: `.worktrees/handoff-tox-matrix.md` in that worktree (gitignored
 via `.worktrees/`). Read it first — it carries the exact resume commands.
 
-BLOCKER: publishing needs a force-push. The remote tip `96dad3fa` is a
+BLOCKER: publishing needs a force-push. The remote tip `4bb60096` is a
 `github-actions[bot]` "Merge branch 'main' into pii-redactor-streaming" commit
 that is not in the checkout's object database (no `git fetch`, which is
 prohibited). A normal push is rejected; force-push is deny-tier for agents.
@@ -57,7 +57,7 @@ The author must run:
 
 ```
 cd ~/.local/share/chezmoi/.worktrees/pii-redactor-streaming
-git push --force-with-lease=refs/heads/pii-redactor-streaming:96dad3fa8925adc5612b12a0e706b7f1e41a3df5 \
+git push --force-with-lease=refs/heads/pii-redactor-streaming:4bb600965b5dafb303886ddccaed7ba7d2cd4ef7 \
   origin pii-redactor-streaming
 ```
 
