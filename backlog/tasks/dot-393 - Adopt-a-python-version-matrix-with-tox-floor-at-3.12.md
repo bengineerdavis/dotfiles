@@ -42,8 +42,8 @@ proven across interpreters before it is trusted.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
-Work is committed on branch `pii-redactor-streaming` (HEAD `8bcb3db5`,
-25 ahead of `origin/main`, 0 behind, clean tree) in worktree
+Work is committed on branch `pii-redactor-streaming` (HEAD `fb12d64d`,
+31 ahead of `origin/main`, 0 behind, clean tree) in worktree
 `~/.local/share/chezmoi/.worktrees/pii-redactor-streaming`.
 
 HANDOFF DOCUMENT: `.worktrees/handoff-tox-matrix.md` in that worktree (gitignored
@@ -70,10 +70,18 @@ failures; `tox p -e 3.14,3.15` ~1622 passed; full suite on 3.14 1548 passed with
 gate exit 0; ruff/ruff-format/pyrefly clean on changed files; prek commit hooks
 passed on every commit.
 
-NOT VERIFIED: the pre-push hook has never run as a real push hook — it was only
-exercised via `prek run python-matrix --hook-stage pre-push`, which also exposed
-the ansible collections race that has since been fixed. Re-run before trusting
-it. `tox run -e 3.13` and `-e 3.15` have not been run since that fix.
+VERIFIED: all four environments pass together in parallel (1624 passed, 2
+baselined lore failures), and `python3 scripts/check_python_matrix.py` exits 0.
+The hook has not been exercised by an actual `git push`, because the push is
+blocked below.
+
+The matrix earned its keep immediately: running 3.12 for the first time found
+that `tools/skill-trust` used PEP 758 syntax while declaring 3.14, so a 3.12 run
+could not import it, and that the floors guard probed with a 3.14-only construct
+so it failed on 3.12 for a reason unrelated to what it guards. It also exposed
+two test-isolation bugs: the ansible collections path was shared machine state,
+and the ansible probe reached the shared uv cache — both of which made parallel
+runs fail on races rather than defects.
 
 TWO DEFECTS FOUND by running 3.12 (the argument for the matrix in one line):
 `tools/skill-trust` used PEP 758 syntax while declaring 3.14, and the root suite
