@@ -344,10 +344,8 @@ source $HOME/.cargo/env
 LIBCLANG_PATH=~/.cargo/registry/src/index.crates.io-6f17d22bba15001f/bindgen-0.61.0/./lib.rs:2276:31
 RUST_BACKTRACE=1
 
-# Pyenv configuration
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-eval "$(pyenv virtualenv-init -)"
+# Python is managed by mise (dot-402). The retired pyenv init also called
+# `pyenv virtualenv-init -` for a plugin that was never installed.
 
 # # eval "$(~/.rbenv/bin/rbenv init - zsh)"
 
