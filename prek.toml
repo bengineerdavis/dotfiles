@@ -201,3 +201,31 @@ entry = "uv run --frozen pytest tests/backlog -q"
 files = "^backlog/"
 # the tests inspect the tree themselves
 pass_filenames = false
+# 5. Untracked files need a decision. Two jobs, deliberately split by location:
+#    a non-document left at the repo root is refused (the root holds governing
+#    documents, and twenty-five `.a1`/`.z4.raw`-style redirects had accumulated
+#    there by 2026-11-24), while anything elsewhere is reported with the choice
+#    it needs and does not block — a new test or module is work about to be
+#    added, not debris.
+#
+#    Safe to fail because of what "untracked" means at commit time: anything
+#    intended is staged by then. The only files left are ones nobody chose.
+#    `--exclude-standard` narrows this to the files no .gitignore covers, which
+#    is what makes a hit here mean "nobody has decided", not "nobody has
+#    configured".
+#
+#    A `.gitignore` entry is one of the two acceptable answers; deleting the
+#    file is the other. The gate prints both rather than only saying no,
+#    because a gate that only says no gets worked around — usually with
+#    `git add -A`, which is the harm this exists to prevent.
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "untracked-files"
+name = "Untracked files — root scratch refused, elsewhere reported"
+language = "system"
+entry = "python3 scripts/check_untracked.py"
+pass_filenames = false
+always_run = true
+stages = ["pre-commit"]
