@@ -124,3 +124,68 @@ implementation site.
 1. The cause is stated with evidence and a mitigation is either landed or
    handed to the owning repo with the diagnosis attached.
 <!-- DOD:END -->
+
+## Cause — reproduced and identified (2026-11-26)
+
+**The subagent inherits the parent's distilled history, and answers with a
+summary of it instead of doing its task.** Seventh occurrence, reproduced on
+demand during the investigation.
+
+Live probe: a subagent was dispatched with one instruction — write
+`PROBE-OK` to a file with the `write` tool, then reply `DONE`. It made **no
+tool calls**, wrote **no file**, and returned a `Conversation history` /
+`Segment 1` block listing this session's earlier turns with 🔴/🟡 markers.
+That block is lore's own distillation format, the same shape that opens the
+parent's context.
+
+Evidence, in order of how much it settles:
+
+1. **The returned text is lore's format, not the subagent's work.** The
+   `Segment N` + coloured-dot layout is produced by lore's distiller. A
+   subagent does not compose it.
+
+2. **Subagent requests carry the parent's whole history.** lore's log for
+   subagent sessions shows `messages=` in the thousands, not near zero:
+   session `0QL7BPyGOFTefE2V` opened at `messages=2864` and climbed
+   2866, 2868 … 2888. A fresh context window starts near zero. For scale,
+   the median parent session in the same log sits at 381 messages.
+
+3. **The instruction is buried behind thousands of turns.** The task prompt
+   is the last message of a request whose preceding content is the parent's
+   history plus lore's distilled summary of it. The model answers the
+   dominant material — the summary — which is why the return reads like a
+   completion rather than a refusal.
+
+4. **lore is where the history comes from, not opencode.** The gateway
+   rewrites every provider `baseURL` to `http://127.0.0.1:3207/v1`
+   (`~/.config/opencode/opencode.jsonc`, 7 provider blocks). `"plugin": []`
+   and `plugins/` holds only `git-ai.ts`, so the interception is at the
+   HTTP layer, not a plugin hook.
+
+5. **lore infers the session from request headers and gets it wrong.**
+   `source=inferred` on 1810 of 1840 turn lines. The subagent's own session
+   id (`ses_de7745a8…`) appears **zero** times in the log — its requests were
+   attributed to a parent session, so lore served the parent's memory into
+   the child.
+
+### Why "this used to work"
+
+The trigger is not new code but accumulated context. At session start the
+distilled history is small enough that a subagent's instruction still
+dominates; once a session has thousands of messages, the same dispatch is
+buried. That is consistent with the reported symptom: intermittent,
+resembling a flaky subagent, always on long sessions.
+
+### Mitigations, cheapest first
+
+1. **Verify on the filesystem, never on the return text.** The parent must
+   check the artefact exists. This is already the recovery in use; it is
+   correct and it is not sufficient as a steady state.
+2. **Run the `research` skill from a fresh session** rather than a long one,
+   which keeps the inherited history small.
+3. **Exempt subagent traffic from lore's context injection** — the real fix,
+   and it belongs upstream (`BYK/loreai`) or in the gateway's session
+   detection. `source=inferred` guessing the parent's id is the defect.
+
+The skill at `~/.config/opencode/skills/research/SKILL.md` remains
+unmanaged, so the fix site is lore/opencode, not this repo.
