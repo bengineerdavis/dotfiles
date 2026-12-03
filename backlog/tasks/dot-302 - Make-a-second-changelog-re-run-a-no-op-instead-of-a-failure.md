@@ -1,10 +1,11 @@
 ---
 id: DOT-302
 title: Make a second changelog re-run a no-op instead of a failure
-status: To Do
+status: Done
 created_date: 2026-11-07 18:44
 labels:
 - planned
+updated_date: 2026-12-02 04:38
 ---
 
 ## Description
@@ -46,9 +47,9 @@ body.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A second `workflow_dispatch` run of an already-collected PR exits 0 and reports that there is nothing to do
-- [ ] #2 A PR with two fragments, one already collected, still collects the remaining one
-- [ ] #3 The test asserts the loop's branch, not the presence of the message — and is seen to fail against the current bare `test -f`
+- [x] #1 A second `workflow_dispatch` run of an already-collected PR exits 0 and reports that there is nothing to do
+- [x] #2 A PR with two fragments, one already collected, still collects the remaining one
+- [x] #3 The test asserts the loop's branch, not the presence of the message — and is seen to fail against the current bare `test -f`
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -94,10 +95,20 @@ deleted; it belongs to whoever owns that VM state.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented in PR #138 (`6c8ce5af1`, "ci: make a second changelog re-run a no-op (DOT-302)"), merged 2026-11-07. The closeout was deferred: the code landed but the task record stayed at To Do until 2026-12-01.
 
+Verified on 2026-12-01 against `origin/main`:
+
+- `git merge-base --is-ancestor 6c8ce5af1 origin/main` exits 0.
+- The guard is live in `.github/workflows/changelog.yml`: the collect loop opens with `if [[ ! -f "$fragment" ]]; then echo "already collected: ${fragment}"; continue; fi`, and an empty-directory check exits 0 before `scriv collect` runs.
+- `uv run --frozen pytest tests/scripts/test_changelog_workflow.py -q` reports 13 passed in 0.17s.
+
+All three acceptance criteria and the Definition of Done are met by that state. The mutation evidence is recorded in Implementation Notes (restore the bare `test -f` and three tests fail).
+
+One caveat this task does not fix: DOT-317 reports that the cleanup loop below the collect loop is dead code, because `mv` empties the repo path before `git rm` is reached. That makes the re-run no-op path unreachable in practice, since fragments are never deleted by the collector. DOT-317 owns that fix.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Re-running a completed collection twice in a row is green both times
+- [x] #1 Re-running a completed collection twice in a row is green both times
 <!-- DOD:END -->
