@@ -878,6 +878,13 @@ ai-prompt-library, where formatters run.
 
 ## Languages
 
+**Every shell script here is bash, never zsh.** `.zsh` marks who sources a file,
+not which interpreter runs it. A file under `files/zsh/` is sourced by the
+author's interactive zsh but must still be bash syntax, because tests and
+non-interactive callers run it under bash. Genuine zsh-only constructs need an
+inline `# shellcheck disable=...` with a reason; `docs/LANGUAGES.md`
+§ Shell scripts are bash carries the rule and DOT-248 owns enforcement.
+
 **Bash while a script is small; Python once it is not.** Short bash needs nothing
 but a shell, which is why it wins for small jobs. Past roughly 80–100 lines that
 trade stops paying: argument parsing, temp files and error paths are where bash gets
