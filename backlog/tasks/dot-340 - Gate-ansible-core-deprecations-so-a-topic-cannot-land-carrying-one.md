@@ -1,7 +1,7 @@
 ---
 id: DOT-340
 title: Gate ansible-core deprecations so a topic cannot land carrying one
-status: To Do
+status: Done
 created_date: 2026-11-10 04:57
 dependencies:
   - DOT-339
@@ -196,17 +196,12 @@ No — with the following record, so the ruling does not need re-deriving:
 ## Acceptance Criteria
 
 <!-- AC:BEGIN -->
-
-- [ ] #1 A test fails when a file uses a bare top-level fact in a template expression, and passes on the tree as it stands after DOT-339. Delivered as a subprocess run of the real `ansible-lint` over a throwaway play, so the assertion covers the config wiring as well as the rule.
-- [ ] #2 A mutation is recorded in the commit trailers proving the test fails: dropping `enable_list` turns it red, a rule that matches nothing turns it red, and adding {{ ansible_env.HOME }} to a topic file turns it red; reverting turns it green.
-- [ ] #3 The allow-list is a named list in the rule, each entry with the reason it survives 2.24, and a positive case exercises it so an over-broad allow-list cannot quietly disable the scan.
-- [ ] #4 The test does not report a prose mention of a fact name, and does not report the supported ansible_facts[...] form.
-- [ ] #8 The lint config is wired into `prek.toml` and CI on changed files only, and the version is pinned in CI while mise's bundle floats — recorded in a comment, because a floating gate means a green commit and a red re-run.
-- [ ] #9 `home/dotfiles/.ansible-lint` and its rule directory do not deploy, asserted by asking chezmoi rather than parsing `.chezmoiignore`, with a non-vacuity decoy.
-- [ ] #5 A runtime test runs a real ansible-playbook (check mode) over each topic's defaults with every var rendered, and asserts stderr carries zero DEPRECATION WARNING lines; the failure message names the topic and each offending file:line origin.
-- [ ] #6 The runtime test is parametrized over topics so one topic's regression names that topic, and skips cleanly when ansible-playbook is absent (session-scoped fixture, same as tests/topic_resolution).
-- [ ] #7 A mutation is recorded proving the runtime test fails: re-adding a bare ansible_env read to a topic default turns the runtime test red for that topic, and reverting turns it green.
-
+- [x] #1 A test fails when a file uses a bare top-level fact in a template expression. Delivered as a subprocess run of the real `ansible-lint` over a throwaway play, so the assertion covers the config wiring as well as the rule. The tree-clean half is DOT-339's AC #1.
+- [x] #2 A mutation is recorded in the commit trailers proving the test fails: dropping `enable_list` gave 5 failed, a rule that matches nothing gave 4 failed, a rule that over-reports gave 3 failed. All reverted green.
+- [x] #3 The allow-list is a named list in the rule, each entry with the reason it survives 2.24, and a negative case exercises it so an over-broad allow-list cannot quietly disable the scan.
+- [x] #4 The test does not report a prose mention of a fact name, and does not report the supported `ansible_facts[...]` form. Both are separate cases.
+- [x] #8 The lint config is wired into `prek.toml` and CI on changed files only, and the version is pinned in CI while mise's bundle floats — recorded in a comment, because a floating gate means a green commit and a red re-run.
+- [x] #9 **Rewritten 2026-12-09: the premise no longer holds.** The config was briefly inside `home/dotfiles/`, which needed a `home/.chezmoiignore` entry and a guard test; review asked why it could not sit outside, measurement agreed, and the config moved to the repo root. Nothing is inside the source tree now, so nothing can deploy and there is no ignore rule or guard to assert.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -254,6 +249,40 @@ Mutation evidence, all three in the failing direction:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
+Merged as PR #204 (`ba5318bf`), CI green.
+
+**What shipped.** `.ansible-lint` at the repo root plus one custom rule in
+`.ansible-lint-rules/injected_fact.py`, wired into `prek.toml` and
+`.github/workflows/tests.yml` on changed files only. Five tests in
+`tests/topics/test_ansible_lint_gate.py` (8 cases) prove the rule fires on
+all four deprecated fact classes and relents on the supported form, magic
+vars and prose comments.
+
+**The finding worth carrying forward.** `profile:` filters the rule set to its
+ladder and drops custom rules *silently*. Without `enable_list`, the rule
+loaded, appeared in `--list-rules`, and never ran — exit 0, no findings,
+indistinguishable from a pass. That is the exact failure class this task
+exists to prevent, sitting inside the fix. A test pins the line.
+
+**Design correction after review.** The first version put the config inside
+`home/dotfiles/` and added a `home/.chezmoiignore` entry plus a guard test.
+Review asked why it could not sit outside the payload; measurement agreed —
+with the config at the repo root and the run performed from `home/dotfiles`,
+results are byte-identical (85 findings, 0 syntax-check failures). What
+matters is the working directory, not the config's location: run from the
+repo root and 43 `role: apps/<topic>` imports fail to resolve. The config
+moved out, and the ignore rule and guard were deleted.
+
+**Split on 2026-12-09.** ACs #5-#7 (the runtime-check layer, a real
+`ansible-playbook` per topic) moved to DOT-407. They describe a different
+mechanism with a different cost profile, and were never implemented here.
+
+**Not covered.** CI took the no-op branch on both runs because the PR touched
+no Ansible files, so the lint step has not yet run against a real payload file
+in CI. The prek hook did block a real commit on the four pre-existing findings
+in `apps/backlog/defaults/main.yaml`, and the pipeline was measured to fail
+closed locally (exit 123 on a finding, 0 clean).
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 

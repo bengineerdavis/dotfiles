@@ -4,6 +4,11 @@ title: Record that mise resolves HOME from the passwd entry, so a fake HOME sile
   targets the real install
 status: To Do
 created_date: 2026-11-25 04:51
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode
+  lease_expires_at: '2026-12-09T18:43:19.544430Z'
+  version: 1
 ---
 
 ## Description
@@ -68,3 +73,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-a49ff6ff2505454ca17f5127d11f8621
+type: claim_task
+actor: opencode
+timestamp: '2026-12-09T16:43:19.544494Z'
+result: succeeded
+task_id: DOT-405
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+record the mise HOME trap
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
