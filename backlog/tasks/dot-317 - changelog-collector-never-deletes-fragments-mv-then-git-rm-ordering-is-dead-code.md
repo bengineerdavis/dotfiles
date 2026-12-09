@@ -4,6 +4,11 @@ title: changelog collector never deletes fragments — mv-then-git-rm ordering i
   code
 status: To Do
 created_date: 2026-11-09 00:07
+orchestration:
+  status_key: inprogress
+  version: 3
+  lease_owner: opencode
+  lease_expires_at: '2026-12-09T17:21:10.362008Z'
 ---
 
 ## Description
@@ -53,3 +58,49 @@ PR's and are not swept here.
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-c9203baa14be47fb9781a47cc3ef98ef
+type: claim_task
+actor: opencode
+timestamp: '2026-12-03T06:29:21.467175Z'
+result: succeeded
+task_id: DOT-317
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-e961a23dd1bf444ebc95237f85cf7f1e
+type: release_task
+actor: opencode
+timestamp: '2026-12-09T16:21:09.935851Z'
+result: succeeded
+task_id: DOT-317
+from_status: inprogress
+to_status: todo
+```
+lease expired on 2026-12-03; re-claiming from the current worktree
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-251299602f14495d8d163484325175ff
+type: claim_task
+actor: opencode
+timestamp: '2026-12-09T16:21:10.362059Z'
+result: succeeded
+task_id: DOT-317
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+fresh worktree .worktrees/backlog-DOT-317; author unavailable after restart, defaulting to fresh worktree and branch
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
