@@ -2,12 +2,12 @@
 id: DOT-317
 title: changelog collector never deletes fragments — mv-then-git-rm ordering is dead
   code
-status: In Progress
+status: Done
 created_date: 2026-11-09 00:07
 orchestration:
   status_key: todo
   version: 4
-updated_date: 2026-12-09 16:43
+updated_date: 2026-12-09 16:47
 ---
 
 ## Description
@@ -34,12 +34,8 @@ PR's and are not swept here.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- The collector deletes each fragment it collects from `changelog.d/`, in the
-  same commit that adds the CHANGELOG entry.
-- Fix direction: `git rm` the fragments BEFORE `mv` (or `git rm` from the
-  scratch dir's corresponding repo path), so the deletion lands. A test feeds
-  a synthetic PR with one fragment and asserts both changelog entry and
-  fragment removal.
+- [x] #1 The collector deletes each fragment it collects from `changelog.d/`, in the same commit that adds the CHANGELOG entry
+- [x] #2 A test feeds a synthetic PR with one fragment and asserts both the changelog entry and the fragment removal
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -52,7 +48,22 @@ Mutation recorded: restoring `mv` in place of `cp` fails both new tests with the
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Fixed in PR #206 (merge commit `be0f67f14`), branch `backlog-DOT-317`.
 
+The collect loop copies each fragment into the scratch dir instead of moving
+it, so the guarded `git rm` stages the deletion in the same commit as the
+CHANGELOG entry. Copy was chosen over `git rm`-before-`mv` so the existing
+per-fragment skip for a partially collected PR keeps working unchanged.
+
+Verified live on the first collector run after merge: `2d920bdb8` added 13
+lines to CHANGELOG.md and deleted
+`changelog.d/20261209_170000_changelog_collect_deletes_fragments.md`.
+
+The two new tests run the real workflow script against a throwaway git repo
+with a bare `origin` and a stub `gh`. Mutation: restoring `mv` in place of
+`cp` fails both with the fragment still tracked.
+
+The pre-existing orphans are out of scope and queued as DOT-406.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
