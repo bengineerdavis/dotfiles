@@ -162,22 +162,26 @@ def _suite_index(steps):
     )
 
 
-def test_real_zsh_tests_have_a_shell_before_the_suite_runs():
-    """The Ubuntu runner does not provide zsh by default."""
-    steps = _workflow()["jobs"]["tests"]["steps"]
-    suite_index = _suite_index(steps)
-    install_index = next(
-        (
-            index
-            for index, step in enumerate(steps)
-            if "apt-get install" in step.get("run", "")
-        ),
-        None,
-    )
+def test_ci_does_not_install_zsh():
+    """Shell scripts here are bash; CI must not provision zsh.
 
-    assert install_index is not None, "CI must install zsh for the real-shell tests"
-    assert install_index < suite_index
-    assert "zsh" in steps[install_index]["run"]
+    The Claude fragment is bash-authored and runs under bash, so
+    a zsh interpreter is not a test dependency. Installing one in
+    CI would make the suite depend on a shell this repository
+    does not write.
+    """
+    steps = _workflow()["jobs"]["tests"]["steps"]
+
+    offenders = [
+        step.get("name", "") + ": " + step.get("run", "")
+        for step in steps
+        if "zsh" in step.get("run", "")
+    ]
+
+    assert not offenders, (
+        "CI installs or invokes zsh, but every shell script here is bash: "
+        + "; ".join(offenders)
+    )
 
 
 CHEZMOI_SHA256 = "ae01c66b1a6dbf563667c63fbbd9986b3cfa3c98dd266ddee732f63e8af2e9d1"
