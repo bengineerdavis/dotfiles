@@ -2,14 +2,12 @@
 id: DOT-317
 title: changelog collector never deletes fragments — mv-then-git-rm ordering is dead
   code
-status: To Do
+status: In Progress
 created_date: 2026-11-09 00:07
 orchestration:
-  status_key: inprogress
-  version: 3
-  lease_owner: opencode
-  lease_expires_at: '2026-12-09T17:21:10.362008Z'
-updated_date: 2026-12-09 16:37
+  status_key: todo
+  version: 4
+updated_date: 2026-12-09 16:43
 ---
 
 ## Description
@@ -104,5 +102,18 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 fresh worktree .worktrees/backlog-DOT-317; author unavailable after restart, defaulting to fresh worktree and branch
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-901c26e3fe274e7fa259b19f333ff5d5
+type: release_task
+actor: opencode
+timestamp: '2026-12-09T16:43:09.767309Z'
+result: succeeded
+task_id: DOT-317
+from_status: inprogress
+to_status: todo
+```
+PR #206 is open and awaiting merge; releasing the worktree lease
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
