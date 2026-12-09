@@ -2,8 +2,12 @@
 id: DOT-317
 title: changelog collector never deletes fragments — mv-then-git-rm ordering is dead
   code
-status: To Do
+status: In Progress
 created_date: 2026-11-09 00:07
+orchestration:
+  status_key: todo
+  version: 4
+updated_date: 2026-12-09 16:43
 ---
 
 ## Description
@@ -41,9 +45,10 @@ PR's and are not swept here.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+**Implementation (2026-12-09)** — branch `backlog-DOT-317`, PR #206. The collect loop copies each fragment into the scratch dir (`cp`) instead of moving it, so the guarded `git rm` loop below stages every deletion in the same commit. `tests/scripts/test_changelog_workflow.py` now runs the real script against a throwaway repo with a bare `origin` and a stub `gh`: one test asserts the entry and the deletion are in one commit, another asserts a partially collected PR still collects the rest.
 
+Mutation recorded: restoring `mv` in place of `cp` fails both new tests with the fragment still tracked.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
@@ -53,3 +58,62 @@ PR's and are not swept here.
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-c9203baa14be47fb9781a47cc3ef98ef
+type: claim_task
+actor: opencode
+timestamp: '2026-12-03T06:29:21.467175Z'
+result: succeeded
+task_id: DOT-317
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-e961a23dd1bf444ebc95237f85cf7f1e
+type: release_task
+actor: opencode
+timestamp: '2026-12-09T16:21:09.935851Z'
+result: succeeded
+task_id: DOT-317
+from_status: inprogress
+to_status: todo
+```
+lease expired on 2026-12-03; re-claiming from the current worktree
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-251299602f14495d8d163484325175ff
+type: claim_task
+actor: opencode
+timestamp: '2026-12-09T16:21:10.362059Z'
+result: succeeded
+task_id: DOT-317
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+fresh worktree .worktrees/backlog-DOT-317; author unavailable after restart, defaulting to fresh worktree and branch
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-901c26e3fe274e7fa259b19f333ff5d5
+type: release_task
+actor: opencode
+timestamp: '2026-12-09T16:43:09.767309Z'
+result: succeeded
+task_id: DOT-317
+from_status: inprogress
+to_status: todo
+```
+PR #206 is open and awaiting merge; releasing the worktree lease
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
