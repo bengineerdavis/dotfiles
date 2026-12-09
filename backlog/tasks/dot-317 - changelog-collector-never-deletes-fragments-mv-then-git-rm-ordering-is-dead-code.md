@@ -9,6 +9,7 @@ orchestration:
   version: 3
   lease_owner: opencode
   lease_expires_at: '2026-12-09T17:21:10.362008Z'
+updated_date: 2026-12-09 16:37
 ---
 
 ## Description
@@ -46,9 +47,10 @@ PR's and are not swept here.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+**Implementation (2026-12-09)** — branch `backlog-DOT-317`, PR #206. The collect loop copies each fragment into the scratch dir (`cp`) instead of moving it, so the guarded `git rm` loop below stages every deletion in the same commit. `tests/scripts/test_changelog_workflow.py` now runs the real script against a throwaway repo with a bare `origin` and a stub `gh`: one test asserts the entry and the deletion are in one commit, another asserts a partially collected PR still collects the rest.
 
+Mutation recorded: restoring `mv` in place of `cp` fails both new tests with the fragment still tracked.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
