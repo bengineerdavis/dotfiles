@@ -9,10 +9,8 @@ labels:
 - research
 priority: high
 orchestration:
-  status_key: inprogress
-  lease_owner: opencode-dec9
-  lease_expires_at: '2026-12-09T17:35:20.247967Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -279,5 +277,17 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 recording dormancy finding and fix design
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-b68336cb7b8f45ac8c38f71a00173770
+type: release_task
+actor: opencode-dec9
+timestamp: '2026-12-09T16:35:58.765369Z'
+result: succeeded
+task_id: DOT-334
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
