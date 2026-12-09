@@ -3,6 +3,11 @@ id: DOT-403
 title: Fail when a topic lives outside the chezmoi payload root
 status: To Do
 created_date: 2026-11-25 04:50
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode
+  lease_expires_at: '2026-12-09T18:40:28.545606Z'
+  version: 1
 ---
 
 ## Description
@@ -57,3 +62,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-7497d113804a48ff9cba144d57bf3852
+type: claim_task
+actor: opencode
+timestamp: '2026-12-09T16:40:28.545669Z'
+result: succeeded
+task_id: DOT-403
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+implement the payload-root guard
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
