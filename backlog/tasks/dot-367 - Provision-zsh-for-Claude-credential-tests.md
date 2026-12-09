@@ -1,9 +1,9 @@
 ---
 id: DOT-367
 title: Provision zsh for Claude credential tests
-status: In Progress
+status: Done
 created_date: 2026-11-16 05:36
-updated_date: 2026-11-19 22:31
+updated_date: 2026-12-09 16:35
 orchestration:
   status_key: todo
   version: 2
@@ -99,14 +99,13 @@ gh pr checks 185
 
 Retro remains DOT-393 / PR #196. DOT-314 owns the baseline, DOT-305 owns lore corruption, DOT-386 owns wrong-project sessions. Shared main checkout remains mid-merge with foreign changes; leave it untouched.
 Latest CI evidence (run 44623835378, 2026-11-19): 1 failed, 1639 passed, 109 skipped, 9 deselected in 298.12s. The checksum-pinned chezmoi install succeeded. The sole failure is tests/docs/test_lore_md_rules_survive.py::test_rule_survives_redistillation[uv --frozen], absent from the known-failure baseline owned by DOT-314. Merge authorization was given, but the required check remains red; do not merge until DOT-314 baseline resolution or the lore repair makes it green. PR #185 remains open at 158fde10. PR #196 (retro) remains open at 6157c5f with its own red CI from the missing prerequisites. No worktree or branch cleanup is permitted before confirmed merges.
+Superseded 2026-12-09. The author's standing rule is that every shell script here is bash, never zsh. The tested fragment declares shellcheck shell=bash and uses no zsh-only construct, so the harness now invokes bash and CI no longer installs zsh. PR #205 carries the reversal, including the workflow step removal and the CI test that now asserts the opposite. AC #5 no longer holds.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Implemented and locally verified the CI zsh prerequisite and PATH-based shell lookup. Ubuntu execution awaits the pushed CI run; the separate OpenCode fixture defect is DOT-369.
+Closed by reversal, not by completion. PR #185 made the profile tests find zsh and installed it in CI; that fix is itself the problem the standing rule names. PR #205 removes the zsh dependency: the harness runs the fragment under bash, the CI install step is gone, and tests/scripts/test_ci_workflow.py now asserts CI provisions no zsh.
 <!-- SECTION:FINAL_SUMMARY:END -->
-
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
