@@ -1,5 +1,5 @@
 ---
-id: DOT-402
+id: DOT-406
 title: Add a contextual /resume OpenCode command
 status: To Do
 created_date: 2026-11-24 22:04
