@@ -77,12 +77,19 @@ jobs:
           # under `set -e` and report failure for a PR whose entry is already
           # correct. Skipping per fragment rather than aborting keeps a
           # partially-collected PR converging.
+          #
+          # Copy, never move. `mv` emptied the repo path, so the cleanup loop
+          # below found nothing to `git rm` and the fragment stayed tracked on
+          # main forever — 13 fragments already in CHANGELOG.md were still
+          # tracked there when measured 2026-12-02. The copy leaves the repo
+          # path intact for the `git rm` that stages the deletion in this
+          # same commit.
           while IFS= read -r fragment; do
             if [[ ! -f "$fragment" ]]; then
               echo "already collected: ${fragment}"
               continue
             fi
-            mv -- "$fragment" "$work/fragments/"
+            cp -- "$fragment" "$work/fragments/"
           done < "$work/fragments-to-collect"
 
           if [[ -z "$(ls -A "$work/fragments")" ]]; then
