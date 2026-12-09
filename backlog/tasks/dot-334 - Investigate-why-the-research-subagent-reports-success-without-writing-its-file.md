@@ -8,6 +8,9 @@ labels:
 - agents
 - research
 priority: high
+orchestration:
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -123,6 +126,10 @@ implementation site.
 <!-- DOD:BEGIN -->
 1. The cause is stated with evidence and a mitigation is either landed or
    handed to the owning repo with the diagnosis attached.
+2. The standing check holds after any research dispatch: the artefact is
+   verified on the filesystem — never on the return text — and, once
+   interception returns, lore's log shows a child session with a fresh
+   message count.
 <!-- DOD:END -->
 
 ## Cause — reproduced and identified (2026-11-26)
@@ -189,3 +196,98 @@ resembling a flaky subagent, always on long sessions.
 
 The skill at `~/.config/opencode/skills/research/SKILL.md` remains
 unmanaged, so the fix site is lore/opencode, not this repo.
+
+## Dormant as of 2026-12-09 — the gateway left opencode's path
+
+The failure is not reproducing. A no-write probe subagent (reply `DONE`,
+no tools) returned exactly `DONE`.
+
+Why: the lore fragment was disabled by renaming `lore-plugin.jsonc` to
+`lore-plugin.jsonc.disabled`, and the stat guard in the opencode config
+template renders the deployed file without it — verified in sync by
+`chezmoi diff`. The deployed config now has zero `127.0.0.1:3207`
+references (seven provider blocks on 2026-11-26); nothing listens on 3207
+and no plugin is registered.
+
+This goes beyond the decision recorded in the template comment ("no V1
+plugin registration until the reviewed V2 port lands — author decision
+2026-11-01", which kept the provider routes): the rename removes the
+routes too. It is staged and uncommitted — in-flight work, not this
+investigation's. The `source=inferred` misattribution defect is unchanged
+and returns the moment opencode's traffic routes through the gateway
+again, so the fix must land with, or before, re-interception.
+
+Separately, the gateway itself is down (its watchdog was a session-owned
+background job that died with the server restart). Codex is still routed
+to `127.0.0.1:3207` and its model calls fail until the gateway is
+restarted — the author's call.
+
+### Reproduction contract — both legs measured
+
+- **Off leg (2026-12-09, no interception):** the no-write probe returns
+  bare `DONE`.
+- **On leg (when interception returns):** the same probe must still return
+  `DONE`, and lore's log must show a child session whose first `turn:` line
+  carries `messages≈1–3`. A `Segment`-style summary block reproduces the
+  bug.
+- Run the pair on a deep session and at session start; unpatched
+  interception should fail only the deep one.
+
+### Fix design, pre-registered for the V2 port
+
+opencode's config schema (verified 2026-12-09 against v2.2.5) carries
+`headers` string maps at provider, model, per-variant, and agent
+`request` level, so every lever below is config-feasible:
+
+1. **Primary — a dedicated `research` agent carrying
+   `request.headers: {"x-lore-session-id": …}`.** The value must match
+   `^[a-zA-Z0-9_-]{8,128}$` (verified in the gateway binary). Research
+   dispatches get their own session from the first call. Limitation: the
+   id is static, so same-day dispatches share one small session; lore's
+   affinity TTL is 24 h. Vastly better than inheriting the parent's
+   thousands of messages.
+2. **Probe first — `x-lore-no-store`** on the same agent: if it suppresses
+   memory injection on the read side too, it is the more surgical lever.
+3. **Fallback — dispatch research via `opencode run`**: a fresh process
+   gets a fresh session every time, at the cost of changing the skill's
+   mechanics.
+
+Landing site: `.chezmoidata/opencode.yaml` plus the opencode config —
+deployed tree, so PR with human review, then `chezmoi apply` from main.
+
+Upstream note, strengthened: the gateway already recognises
+`x-lore-session-id`, `x-parent-session-id`, `x-claude-code-session-id`,
+`x-session-id`, and `x-session-affinity`. The child-attribution hook
+exists; opencode traffic never sends identity, and `source=inferred`
+guesses the parent instead.
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-cee909d4020a4de899a49a3e0116fd1b
+type: claim_task
+actor: opencode-dec9
+timestamp: '2026-12-09T16:35:20.248030Z'
+result: succeeded
+task_id: DOT-334
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+recording dormancy finding and fix design
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-b68336cb7b8f45ac8c38f71a00173770
+type: release_task
+actor: opencode-dec9
+timestamp: '2026-12-09T16:35:58.765369Z'
+result: succeeded
+task_id: DOT-334
+from_status: inprogress
+to_status: todo
+```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
