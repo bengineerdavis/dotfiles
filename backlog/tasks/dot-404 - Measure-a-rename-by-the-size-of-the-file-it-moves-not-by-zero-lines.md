@@ -3,6 +3,11 @@ id: DOT-404
 title: Measure a rename by the size of the file it moves, not by zero lines
 status: To Do
 created_date: 2026-11-25 04:50
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode
+  lease_expires_at: '2026-12-09T18:41:30.339354Z'
+  version: 1
 ---
 
 ## Description
@@ -63,3 +68,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-834f4710a9a740bcac1e4ad7c03753c3
+type: claim_task
+actor: opencode
+timestamp: '2026-12-09T16:41:30.339412Z'
+result: succeeded
+task_id: DOT-404
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+measure renames by file size
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
