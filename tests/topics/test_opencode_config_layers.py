@@ -22,9 +22,11 @@ Run:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 import yaml
@@ -104,10 +106,19 @@ def _strip_jsonc(text: str) -> str:
     return re.sub(r",(\s*[}\]])", r"\1", "\n".join(out))
 
 
-def render(hostname: str, os_name: str, extra: dict | None = None) -> dict:
+def render(hostname: str, os_name: str, extra: dict | None = None, home=None) -> dict:
     data = {"chezmoi": {"hostname": hostname, "os": os_name}}
+    if home is not None:
+        data["chezmoi"]["homeDir"] = str(home)
     if extra:
         data.update(extra)
+    # The topic state is read from the fake home when one is supplied, so a
+    # test never sees this machine's real disabled list. XDG_STATE_HOME is
+    # cleared for the same reason.
+    env = dict(os.environ)
+    env.pop("XDG_STATE_HOME", None)
+    if home is not None:
+        env["XDG_STATE_HOME"] = str(Path(home) / ".local" / "state")
     result = subprocess.run(
         [
             "chezmoi",
@@ -121,6 +132,7 @@ def render(hostname: str, os_name: str, extra: dict | None = None) -> dict:
         capture_output=True,
         text=True,
         check=True,
+        env=env,
     )
     return json.loads(_strip_jsonc(result.stdout))
 
@@ -202,8 +214,10 @@ def test_renders_deep_agent_on_both_oses(hostname, os_name):
     assert cfg["model"] == "openrouter/z-ai/glm-5.3-flash"
 
 
-def test_loreai_setup_merges_with_model_overrides():
-    cfg = render("test-mac", "darwin")
+def test_loreai_setup_merges_with_model_overrides(tmp_path):
+    # No state file under the fake home: every topic, loreai included, is
+    # enabled by default.
+    cfg = render("test-mac", "darwin", home=tmp_path)
     assert "@loreai/opencode" not in cfg["plugin"]
     assert cfg["compaction"]["auto"] is False
     fragment = json.loads(
@@ -231,6 +245,22 @@ def test_loreai_setup_merges_with_model_overrides():
     assert openrouter["options"]["headers"] == {"X-Lore-Provider": "openrouter"}
     variants = openrouter["models"]["anthropic/claude-opus-5"]["variants"]
     assert variants["max"] == {"reasoning": {"effort": "max"}}
+
+
+def test_loreai_routes_drop_when_the_topic_is_disabled(tmp_path):
+    state = tmp_path / ".local" / "state" / "dotfiles" / "topics.json"
+    state.parent.mkdir(parents=True)
+    state.write_text(json.dumps({"disabled": ["loreai"]}))
+
+    cfg = render("test-mac", "darwin", home=tmp_path)
+
+    assert "127.0.0.1:3207" not in json.dumps(cfg)
+    assert "@loreai/opencode" not in cfg.get("plugin", [])
+    # The rest of the config still renders: disabling one topic must not
+    # weaken the model or permission layers. `compaction` belongs to the
+    # fragment, so it is expected to leave with it.
+    assert cfg["model"] == "openrouter/z-ai/glm-5.3-flash"
+    assert cfg["permissions"]
 
 
 def test_os_then_host_layers_override_common():
