@@ -14,9 +14,12 @@ the same way; do not move one without the others.
 
 Usage:
     topic-state disable <topic> [--force]   mark disabled
-    topic-state enable <topic> [--force]    mark enabled
+    topic-state enable <topic>              mark enabled
     topic-state list                        print disabled topics
     topic-state check <topic>               exit 0 enabled, 1 disabled
+
+`enable` also clears a stale name whose topic no longer exists;
+`disable` refuses one unless --force is passed.
 """
 
 from __future__ import annotations
@@ -112,7 +115,8 @@ def command_disable(args: argparse.Namespace) -> int:
 
 
 def command_enable(args: argparse.Namespace) -> int:
-    check_known(args.topic, args.force)
+    # No known-topic check: clearing a stale name is the cleanup
+    # path, not an install.
     path = state_path()
     disabled = load(path)
     if args.topic not in disabled:
@@ -148,18 +152,22 @@ def main() -> int:
     )
     subcommands = parser.add_subparsers(dest="command", required=True)
 
-    for name, handler, help_text in (
-        ("disable", command_disable, "mark a topic disabled on this machine"),
-        ("enable", command_enable, "mark a topic enabled on this machine"),
-    ):
-        sub = subcommands.add_parser(name, help=help_text)
-        sub.add_argument("topic")
-        sub.add_argument(
-            "--force",
-            action="store_true",
-            help="record the name even when apps/<topic>/ does not exist",
-        )
-        sub.set_defaults(handler=handler)
+    disable = subcommands.add_parser(
+        "disable", help="mark a topic disabled on this machine"
+    )
+    disable.add_argument("topic")
+    disable.add_argument(
+        "--force",
+        action="store_true",
+        help="record the name even when apps/<topic>/ does not exist",
+    )
+    disable.set_defaults(handler=command_disable)
+
+    enable = subcommands.add_parser(
+        "enable", help="mark a topic enabled on this machine"
+    )
+    enable.add_argument("topic")
+    enable.set_defaults(handler=command_enable)
 
     listing = subcommands.add_parser("list", help="print disabled topics")
     listing.set_defaults(handler=command_list)

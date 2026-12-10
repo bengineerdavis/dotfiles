@@ -86,6 +86,16 @@ def test_enable_removes_the_entry_and_is_idempotent(tmp_path):
     assert "already enabled" in again.stdout
 
 
+def test_enable_clears_a_stale_name_with_no_topic_dir(tmp_path):
+    path = state_file(tmp_path)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"disabled": ["ghost"]}))
+
+    result = run(tmp_path, "enable", "ghost")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(path.read_text()) == {"disabled": []}
+
+
 def test_check_reflects_the_state(tmp_path):
     run(tmp_path, "disable", "uv")
     checked = run(tmp_path, "check", "uv")
