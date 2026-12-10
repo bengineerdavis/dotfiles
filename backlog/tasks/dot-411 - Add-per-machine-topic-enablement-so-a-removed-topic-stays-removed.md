@@ -13,6 +13,7 @@ orchestration:
   lease_owner: opencode
   lease_expires_at: '2026-12-10T05:42:03.331156Z'
   version: 1
+updated_date: 2026-12-10 05:26
 ---
 
 ## Description
@@ -54,9 +55,8 @@ Agreed with the maintainer 2026-12-09: a removed topic stays removed on that mac
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+PR #210 (branch dot-411-topic-state) implements the mechanism: topic-state, playbook pre-task + report, topic-resolution filtering, durable run-role verbs, opencode template gate, claude-lore guard, docs, changelog. Full suite: 9 failed / 1807 passed / 25 skipped; a pristine origin/main baseline has the same 8 failures, and the 9th is the new claude-lore absent-path node blocked by DOT-367 (zsh missing from the fixture PATH; proved by a real-shell probe). Machine state not yet written: after merge, from main, run 'bash home/dotfiles/executable_topic-state disable loreai', then discard the shared checkout's holding rename of lore-plugin.jsonc. Or apply, then 'run-role.sh loreai remove' (repeats the idempotent teardown and records the state).
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
