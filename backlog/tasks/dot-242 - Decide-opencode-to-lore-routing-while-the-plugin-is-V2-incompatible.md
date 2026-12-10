@@ -1,12 +1,17 @@
 ---
 id: DOT-242
 title: Decide opencode-to-lore routing while the plugin is V2-incompatible
-status: To Do
+status: Done
 created_date: 2026-10-27 22:13
 labels:
 - loreai
 priority: medium
 updated_date: 2026-10-28 20:19
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode-dec10
+  lease_expires_at: '2026-12-10T17:15:34.927565Z'
+  version: 1
 ---
 
 ## Description
@@ -28,9 +33,34 @@ Options surfaced from the 2026-10-27 diagnosis: (a) write a local V2-native shim
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Decided 2026-12-10: no routing — lore is removed from the machine setup.
+The opencode fragment is disabled (stat-guard rename), codex routing is
+undone, the `lore` binary and `~/.config/loreai/` are gone, and the
+gateway is down by intent. Option (c)'s captured provider routes are
+reverted by the same rename; the upstream V2 port (DOT-244) stays the path
+if lore ever returns. The per-machine disable state that keeps the topic
+from re-running, and the re-enable runbook, land via DOT-242.2.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-64da7a043564451bbbaf2520bb12dba7
+type: claim_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:15:34.927619Z'
+result: succeeded
+task_id: DOT-242
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+record routing decision
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
