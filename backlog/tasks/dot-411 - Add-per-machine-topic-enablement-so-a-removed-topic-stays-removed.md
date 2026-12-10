@@ -1,7 +1,7 @@
 ---
 id: DOT-411
 title: Add per-machine topic enablement so a removed topic stays removed
-status: To Do
+status: In Progress
 created_date: 2026-12-10 04:41
 labels:
 - topics
