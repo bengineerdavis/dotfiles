@@ -8,6 +8,11 @@ labels:
 - ansible
 - chezmoi
 priority: high
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode
+  lease_expires_at: '2026-12-10T05:42:03.331156Z'
+  version: 1
 ---
 
 ## Description
@@ -61,3 +66,22 @@ Agreed with the maintainer 2026-12-09: a removed topic stays removed on that mac
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-a75389400206420a99d1747f8c64811f
+type: claim_task
+actor: opencode
+timestamp: '2026-12-10T04:42:03.331208Z'
+result: succeeded
+task_id: DOT-411
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+implement per-machine topic enablement
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
