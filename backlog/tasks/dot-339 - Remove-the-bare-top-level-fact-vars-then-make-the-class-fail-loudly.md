@@ -84,6 +84,34 @@ Measured 2026-11-09: with `inject_facts_as_vars = False`, bare
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Census re-measured 2026-11-18 (post-DOT-371 machine work): ansible_env expressions 29 across 14 files (loreai 15 across defaults/tasks/templates/molecule, backlog 4, ori 3, lima 1, homebrew migrate playbook 1, loreai molecule 5); ansible_hostname 6 expression hits (4 {{ }} renders + 1 .get() dict key + 1 hostvar deref, all in loreai/tasks/registry-answers.yaml; machines.yml has 2 prose mentions only); ansible_user_dir 1 (roborev/defaults); ansible_date_time 1 (starship/tasks.yaml:117). Totals 37 expression hits vs 44 measured 2026-11-09 — drift is accounted: some loreai counts changed shape during PR #181's registry-answers refactor, machines.yml entries are prose. Constraints unchanged: registry-answers hostname is a dict-key/context case needing the defined-guard treatment per AC #4, not a blind swap.
+
+**2026-12-12 — implemented on branch `dot-339-fact-vars`, PR #211.**
+
+42 references across 19 files, zero remaining. Tree-wide ansible-lint went
+from 85 findings to 49; the 36 injected-fact findings are gone.
+
+The gate's first real CI run caught two CI-only problems no local run could:
+`--offline` suppresses Galaxy installs, so `syntax-check` reported
+`community.general.homebrew_cask` as a fatal unknown module; and
+`uv tool install` exposes only the requested package's entry points, so
+`ansible-galaxy` did not exist until `--with-executables-from ansible-core`
+was added. Both fixed in the same PR.
+
+The prek hook had the same bug in two more shapes than main knew: dash strips
+only the first positional, `./`-prefixed paths were never stripped, and a
+no-file run makes ansible-lint ignore its arguments and lint the whole tree.
+The merge into this branch resolved all three into one entry.
+
+Two probes worth keeping: a play-level `vars: ansible_facts: {...}` masks the
+gathered dict entirely (`ansible_facts['env']` became undefined), so the chain
+harness pins `hostname` with `set_fact`, which merges; and
+`registry-answers.yaml` needs an assert, not a blind swap, because its
+`gather_facts: false` harness otherwise dies on "dict object has no attribute".
+
+Left alone: `tests/topics/test_task_tag_coverage.py` still lists `ansible_env`
+among names Ansible defines. It is an internal exclusion set, not
+documentation, and changing an unrelated scan here would muddy the diff.
+
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
