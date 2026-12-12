@@ -223,17 +223,18 @@
 
     - name: "Fail on committed topic-state names that match no topic (DOT-242.2)"
       vars:
-        unknown_absent: >-
-          {{ topic_state_committed_absent
+        unknown_names: >-
+          {{ topic_state_committed | dict2items | map(attribute='key')
              | difference(topic_metadata | map(attribute='topic_name') | list)
              | sort }}
       ansible.builtin.assert:
         that:
-          - unknown_absent | length == 0
+          - unknown_names | length == 0
         fail_msg: >-
-          topics.state names {{ unknown_absent }} match no
-          apps/<name>/topic.yml. A typo in machines.yml silently disables
-          nothing; fix the name (DOT-242.2 acceptance criterion 2).
+          topics.state names {{ unknown_names }} match no
+          apps/<name>/topic.yml. A typo silently disables nothing — or, as a
+          misspelled latest override, silently keeps a shared absent in
+          force. Fix the name (DOT-242.2 acceptance criterion 2).
       tags: [always]
 
     - name: "Prepare resolution inputs"

@@ -17,7 +17,9 @@ real playbook's block so the two cannot drift apart.
 
 from __future__ import annotations
 
+import os
 import shutil
+import socket
 import subprocess
 import textwrap
 from pathlib import Path
@@ -44,8 +46,8 @@ MINI_PLAYBOOK = textwrap.dedent(
       vars:
         topic_state_absent: [rolea, roleb]
         topic_metadata:
-          - { topic_name: rolea, topic_os: [Debian] }
-          - { topic_name: roleb, topic_os: [Darwin] }
+          - { topic_name: rolea, topic_os: ["__CURRENT_OS__"] }
+          - { topic_name: roleb, topic_os: ["__OTHER_OS__"] }
         resolution_os_family: "{{ ansible_facts['os_family'] }}"
         resolution_run_remove: false
       tasks:
@@ -93,12 +95,20 @@ ROLEB_REMOVE = textwrap.dedent(
 )
 
 
-def build_mini(tmp_path: Path) -> Path:
+def build_mini(tmp_path: Path, current_os: str = "Debian") -> Path:
+    # The fixture is relative to the running OS: rolea is supported here
+    # and converges; roleb is supported only on the other OS and fails
+    # loudly if the os filter ever selects it (roborev job 983, medium).
+    other = "Darwin" if current_os == "Debian" else "Debian"
     tree = tmp_path / "mini"
     for role in ("rolea", "roleb"):
         d = tree / "roles" / "apps" / role / "tasks"
         d.mkdir(parents=True)
-    (tree / "playbook.yaml").write_text(MINI_PLAYBOOK)
+    (tree / "playbook.yaml").write_text(
+        MINI_PLAYBOOK.replace("__CURRENT_OS__", current_os).replace(
+            "__OTHER_OS__", other
+        )
+    )
     (tree / "roles" / "apps" / "rolea" / "tasks" / "remove.yaml").write_text(
         ROLEA_REMOVE
     )
@@ -125,7 +135,7 @@ def run_mini(mini: Path, tags: str, marker: Path, extra: str | None = None):
 
 
 def test_converge_runs_under_upgrade_and_filters_os(tmp_path):
-    mini = build_mini(tmp_path)
+    mini = build_mini(tmp_path, current_os="Debian")
     marker = tmp_path / "marker"
     result = run_mini(mini, "upgrade", marker)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -136,7 +146,7 @@ def test_converge_runs_under_upgrade_and_filters_os(tmp_path):
 
 
 def test_converge_skipped_under_the_remove_sweep(tmp_path):
-    mini = build_mini(tmp_path)
+    mini = build_mini(tmp_path, current_os="Debian")
     marker = tmp_path / "marker"
     result = run_mini(mini, "remove", marker, extra="resolution_run_remove=true")
     assert result.returncode == 0, result.stdout + result.stderr
@@ -162,3 +172,68 @@ def test_shipped_converge_block_stays_pinned():
     assert "remove" not in task["tags"]
     assert "topic_os" in task["vars"]["converge_targets"]
     assert "resolution_run_remove" in task["when"]
+
+
+def _collapse(text: str) -> str:
+    return " ".join(text.split())
+
+
+def run_playbook(tmp_path, state, machines=None):
+    """Run the real playbook's preflight; mirrors topic_state's harness.
+
+    Self-contained here because pytest test modules cannot import each
+    other, and the host-typo scenario needs the real playbook plus an
+    injected committed tier.
+    """
+    import json
+
+    env = dict(os.environ, HOME=str(tmp_path))
+    env["XDG_STATE_HOME"] = str(tmp_path / "state")
+    if state is not None:
+        path = tmp_path / "state" / "dotfiles" / "topics.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(state))
+    cmd = [
+        "ansible-playbook",
+        "-i",
+        "localhost,",
+        str(PLAYBOOK),
+        "--tags",
+        "dot-242-preflight-only",
+    ]
+    if machines is not None:
+        cmd += ["-e", f"topic_machines_file={machines}"]
+    return subprocess.run(
+        cmd,
+        cwd=str(PLAYBOOK.parent),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+
+
+def test_host_typo_latest_cannot_freeze_a_shared_absent(tmp_path):
+    # A misspelled per-host latest override (loreia) must fail the run,
+    # not silently leave the shared loreai absent in force (roborev
+    # job 983, medium).
+    machines = tmp_path / "machines-fixture.yml"
+    machines.write_text(
+        yaml.safe_dump(
+            {
+                "topics": {"state": {"loreai": "absent"}},
+                # Keyed by this machine's ansible_hostname (short form),
+                # which is what the playbook's host tier resolves by.
+                "machines": {
+                    socket.gethostname().split(".")[0]: {
+                        "topics": {"state": {"loreia": "latest"}}
+                    }
+                },
+            }
+        )
+    )
+    result = run_playbook(tmp_path, None, machines=machines)
+    output = _collapse(result.stdout + result.stderr)
+    assert result.returncode != 0, output
+    assert "loreia" in output
+    assert "match no apps" in output
