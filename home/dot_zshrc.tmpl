@@ -2,6 +2,26 @@
 export ZSH="$HOME/dotfiles"
 export PROJECTS=~/code
 
+{{- /* Topic state (DOT-242.2): the combined absent set — committed intent in
+   machines.yml plus the machine-local file DOT-411 introduced; the local file
+   wins on disagreement and the disagreement is warned. */ -}}
+{{- $machinesPath := dig "testMachinesPath" (joinPath .chezmoi.sourceDir "dotfiles/machines.yml") . }}
+{{- $machines := output "cat" $machinesPath | fromYaml }}
+{{- $sharedTopicState := dig "topics" "state" dict $machines }}
+{{- $hostTopicState := dig "machines" .chezmoi.hostname "topics" "state" dict $machines }}
+{{- $absentTopics := list }}
+{{- range $k, $v := mergeOverwrite (deepCopy $sharedTopicState) (deepCopy $hostTopicState) }}
+{{-   if eq $v "absent" }}{{ $absentTopics = append $absentTopics $k }}
+{{-   else if ne $v "latest" }}{{ fail (printf "topics.state.%s=%s is not implemented; supported: latest|absent (DOT-242.2, DOT-413)" $k $v) }}
+{{-   end }}
+{{- end }}
+{{- $topicStateFile := joinPath (env "XDG_STATE_HOME" | default (joinPath .chezmoi.homeDir ".local" "state")) "dotfiles" "topics.json" }}
+{{- if stat $topicStateFile }}
+{{-   $localDisabled := (fromJson (output "cat" $topicStateFile)).disabled | default list }}
+{{-   range $t := $localDisabled }}{{ if not (has $t $absentTopics) }}{{ warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $sharedTopicState $t | default "latest")) }}{{ $absentTopics = append $absentTopics $t }}{{ end }}{{ end }}
+{{-   range $k, $v := $sharedTopicState }}{{ if and (eq $v "absent") (not (has $k $localDisabled)) }}{{ warnf (printf "[topic-state] %s: machine-local enable overrides committed absent" $k) }}{{ $absentTopics = without $absentTopics $k }}{{ end }}{{ end }}
+{{- end }}
+
 {{- if .isMac }}
 ## ---- New .zshrc config ---- ##
 
@@ -23,8 +43,24 @@ export PROJECTS=~/code
   # "initialize zoxide at the end" warning, and PATH fragments stacked.
   # Source only the canonical per-topic config plus the top-level core files
   # (aliases/path/completion/fpath); (N) = nullglob so an empty match is fine.
+  # Disabled topics (DOT-242.2): their fragments stay deployed but are not
+  # sourced; the combined state is computed above and warned on disagreement.
+  typeset -U _topic_state_absent
+  _topic_state_absent=({{ $absentTopics | join " " }})
   typeset -U config_files
   config_files=($ZSH/apps/*/files/zsh/*.zsh(N) $ZSH/zsh/*.zsh(N))
+  if (( $#_topic_state_absent )); then
+    typeset -a _topic_state_keep
+    for _ts_f in $config_files; do
+      _ts_skip=0
+      for _ts_d in $_topic_state_absent; do
+        [[ $_ts_f == */apps/$_ts_d/* ]] && _ts_skip=1
+      done
+      (( _ts_skip )) || _topic_state_keep+=($_ts_f)
+    done
+    config_files=($_topic_state_keep)
+    unset _topic_state_keep _ts_f _ts_skip _ts_d
+  fi
 
   # Keep PATH (and its $path array) deduplicated. Fragments prepend with
   # `export PATH="X:$PATH"`, and every nested interactive shell re-sources this
