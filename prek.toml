@@ -187,7 +187,12 @@ repo = "local"
 id = "ansible-lint"
 name = "ansible-lint — payload playbooks, roles and defaults"
 language = "system"
-entry = "sh -c 'cd home/dotfiles && exec ansible-lint -f pep8 \"${@#home/dotfiles/}\"' --"
+# bash, not sh: on Debian /bin/sh is dash, whose "${@#prefix}" strips only
+# the FIRST positional argument. A multi-file commit then handed ansible-lint
+# unstripped repo-relative paths, which resolved against the payload cwd as
+# home/dotfiles/home/dotfiles/... — load-failure[not-found], a wiring bug
+# wearing a lint finding's clothes. Measured 2026-12-10.
+entry = "bash -c 'cd home/dotfiles && exec ansible-lint -f pep8 \"${@#home/dotfiles/}\"' --"
 files = '^home/dotfiles/.*\.(ya?ml|j2)$'
 types = ["file"]
 pass_filenames = true
