@@ -75,6 +75,9 @@ def test_tier_precedence_still_wins_over_topic_dependencies(run_role):
         task["loop"].split("selectattr('topic_tier', 'eq', '")[1].split("'", 1)[0]
         for task in play["tasks"]
         if "ansible.builtin.include_role" in task
+        # The absent-convergence include (DOT-242.2) is not a tier block;
+        # its loop carries no tier selectattr.
+        and "selectattr('topic_tier'" in task.get("loop", "")
     ]
     assert tiers == ["pkg-manager", "runtime-manager", "app"]
 
