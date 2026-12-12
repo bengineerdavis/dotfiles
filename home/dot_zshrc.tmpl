@@ -19,7 +19,7 @@ export PROJECTS=~/code
 {{- $topicStateFile := joinPath (env "XDG_STATE_HOME" | default (joinPath .chezmoi.homeDir ".local" "state")) "dotfiles" "topics.json" }}
 {{- if stat $topicStateFile }}
 {{-   $localDisabled := (fromJson (output "cat" $topicStateFile)).disabled | default list }}
-{{-   range $t := $localDisabled }}{{ if not (has $t $absentTopics) }}{{ warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $sharedTopicState $t | default "latest")) }}{{ $absentTopics = append $absentTopics $t }}{{ end }}{{ end }}
+{{-   range $t := $localDisabled }}{{ if not (has $t $absentTopics) }}{{ warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $mergedTopicState $t | default "latest")) }}{{ $absentTopics = append $absentTopics $t }}{{ end }}{{ end }}
 {{-   range $k, $v := $mergedTopicState }}{{ if and (eq $v "absent") (not (has $k $localDisabled)) }}{{ warnf (printf "[topic-state] %s: machine-local enable overrides committed absent" $k) }}{{ $absentTopics = without $absentTopics $k }}{{ end }}{{ end }}
 {{- end }}
 

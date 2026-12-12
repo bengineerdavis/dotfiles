@@ -243,18 +243,28 @@
       vars:
         converge_targets: >-
           {{ topic_state_absent | default([])
-             | intersect(topic_metadata | map(attribute='topic_name') | list)
+             | intersect(topic_metadata
+                | selectattr('topic_os', 'contains', resolution_os_family)
+                | map(attribute='topic_name') | list)
              | sort }}
       ansible.builtin.include_role:
         name: "apps/{{ item }}"
         tasks_from: remove.yaml
+        # Dynamic includes do not pass their tags to the included tasks;
+        # apply re-flags them with the lifecycle set so converge runs under
+        # provision, install and upgrade (roborev job 975, medium). Remove
+        # is deliberately absent: the --tags remove sweep already removes
+        # every topic, and arbitrary tag probes (the preflight harness)
+        # must not execute teardowns.
+        apply:
+          tags: [bootstrap, prerequisites, upgrade, install, provision]
       loop: "{{ converge_targets }}"
       loop_control:
         label: "{{ item }} [absent: converge to removed]"
       when: >-
         converge_targets | length > 0
         and not (resolution_run_remove | default(false) | bool)
-      tags: [always]
+      tags: [bootstrap, prerequisites, upgrade, install, provision]
 
     - name: "Run pkg-manager tier topics"
       ansible.builtin.include_role:

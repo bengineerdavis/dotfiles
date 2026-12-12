@@ -687,3 +687,25 @@ def test_host_absent_with_local_enable_uses_the_merged_tier(machines_file, tmp_p
     cfg = json.loads(_strip_jsonc(result.stdout))
     assert "3207" in json.dumps(cfg["provider"])
     assert "machine-local enable overrides committed absent" in result.stderr
+
+
+def test_disable_warning_reports_the_merged_tier(machines_file, tmp_path):
+    # The shared tier says absent, the host tier says latest, and the local
+    # file disables loreai: the warning must report the effective committed
+    # value (latest), not the shared tier's — the wrong tier would misdirect
+    # troubleshooting (roborev job 978, low).
+    machines = tmp_path / "machines.yml"
+    machines.write_text(
+        yaml.safe_dump(
+            {
+                "topics": {"state": {"loreai": "absent"}},
+                "machines": {"test-host": {"topics": {"state": {"loreai": "latest"}}}},
+            }
+        )
+    )
+    state_file(tmp_path, ["loreai"])
+    result = render_raw(extra={"testMachinesPath": str(machines)}, home=tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert "machine-local disable overrides committed intent (latest)" in (
+        result.stderr
+    )
