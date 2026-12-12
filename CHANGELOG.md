@@ -18,6 +18,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #210 — 2026-12-12
+
+### Added
+
+- Per-machine topic enablement. `run-role.sh <topic> remove` records the
+  topic disabled, `install`/`enable` record it enabled, and the parent
+  playbook skips a disabled topic. State is machine-local under
+  `~/.local/state/dotfiles/topics.json`; the opencode template gates a
+  topic's injected runtime config on the same file.
+
+## PR #206 — 2026-12-09
+
+### Fixed
+
+- **The changelog collector now deletes the fragments it collects.** The
+  collect step moved each fragment into a scratch directory before the
+  cleanup loop ran, so `git rm` never found the file and the deletion never
+  reached the commit. Thirteen fragments already present in CHANGELOG.md
+  were still tracked on main when measured 2026-12-02. The collector now
+  copies fragments into the scratch directory, leaving the repo path for
+  `git rm` to stage in the same commit, and a test runs the collector
+  against a synthetic PR to assert the entry and the deletion land together.
+
 ## PR #172 — 2026-11-24
 
 ### Changed
