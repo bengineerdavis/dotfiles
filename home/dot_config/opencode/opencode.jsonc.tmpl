@@ -33,26 +33,42 @@
     }
   },
 
-  // The Lore.AI integration lives in the loreai topic
-  // (dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc). It is injected
-  // only while the topic is enabled for this machine: run-role.sh's
-  // topic-state records the choice, and the state file is the gate, so a
-  // topic that was removed cannot re-add its 127.0.0.1:3207 routes on the
-  // next apply. The stat guard still covers a topic deleted from the payload.
-  // Keep `plugin` out of .chezmoidata/opencode.yaml — two `plugin` keys would
-  // collide. The fragment keeps its provider routes but has no V1 plugin
-  // registration until the reviewed V2 port lands (author decision
-  // 2026-11-01).
-  {{- $lore_plugin := "dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc" }}
-  {{- $lore_config := dict }}
+  // Extension point: opencode.config (DOT-242.2). Contributions live in
+  // apps/<topic>/contribs/opencode.config.{json,yaml} and merge AFTER the
+  // owner data layers: a contribution wins on collision, and the keys it
+  // overrides are reported. The disabled set is the combined state:
+  // committed intent in machines.yml (topics.state) plus the machine-local
+  // file DOT-411 introduced; on disagreement the local file wins and the
+  // disagreement is reported. Keep `plugin` out of .chezmoidata/opencode.yaml
+  // — two `plugin` keys would collide; plugin registration belongs to the
+  // topic's tasks, not the config data.
+  {{- $absent := list }}
+  {{- $committedTopicState := dict }}
+  {{- $machinesPath := dig "testMachinesPath" (joinPath .chezmoi.sourceDir "dotfiles/machines.yml") . }}
+  {{- $machines := output "cat" $machinesPath | fromYaml }}
+  {{- $committedTopicState = dig "topics" "state" dict $machines }}
+  {{- $hostTopicState := dig "machines" .chezmoi.hostname "topics" "state" dict $machines }}
+  {{- range $k, $v := mergeOverwrite (deepCopy $committedTopicState) (deepCopy $hostTopicState) }}
+  {{-   if eq $v "absent" }}{{ $absent = append $absent $k }}
+  {{-   else if ne $v "latest" }}{{ fail (printf "topics.state.%s=%s is not implemented; supported: latest|absent (DOT-242.2, DOT-413)" $k $v) }}
+  {{-   end }}
+  {{- end }}
   {{- $state_root := env "XDG_STATE_HOME" | default (joinPath .chezmoi.homeDir ".local" "state") }}
   {{- $state_file := joinPath $state_root "dotfiles" "topics.json" }}
-  {{- $disabled_topics := list }}
   {{- if stat $state_file }}
-  {{- $disabled_topics = (fromJson (output "cat" $state_file)).disabled | default (list) }}
-  {{- end }}
-  {{- if and (stat (joinPath .chezmoi.sourceDir $lore_plugin)) (not (has "loreai" $disabled_topics)) }}
-  {{- $lore_config = fromJson (includeTemplate $lore_plugin .) }}
+  {{-   $localDisabled := (fromJson (output "cat" $state_file)).disabled | default list }}
+  {{-   range $t := $localDisabled }}
+  {{-     if not (has $t $absent) }}
+  {{-       warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $committedTopicState $t | default "latest")) }}
+  {{-       $absent = append $absent $t }}
+  {{-     end }}
+  {{-   end }}
+  {{-   range $k, $v := $committedTopicState }}
+  {{-     if and (eq $v "absent") (not (has $k $localDisabled)) }}
+  {{-       warnf (printf "[topic-state] %s: machine-local enable overrides committed absent" $k) }}
+  {{-       $absent = without $absent $k }}
+  {{-     end }}
+  {{-   end }}
   {{- end }}
 
   // Models, providers and agents come from .chezmoidata/opencode.yaml:
@@ -61,9 +77,24 @@
   // summaries, compaction) stays local so trivial calls never leave the box.
   // The `deep` agent opens on Opus 5 at max reasoning effort.
 {{- $oc := .opencode }}
-{{- $cfg := mergeOverwrite $lore_config (deepCopy $oc.common) }}
+{{- $cfg := deepCopy $oc.common }}
 {{- $cfg = mergeOverwrite $cfg (deepCopy (get $oc.os .chezmoi.os | default dict)) }}
 {{- $cfg = mergeOverwrite $cfg (deepCopy (get $oc.hosts .chezmoi.hostname | default dict)) }}
+{{- range $cpath := glob (joinPath .chezmoi.sourceDir "dotfiles/apps/*/contribs/opencode.config.*") | sortAlpha }}
+{{-   $ctopic := base (dir (dir $cpath)) }}
+{{-   if has $ctopic $absent }}
+{{-     warnf (printf "[topic-contrib] %s: contribution skipped (state absent)" $ctopic) }}
+{{-   else }}
+{{-     $cdata := dict }}
+{{-     if hasSuffix $cpath ".json" }}{{ $cdata = include $cpath | fromJson }}
+{{-     else }}{{ $cdata = include $cpath | fromYaml }}{{ end }}
+{{-     $overridden := list }}
+{{-     range $k := keys $cdata }}{{ if hasKey $cfg $k }}{{ $overridden = append $overridden $k }}{{ end }}{{ end }}
+{{-     $overridden = $overridden | sortAlpha }}
+{{-     if $overridden }}{{ warnf (printf "[topic-contrib] %s overrides owner keys: %s" $ctopic ($overridden | join ", ")) }}{{ end }}
+{{-     $cfg = mergeOverwrite $cfg $cdata }}
+{{-   end }}
+{{- end }}
 {{- range $key := keys $cfg | sortAlpha }}
   {{ toJson $key }}: {{ get $cfg $key | toPrettyJson | trim | replace "\n" "\n  " }},
 {{- end }}

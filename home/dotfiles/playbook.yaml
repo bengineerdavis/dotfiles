@@ -110,6 +110,73 @@
           ({{ topic_state_file }})
       tags: [always]
 
+    - name: "Load the committed topic-state tier (machines.yml, DOT-242.2)"
+      ansible.builtin.set_fact:
+        topic_machines_file: "{{ playbook_dir ~ '/machines.yml' }}"
+      tags: [always]
+
+    - name: "Parse the committed topic-state tier"
+      ansible.builtin.set_fact:
+        topic_state_machines: "{{ lookup('ansible.builtin.file', topic_machines_file) | from_yaml }}"
+      tags: [always]
+
+    - name: "Settle the committed topic state for this machine"
+      vars:
+        shared_state: "{{ topic_state_machines.get('topics', {}).get('state', {}) }}"
+        host_state: "{{ topic_state_machines.get('machines', {}).get(ansible_facts['hostname'], {}).get('topics', {}).get('state', {}) }}"
+      ansible.builtin.set_fact:
+        topic_state_committed: "{{ shared_state | combine(host_state) }}"
+      tags: [always]
+
+    - name: "Reject unimplemented committed topic states"
+      vars:
+        bad_states: "{{ topic_state_committed | dict2items | rejectattr('value', 'in', ['latest', 'absent']) | map(attribute='key') | sort }}"
+      ansible.builtin.assert:
+        that:
+          - bad_states | length == 0
+        fail_msg: >-
+          topics.state values {{ bad_states }} are not implemented; supported:
+          latest|absent (DOT-242.2, DOT-413). Fix machines.yml.
+      tags: [always]
+
+    - name: "Settle the committed absent set"
+      ansible.builtin.set_fact:
+        topic_state_committed_absent: >-
+          {{ topic_state_committed | dict2items
+             | selectattr('value', 'eq', 'absent')
+             | map(attribute='key') | sort }}
+      tags: [always]
+
+    - name: "Settle the combined absent set (the local file wins when present)"
+      ansible.builtin.set_fact:
+        topic_state_absent: >-
+          {{ topic_state_disabled | default([])
+             if topic_state_stat.stat.exists | bool
+             else topic_state_committed_absent }}
+      tags: [always]
+
+    - name: "Report topic-state disagreements (the local tier wins)"
+      vars:
+        enabled_over_absent: "{{ topic_state_committed_absent | difference(topic_state_disabled | default([])) }}"
+        disabled_over_latest: "{{ (topic_state_disabled | default([])) | difference(topic_state_committed_absent) }}"
+      ansible.builtin.debug:
+        msg: >-
+          [topic-state] the machine-local tier overrides committed intent —
+          enabled despite committed absent: {{ enabled_over_absent | join(', ') | default('none', true) }};
+          disabled despite committed latest: {{ disabled_over_latest | join(', ') | default('none', true) }}
+      when: >-
+        topic_state_stat.stat.exists
+        and (enabled_over_absent | length > 0
+             or disabled_over_latest | length > 0)
+      tags: [always]
+
+    - name: "Report the combined absent set"
+      ansible.builtin.debug:
+        msg: >-
+          [topic-state] absent (converge to removed):
+          {{ topic_state_absent | join(', ') | default('none', true) }}
+      tags: [always]
+
     # ── Topic discovery ──────────────────────────────────────────────────────
     # Each topic declares its identity in apps/<topic>/topic.yml at the role
     # root. Ansible's role loader reserves meta/main.yml for galaxy/role
@@ -158,7 +225,7 @@
       ansible.builtin.set_fact:
         resolution_topic_metadata: "{{ topic_metadata }}"
         resolution_os_family: "{{ ansible_facts['os_family'] }}"
-        resolution_disabled_topics: "{{ topic_state_disabled | default([]) }}"
+        resolution_disabled_topics: "{{ topic_state_absent | default(topic_state_disabled | default([])) }}"
         resolution_run_remove: "{{ 'remove' in ansible_run_tags }}"
       tags: [always]
 
@@ -172,6 +239,23 @@
   # filter which phase runs. Within each tier, topic-resolution has already put
   # declared providers before consumers; alphabetical order breaks ties.
   tasks:
+    - name: "Converge absent topics to removed (DOT-242.2)"
+      vars:
+        converge_targets: >-
+          {{ topic_state_absent | default([])
+             | intersect(topic_metadata | map(attribute='topic_name') | list)
+             | sort }}
+      ansible.builtin.include_role:
+        name: "apps/{{ item }}"
+        tasks_from: remove.yaml
+      loop: "{{ converge_targets }}"
+      loop_control:
+        label: "{{ item }} [absent: converge to removed]"
+      when: >-
+        converge_targets | length > 0
+        and not (resolution_run_remove | default(false) | bool)
+      tags: [always]
+
     - name: "Run pkg-manager tier topics"
       ansible.builtin.include_role:
         name: "apps/{{ item.topic_name }}"

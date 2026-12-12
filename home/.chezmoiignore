@@ -43,3 +43,6 @@ bin/READMD.archive.md
 # and re-running the topic. See apps/loreai/README.md and decision-1.
 .config/loreai
 .config/loreai/**
+
+# Contribution inputs are render inputs, not deployed files (DOT-242.2).
+dotfiles/apps/*/contribs/**
