@@ -88,3 +88,40 @@ def test_wrong_schema_stops_the_run(tmp_path):
     assert result.returncode != 0
     assert "is not usable topic state" in output
     assert str(tmp_path / "state" / "dotfiles" / "topics.json") in output
+
+
+# --- DOT-242.2: the committed tier and the combined absent set ---
+#
+# The real machines.yml carries the committed tier (loreai: absent).
+# These scenarios exercise the combination against it: with no local
+# file the committed tier stands; a local file is the machine's word
+# and wins, with the disagreement reported on every run.
+
+ABSENT_REPORT = "absent (converge to removed):"
+DISAGREEMENT = "the machine-local tier overrides committed intent"
+
+
+def test_committed_tier_stands_without_a_local_file(tmp_path):
+    result = run_playbook(tmp_path, None)
+    assert result.returncode == 0, _collapse(result.stdout + result.stderr)
+    assert f"{ABSENT_REPORT} loreai" in _collapse(result.stdout)
+
+
+def test_empty_local_file_enables_and_reports(tmp_path):
+    result = run_playbook(tmp_path, {"disabled": []})
+    output = _collapse(result.stdout + result.stderr)
+    assert f"{DISAGREEMENT} — enabled despite committed absent: loreai" in output
+
+
+def test_agreeing_local_file_reports_no_disagreement(tmp_path):
+    result = run_playbook(tmp_path, {"disabled": ["loreai"]})
+    output = _collapse(result.stdout + result.stderr)
+    assert f"{ABSENT_REPORT} loreai" in output
+    assert DISAGREEMENT not in output
+
+
+def test_split_local_file_reports_both_directions(tmp_path):
+    result = run_playbook(tmp_path, {"disabled": ["starship"]})
+    output = _collapse(result.stdout + result.stderr)
+    assert "enabled despite committed absent: loreai" in output
+    assert "disabled despite committed latest: starship" in output
