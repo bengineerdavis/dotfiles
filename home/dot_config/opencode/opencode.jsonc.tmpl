@@ -44,7 +44,8 @@
   // topic's tasks, not the config data.
   {{- $absent := list }}
   {{- $committedTopicState := dict }}
-  {{- $machines := include "dotfiles/machines.yml" | fromYaml }}
+  {{- $machinesPath := dig "testMachinesPath" (joinPath .chezmoi.sourceDir "dotfiles/machines.yml") . }}
+  {{- $machines := output "cat" $machinesPath | fromYaml }}
   {{- $committedTopicState = dig "topics" "state" dict $machines }}
   {{- $hostTopicState := dig "machines" .chezmoi.hostname "topics" "state" dict $machines }}
   {{- range $k, $v := mergeOverwrite (deepCopy $committedTopicState) (deepCopy $hostTopicState) }}
