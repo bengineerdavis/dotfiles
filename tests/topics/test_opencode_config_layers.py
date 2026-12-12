@@ -665,3 +665,25 @@ def test_unimplemented_state_fails_loud(machines_file, tmp_path):
     result = render_raw(extra=extra, home=tmp_path)
     assert result.returncode != 0
     assert "not implemented" in result.stderr
+
+
+def test_host_absent_with_local_enable_uses_the_merged_tier(machines_file, tmp_path):
+    # The shared tier says latest, the host tier says absent, and the local
+    # file exists while omitting loreai — the local tier wins: loreai is
+    # enabled. The reconciliation must read the merged committed state, not
+    # the shared tier alone (roborev job 976, medium).
+    machines = tmp_path / "machines.yml"
+    machines.write_text(
+        yaml.safe_dump(
+            {
+                "topics": {"state": {"loreai": "latest"}},
+                "machines": {"test-host": {"topics": {"state": {"loreai": "absent"}}}},
+            }
+        )
+    )
+    state_file(tmp_path, [])
+    result = render_raw(extra={"testMachinesPath": str(machines)}, home=tmp_path)
+    assert result.returncode == 0, result.stderr
+    cfg = json.loads(_strip_jsonc(result.stdout))
+    assert "3207" in json.dumps(cfg["provider"])
+    assert "machine-local enable overrides committed absent" in result.stderr

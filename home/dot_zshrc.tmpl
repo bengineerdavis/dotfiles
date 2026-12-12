@@ -9,8 +9,9 @@ export PROJECTS=~/code
 {{- $machines := output "cat" $machinesPath | fromYaml }}
 {{- $sharedTopicState := dig "topics" "state" dict $machines }}
 {{- $hostTopicState := dig "machines" .chezmoi.hostname "topics" "state" dict $machines }}
+{{- $mergedTopicState := mergeOverwrite (deepCopy $sharedTopicState) (deepCopy $hostTopicState) }}
 {{- $absentTopics := list }}
-{{- range $k, $v := mergeOverwrite (deepCopy $sharedTopicState) (deepCopy $hostTopicState) }}
+{{- range $k, $v := $mergedTopicState }}
 {{-   if eq $v "absent" }}{{ $absentTopics = append $absentTopics $k }}
 {{-   else if ne $v "latest" }}{{ fail (printf "topics.state.%s=%s is not implemented; supported: latest|absent (DOT-242.2, DOT-413)" $k $v) }}
 {{-   end }}
@@ -19,7 +20,7 @@ export PROJECTS=~/code
 {{- if stat $topicStateFile }}
 {{-   $localDisabled := (fromJson (output "cat" $topicStateFile)).disabled | default list }}
 {{-   range $t := $localDisabled }}{{ if not (has $t $absentTopics) }}{{ warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $sharedTopicState $t | default "latest")) }}{{ $absentTopics = append $absentTopics $t }}{{ end }}{{ end }}
-{{-   range $k, $v := $sharedTopicState }}{{ if and (eq $v "absent") (not (has $k $localDisabled)) }}{{ warnf (printf "[topic-state] %s: machine-local enable overrides committed absent" $k) }}{{ $absentTopics = without $absentTopics $k }}{{ end }}{{ end }}
+{{-   range $k, $v := $mergedTopicState }}{{ if and (eq $v "absent") (not (has $k $localDisabled)) }}{{ warnf (printf "[topic-state] %s: machine-local enable overrides committed absent" $k) }}{{ $absentTopics = without $absentTopics $k }}{{ end }}{{ end }}
 {{- end }}
 
 {{- if .isMac }}

@@ -48,7 +48,8 @@
   {{- $machines := output "cat" $machinesPath | fromYaml }}
   {{- $committedTopicState = dig "topics" "state" dict $machines }}
   {{- $hostTopicState := dig "machines" .chezmoi.hostname "topics" "state" dict $machines }}
-  {{- range $k, $v := mergeOverwrite (deepCopy $committedTopicState) (deepCopy $hostTopicState) }}
+  {{- $mergedTopicState := mergeOverwrite (deepCopy $committedTopicState) (deepCopy $hostTopicState) }}
+  {{- range $k, $v := $mergedTopicState }}
   {{-   if eq $v "absent" }}{{ $absent = append $absent $k }}
   {{-   else if ne $v "latest" }}{{ fail (printf "topics.state.%s=%s is not implemented; supported: latest|absent (DOT-242.2, DOT-413)" $k $v) }}
   {{-   end }}
@@ -63,7 +64,7 @@
   {{-       $absent = append $absent $t }}
   {{-     end }}
   {{-   end }}
-  {{-   range $k, $v := $committedTopicState }}
+  {{-   range $k, $v := $mergedTopicState }}
   {{-     if and (eq $v "absent") (not (has $k $localDisabled)) }}
   {{-       warnf (printf "[topic-state] %s: machine-local enable overrides committed absent" $k) }}
   {{-       $absent = without $absent $k }}
