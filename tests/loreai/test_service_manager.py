@@ -21,7 +21,7 @@ def test_systemd_unit_escapes_shell_parameter_expansion():
         loreai_env_file="/home/test/.config/loreai/env.zsh",
         loreai_install_dir="/home/test/.local/bin",
         loreai_service_path="/usr/bin:/bin",
-        ansible_env={"HOME": "/home/test"},
+        ansible_facts={"env": {"HOME": "/home/test"}},
     )
     assert "$$OPENROUTER_API_KEY" in document
 

@@ -23,10 +23,10 @@
 # differ. A new upstream release changes the checksum, so `--tags upgrade`
 # swaps the binary; an unchanged release is a no-op.
 ori_release_tag: latest
-ori_install_dir: "{{ ansible_env.HOME }}/.local/bin"
+ori_install_dir: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
 
 # Directories `ori login` may create. Removed by remove.yaml — but note that
 # credentials themselves can land in the OS keychain, which we do NOT touch.
 ori_state_dirs:
-  - "{{ ansible_env.HOME }}/.config/ori"
-  - "{{ ansible_env.HOME }}/.ori"
+  - "{{ ansible_facts['env']['HOME'] }}/.config/ori"
+  - "{{ ansible_facts['env']['HOME'] }}/.ori"

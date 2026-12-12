@@ -24,6 +24,23 @@
 # model). Probe-derived facts and the key-resolution chain stay where they
 # were: probed every run, template-owned.
 
+- name: "loreai: require the facts this loader reads"
+  # This file reads `env.HOME` and `hostname` from ansible_facts. Under
+  # `gather_facts: false` those are absent, and a direct read would die on a
+  # bare "dict object has no attribute" that names neither the file nor the
+  # fix. Probed 2026-12-09: with `ansible_facts: {}` the assert below reports
+  # the message instead. The loader is imported by tests with a hand-built
+  # fact set, so it cannot simply demand a gather it does not control.
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['env']['HOME'] is defined
+      - ansible_facts['hostname'] is defined
+    fail_msg: >-
+      loreai's registry loader needs ansible_facts['env']['HOME'] and
+      ansible_facts['hostname']. This play neither gathered facts nor supplied
+      them; add gather_facts: true, or set both in the calling harness.
+    quiet: true
+
 - name: "loreai: resolve the registry directory"
   # Overridable for tests; the default is the dotfiles root that contains
   # both this topic and machines.yml.
@@ -34,7 +51,7 @@
   # The loader is importable without role defaults (tests do exactly that),
   # so its own inputs carry a fallback mirroring defaults/main.yaml. A
   # separate task, because default()'s argument evaluates eagerly and
-  # ansible_env is absent in a facts-less harness.
+  # the `env` fact is absent in a facts-less harness.
   ansible.builtin.set_fact:
     loreai_local_overlay_file: "{{ ansible_facts['env']['HOME'] }}/.config/loreai/answers.yaml"
   when: loreai_local_overlay_file is not defined
@@ -80,11 +97,11 @@
   ansible.builtin.set_fact:
     loreai_registry_machine: >-
       {{ (((((loreai_registry | default({}, true)).get('machines') or {}
-              ).get(ansible_hostname) or {}).get('provisioning') or {}
+              ).get(ansible_facts['hostname']) or {}).get('provisioning') or {}
            ).get('loreai') or {}) }}
 
 # ── The local overlay (machine tier for hosts whose hostname cannot be committed) ──
-# A machine whose ansible_hostname fails spec.md § Data's string test (a
+# A machine whose `hostname` fact fails spec.md § Data's string test (a
 # hardware serial, say) carries no committed key. Its machine tier lives here
 # instead: an unversioned file on that machine, same per-topic shape. The
 # committed registry stays authoritative where it speaks — the overlay fills
@@ -123,9 +140,18 @@
 
 - name: "loreai: settle the registry answers (machine tier wins)"
   ansible.builtin.set_fact:
-    loreai_registry_telemetry: "{{ loreai_registry_machine.get('telemetry', loreai_overlay_machine.get('telemetry', loreai_registry_shared.get('telemetry', none))) }}"
-    loreai_registry_inference: "{{ loreai_registry_machine.get('inference', loreai_overlay_machine.get('inference', loreai_registry_shared.get('inference', none))) }}"
-    loreai_registry_worker_model: "{{ loreai_registry_machine.get('worker_model', loreai_overlay_machine.get('worker_model', loreai_registry_shared.get('worker_model', none))) }}"
+    loreai_registry_telemetry: >-
+      {{ loreai_registry_machine.get('telemetry',
+         loreai_overlay_machine.get('telemetry',
+         loreai_registry_shared.get('telemetry', none))) }}
+    loreai_registry_inference: >-
+      {{ loreai_registry_machine.get('inference',
+         loreai_overlay_machine.get('inference',
+         loreai_registry_shared.get('inference', none))) }}
+    loreai_registry_worker_model: >-
+      {{ loreai_registry_machine.get('worker_model',
+         loreai_overlay_machine.get('worker_model',
+         loreai_registry_shared.get('worker_model', none))) }}
 
 
 - name: "loreai: note whether the registry answers anything"
@@ -139,7 +165,7 @@
   ansible.builtin.debug:
     msg: >-
       Registry answers in force from {{ loreai_registry_dir }}/machines.yml
-      (host {{ ansible_hostname }}): effective
+      (host {{ ansible_facts['hostname'] }}): effective
       telemetry={{ 'unset' if loreai_registry_telemetry is none else loreai_registry_telemetry }},
       inference={{ 'unset' if loreai_registry_inference is none else loreai_registry_inference }},
       worker_model={{ 'unset' if loreai_registry_worker_model is none else loreai_registry_worker_model }}.
@@ -153,7 +179,7 @@
   ansible.builtin.debug:
     msg: >-
       No machine entry in {{ loreai_registry_dir }}/machines.yml matches this
-      host ({{ ansible_hostname }}): shared answers apply.
+      host ({{ ansible_facts['hostname'] }}): shared answers apply.
       {{ ('Local overlay in force: ' + loreai_local_overlay_file + '.')
          if loreai_overlay_machine | length > 0
          else ('If this machine must diverge, put its answers in '
@@ -173,9 +199,9 @@
       deliberately diverges from the fleet; if it should not, edit
       {% if item.key in loreai_overlay_machine and item.key not in loreai_registry_machine -%}
       {{ loreai_local_overlay_file }} (the local overlay holds this answer;
-      machines.yml has no machine entry for {{ ansible_hostname }})
+      machines.yml has no machine entry for {{ ansible_facts['hostname'] }})
       {%- else -%}
-      machines.{{ ansible_hostname }}.provisioning and move the value back into
+      machines.{{ ansible_facts['hostname'] }}.provisioning and move the value back into
       provisioning.shared (or delete the override)
       {%- endif %} and re-run.
   when: >-

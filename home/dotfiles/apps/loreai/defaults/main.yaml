@@ -26,7 +26,7 @@ loreai_release_tag: latest
 
 # Must be on PATH. files/zsh/path.zsh prepends it (self-guarding), and
 # ~/.local/bin is already on PATH via dot_zshrc on this fleet.
-loreai_install_dir: "{{ ansible_env.HOME }}/.local/bin"
+loreai_install_dir: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
 
 # ── Per-machine answers ──────────────────────────────────────────────────────
 # First install asks the operator (tasks/prompts.yaml, the FIRST thing
@@ -37,7 +37,7 @@ loreai_install_dir: "{{ ansible_env.HOME }}/.local/bin"
 # -e loreai_inference=openrouter|local|none (plus -e loreai_worker_model=
 # to override the model default), or the run fails fast before changing
 # anything.
-loreai_config_dir: "{{ ansible_env.HOME }}/.config/loreai"
+loreai_config_dir: "{{ ansible_facts['env']['HOME'] }}/.config/loreai"
 loreai_env_file: "{{ loreai_config_dir }}/env.zsh"
 
 # Machine tier for hosts whose hostname cannot be committed (spec.md § Data's
@@ -59,12 +59,12 @@ loreai_gateway_label: "ai.withlore.gateway"
 # install path or a machine-specific Homebrew prefix. Verified 2026-10-27:
 # this exact minimal PATH resolves the OpenRouter key and runs `op`.
 loreai_service_path: >-
-  {{ ansible_env.HOME }}/.local/bin:{{ ansible_env.HOME }}/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-loreai_logs_dir: "{{ ansible_env.HOME }}/.local/state/lore"
+  {{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['HOME'] }}/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+loreai_logs_dir: "{{ ansible_facts['env']['HOME'] }}/.local/state/lore"
 loreai_plist_path: >-
-  {{ ansible_env.HOME }}/Library/LaunchAgents/{{ loreai_gateway_label }}.plist
+  {{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/{{ loreai_gateway_label }}.plist
 loreai_unit_path: >-
-  {{ ansible_env.HOME }}/.config/systemd/user/lore-gateway.service
+  {{ ansible_facts['env']['HOME'] }}/.config/systemd/user/lore-gateway.service
 
 # Defaults for the prompts. Telemetry ON matches the author ruling of
 # 2026-10-21 (production builds send privacy-filtered operational telemetry
@@ -144,7 +144,7 @@ loreai_setup_agents:
     writes: "~/.claude/settings.json (env.ANTHROPIC_BASE_URL + DISABLE_AUTO_COMPACT)"
   - app: codex
     probe: codex
-    config_fallback: "{{ ansible_env.HOME }}/.codex/config.toml"
+    config_fallback: "{{ ansible_facts['env']['HOME'] }}/.codex/config.toml"
     writes: "~/.codex/config.toml (lore_http provider + auto-compact off)"
   - app: pi
     probe: pi
@@ -156,5 +156,5 @@ loreai_setup_agents:
 # Runtime state remove.yaml preserves (the memory database is the whole
 # point of the tool; mirrors `lore uninstall`'s default of keeping data):
 loreai_preserved_dirs:
-  - "{{ ansible_env.HOME }}/.local/share/lore"   # lore.db, logs, gateway state
-  - "{{ ansible_env.HOME }}/.lore"               # release channel + update metadata
+  - "{{ ansible_facts['env']['HOME'] }}/.local/share/lore"   # lore.db, logs, gateway state
+  - "{{ ansible_facts['env']['HOME'] }}/.lore"               # release channel + update metadata

@@ -40,7 +40,7 @@
     - name: Plant data that topic removal must preserve
       ansible.builtin.copy:
         content: "LoreAI scenario data must survive topic removal.\n"
-        dest: "{{ ansible_env.HOME }}/.local/share/lore/molecule-test-preserved"
+        dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/lore/molecule-test-preserved"
         mode: "0600"
 
     - name: Assert the rendered opencode config carries the X-Lore-Provider header
@@ -55,7 +55,7 @@
           python3 -c 'import json,sys,re; s=open(sys.argv[1]).read();
           s=re.sub(r"^\s*//.*$","",s,flags=re.M); c=json.loads(s);
           print(c["provider"]["openrouter"]["options"]["headers"]["X-Lore-Provider"])'
-          "{{ ansible_env.HOME }}/.config/opencode/opencode.jsonc"
+          "{{ ansible_facts['env']['HOME'] }}/.config/opencode/opencode.jsonc"
         executable: /bin/bash
       register: loreai_header
       changed_when: false

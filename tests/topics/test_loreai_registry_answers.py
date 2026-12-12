@@ -52,7 +52,14 @@ def loader_play(registry_root: pathlib.Path) -> str:
     role_path: "{ROLE}"
     loreai_registry_dir: "{registry_root}"
     loreai_local_overlay_file: "{registry_root}/answers.yaml"
-    ansible_hostname: pop-os
+    # The loader reads ansible_facts, so the harness supplies them rather than
+    # the deprecated top-level vars. gather_facts stays false: this exercises
+    # the loader alone, and registry-answers.yaml carries a named guard for the
+    # facts it needs.
+    ansible_facts:
+      hostname: pop-os
+      env:
+        HOME: "{registry_root}/home"
   tasks:
     - ansible.builtin.import_tasks: "{TASKS}/registry-answers.yaml"
 """
@@ -68,9 +75,14 @@ def chain_play(registry_root: pathlib.Path, env_file: pathlib.Path) -> str:
   vars:
     loreai_registry_dir: "{registry_root}"
     loreai_local_overlay_file: "{registry_root}/answers.yaml"
-    ansible_hostname: pop-os
     loreai_env_file: "{env_file}"
   tasks:
+    # Pin the hostname fact without disturbing the gathered ones: the registry
+    # is keyed on `pop-os`, and `set_fact` merges into ansible_facts, whereas a
+    # play-level `ansible_facts:` var would mask the gathered dict entirely
+    # (probed 2026-12-09: ansible_facts['env'] became undefined).
+    - ansible.builtin.set_fact:
+        hostname: pop-os
     - ansible.builtin.include_role:
         name: loreai
         tasks_from: prompts.yaml
