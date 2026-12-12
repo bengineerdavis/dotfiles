@@ -14,7 +14,7 @@
     loreai_inference: none
     # Resolved on the target, never hardcoded (see prepare.yml — the guest's
     # home is /home/molecule.guest when the name collides with the host).
-    guest_home: "{{ ansible_env.HOME }}"
+    guest_home: "{{ ansible_facts['env']['HOME'] }}"
   tasks:
     - name: Install the loreai topic
       ansible.builtin.include_role:

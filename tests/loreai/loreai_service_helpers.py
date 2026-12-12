@@ -42,7 +42,7 @@ def service_command(tmp_path, manager: str) -> tuple[list[str], str]:
     env_file = tmp_path / "env.zsh"
     env_file.write_text('export OPENROUTER_API_KEY="$(llm keys get openrouter)"\n')
     variables = {
-        "ansible_env": {"HOME": str(tmp_path)},
+        "ansible_facts": {"env": {"HOME": str(tmp_path)}},
         "loreai_env_file": str(env_file),
         "loreai_install_dir": str(tmp_path),
         "loreai_service_path": f"{tmp_path / 'bin'}:{os.defpath}",

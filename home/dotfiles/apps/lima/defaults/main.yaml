@@ -2,7 +2,7 @@
 # owns shared host state. The digest and the SHA256SUMS file are both required.
 # Release checksums below come from Lima's v2.2.1 GitHub release, 2026-10-28.
 lima_release_tag: v2.2.1
-lima_install_prefix: "{{ ansible_env.HOME }}/.local"
+lima_install_prefix: "{{ ansible_facts['env']['HOME'] }}/.local"
 lima_install_dir: "{{ lima_install_prefix }}/bin"
 lima_release_os: "{{ 'Darwin' if ansible_facts.os_family == 'Darwin' else 'Linux' }}"
 lima_release_arch: "{{ lima_release_architectures[ansible_facts.architecture] }}"

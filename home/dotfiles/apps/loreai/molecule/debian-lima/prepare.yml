@@ -11,7 +11,7 @@
     # The guest's own home, resolved on the target — the lima guest username
     # collides with the host login name, so cloud-init renames the home dir
     # (measured: /home/molecule.guest). Never hardcode it.
-    guest_home: "{{ ansible_env.HOME }}"
+    guest_home: "{{ ansible_facts['env']['HOME'] }}"
     # Relative to this playbook (repo root is ../../../../../..). The render
     # needs only these four static files — sandbox-verified 2026-11-08.
     # .chezmoiroot names `home`; the template pulls the fragment via

@@ -33,7 +33,7 @@
 - name: "loreai: check the deployed opencode config for the lore plugin"
   ansible.builtin.command: >-
     grep -l "@loreai/opencode"
-    {{ ansible_env.HOME }}/.config/opencode/opencode.jsonc
+    {{ ansible_facts['env']['HOME'] }}/.config/opencode/opencode.jsonc
   register: loreai_opencode_plugin_check
   changed_when: false
   failed_when: false
@@ -100,7 +100,7 @@
   ansible.builtin.shell:
     cmd: >-
       grep -F "target=@loreai/opencode"
-      {{ (ansible_env.HOME | quote) }}/.local/share/opencode/log/opencode.log
+      {{ (ansible_facts['env']['HOME'] | quote) }}/.local/share/opencode/log/opencode.log
       | tail -n1
   register: loreai_opencode_plugin_log
   changed_when: false

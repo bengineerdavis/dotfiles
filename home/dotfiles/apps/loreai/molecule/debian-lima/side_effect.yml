@@ -16,7 +16,7 @@
 
     - name: Check the explicitly planted memory sentinel
       ansible.builtin.stat:
-        path: "{{ ansible_env.HOME }}/.local/share/lore/molecule-test-preserved"
+        path: "{{ ansible_facts['env']['HOME'] }}/.local/share/lore/molecule-test-preserved"
       register: loreai_preserved_sentinel
 
     - name: Assert memory data survived both removals
