@@ -157,13 +157,6 @@ jobs:
       - name: Install gita for the gita role tests
         run: uv tool install "gita==0.16.8.2"
 
-      # The Claude credential tests execute the real shell fragment. Ubuntu
-      # runners do not provide zsh, so install it before invoking pytest.
-      - name: Install zsh for the real-shell tests
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes zsh
-
       # tests/merge_gates/test_real_managed.py runs bare `chezmoi managed`;
       # the profile-deployment test invokes `chezmoi -S PAYLOAD_ROOT managed`.
       # A runner has no chezmoi, so install the official release archive at a
