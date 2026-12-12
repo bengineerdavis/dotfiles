@@ -86,19 +86,109 @@ def verdict(message: str, changed_lines: int) -> tuple[bool, str]:
     )
 
 
-def staged_lines() -> int:
+def _staged_numstat() -> list[tuple[str, str, tuple[str, ...]]]:
+    """`git diff --cached --numstat -z` as (added, removed, paths) records.
+
+    With `-z` a rename's path field is empty and the old and new paths follow
+    as their own NUL-separated fields. That is what distinguishes a rename
+    from a file literally named `old => new`, which the non-`-z` form cannot.
+    """
     out = subprocess.run(
-        ["git", "diff", "--cached", "--numstat"],
+        ["git", "diff", "--cached", "--numstat", "-z"],
         capture_output=True,
         text=True,
     )
     if out.returncode != 0:
+        return []
+    fields = out.stdout.split("\0")
+    records: list[tuple[str, str, tuple[str, ...]]] = []
+    i = 0
+    while i < len(fields):
+        field = fields[i]
+        i += 1
+        if not field:
+            continue
+        parts = field.split("\t", 2)
+        if len(parts) != 3:
+            continue
+        added, removed, path = parts
+        if path:
+            paths: tuple[str, ...] = (path,)
+        elif i + 1 < len(fields):
+            paths = (fields[i], fields[i + 1])
+            i += 2
+        else:
+            continue
+        records.append((added, removed, paths))
+    return records
+
+
+def _lines_in_index(path: str) -> int:
+    """Line count of a file as staged."""
+    out = subprocess.run(["git", "show", f":{path}"], capture_output=True)
+    if out.returncode != 0:
         return 0
+    return len(out.stdout.splitlines())
+
+
+def _staged_numstat() -> list[tuple[str, str, tuple[str, ...]]]:
+    """`git diff --cached --numstat -z` as (added, removed, paths) records.
+
+    With `-z` a rename's path field is empty and the old and new paths follow
+    as their own NUL-separated fields. That is what distinguishes a rename
+    from a file literally named `old => new`, which the non-`-z` form cannot.
+    """
+    out = subprocess.run(
+        ["git", "diff", "--cached", "--numstat", "-z"],
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode != 0:
+        return []
+    fields = out.stdout.split("\0")
+    records: list[tuple[str, str, tuple[str, ...]]] = []
+    i = 0
+    while i < len(fields):
+        field = fields[i]
+        i += 1
+        if not field:
+            continue
+        parts = field.split("\t", 2)
+        if len(parts) != 3:
+            continue
+        added, removed, path = parts
+        if path:
+            paths: tuple[str, ...] = (path,)
+        elif i + 1 < len(fields):
+            paths = (fields[i], fields[i + 1])
+            i += 2
+        else:
+            continue
+        records.append((added, removed, paths))
+    return records
+
+
+def _lines_in_index(path: str) -> int:
+    """Line count of a file as staged."""
+    out = subprocess.run(["git", "show", f":{path}"], capture_output=True)
+    if out.returncode != 0:
+        return 0
+    return len(out.stdout.splitlines())
+
+
+def staged_lines() -> int:
     total = 0
-    for line in out.stdout.splitlines():
-        add, rem, *_ = line.split("\t")
+    for added, removed, paths in _staged_numstat():
         # "-" marks a binary file; it has no line count to judge against
-        total += sum(int(n) for n in (add, rem) if n.isdigit())
+        counted = sum(int(n) for n in (added, removed) if n.isdigit())
+        if len(paths) == 2 and added.isdigit():
+            # A pure rename reports "0 0", so moving a 600-line file earns the
+            # budget of a one-line fix and the hook rejects a message well
+            # under what the move deserves. The size of the moved file is the
+            # change being explained. Take the larger of the two so a rename
+            # that also carries an edit is not counted twice.
+            counted = max(counted, _lines_in_index(paths[1]))
+        total += counted
     return total
 
 
