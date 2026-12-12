@@ -10,7 +10,7 @@ labels:
 priority: high
 orchestration:
   status_key: todo
-  version: 2
+  version: 4
 ---
 
 ## Description
@@ -217,10 +217,12 @@ investigation's. The `source=inferred` misattribution defect is unchanged
 and returns the moment opencode's traffic routes through the gateway
 again, so the fix must land with, or before, re-interception.
 
-Separately, the gateway itself is down (its watchdog was a session-owned
-background job that died with the server restart). Codex is still routed
-to `127.0.0.1:3207` and its model calls fail until the gateway is
-restarted — the author's call.
+Amended 2026-12-10: the author is removing lore from the machine setup —
+codex's gateway routing is undone, the `lore` binary and
+`~/.config/loreai/` are gone, and the gateway stays down by intent. The
+misattribution defect is unchanged and would return only with deliberate
+re-wiring (fragment un-rename plus topic re-enable), which the
+per-machine disable state in DOT-242.2 guards.
 
 ### Reproduction contract — both legs measured
 
@@ -284,6 +286,33 @@ event_id: run-b68336cb7b8f45ac8c38f71a00173770
 type: release_task
 actor: opencode-dec9
 timestamp: '2026-12-09T16:35:58.765369Z'
+result: succeeded
+task_id: DOT-334
+from_status: inprogress
+to_status: todo
+```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-ceb15e7d33144616bb6fcba3a1b37e97
+type: claim_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:15:35.700476Z'
+result: succeeded
+task_id: DOT-334
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+amend stale codex line
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-f0e1901d988046b8b99c1ecb37e69466
+type: release_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:16:33.193731Z'
 result: succeeded
 task_id: DOT-334
 from_status: inprogress
