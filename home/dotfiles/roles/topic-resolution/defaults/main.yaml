@@ -20,3 +20,11 @@ dependency_probe_binary:
     {{ 'qemu-system-aarch64'
        if lookup('ansible.builtin.pipe', 'command -v qemu-system-aarch64', errors='ignore') | trim
        else 'qemu-system-x86_64' }}
+
+# Per-machine topic enablement (DOT-411). The parent playbook reads
+# ~/.local/state/dotfiles/topics.json and passes the disabled names here, so
+# this role never touches HOME and the tests need no state file. Under a
+# deliberate `--tags remove`, disabled topics still run: their remove.yaml
+# cleans remnants idempotently.
+resolution_disabled_topics: []
+resolution_run_remove: false
