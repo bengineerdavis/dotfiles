@@ -3,6 +3,8 @@ id: DOT-412
 title: Refuse disabled topics in run-role unless explicitly overridden
 status: To Do
 created_date: 2026-12-10 16:16
+dependencies:
+- DOT-242.2
 ---
 
 ## Description
