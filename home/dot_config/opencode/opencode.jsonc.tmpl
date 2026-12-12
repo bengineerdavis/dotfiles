@@ -60,7 +60,7 @@
   {{-   $localDisabled := (fromJson (output "cat" $state_file)).disabled | default list }}
   {{-   range $t := $localDisabled }}
   {{-     if not (has $t $absent) }}
-  {{-       warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $committedTopicState $t | default "latest")) }}
+  {{-       warnf (printf "[topic-state] %s: machine-local disable overrides committed intent (%s)" $t (get $mergedTopicState $t | default "latest")) }}
   {{-       $absent = append $absent $t }}
   {{-     end }}
   {{-   end }}

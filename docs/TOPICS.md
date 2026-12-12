@@ -67,7 +67,7 @@ with the following tags:
 | `prerequisites` | `prerequisites.yaml`             | core deps before topics install              |
 | `upgrade`       | `upgrade.yaml`                   | refresh installed state                      |
 | `install`       | `install.yaml`                   | install the topic                            |
-| `remove`        | `remove.yaml`                    | explicit uninstall; tagged `never` — runs **only** with `--tags remove` |
+| `remove`        | `remove.yaml`                    | explicit uninstall; tagged `never` — runs **only** with `--tags remove`, plus committed-absent convergence on normal runs (DOT-242.2) |
 | `provision`     | bootstrap + prerequisites + upgrade + install | full fresh-machine setup        |
 
 `--tags upgrade` against the parent playbook runs every topic's upgrade step
@@ -76,10 +76,15 @@ in tier order. Running a single topic's standalone playbook with
 
 The `remove` import is tagged `[remove, never]`. Ansible's `never` tag means a
 task is skipped by every invocation *except* one that explicitly requests it,
-so `remove` runs only under `--tags remove`. This makes bare runs safe: a
-plain `ansible-playbook apps/<topic>/playbook.yaml` (no tags) runs `provision`
-and never tears the topic down. Uninstalling is always a deliberate
-`--tags remove`; new topics inherit this from `template_dir`.
+so `remove` runs only under `--tags remove`. This makes standalone topic runs
+safe: a plain `ansible-playbook apps/<topic>/playbook.yaml` (no tags) runs
+`provision` and never tears the topic down. Uninstalling is always a
+deliberate `--tags remove`; new topics inherit this from `template_dir`.
+
+One convergence exception, DOT-242.2: on PARENT playbook runs, a topic
+whose state is `absent` has its `remove.yaml` converge on normal runs —
+that is how a disable survives updates. The topic's own standalone
+playbook is untouched by this; see § Committed intent and convergence.
 
 ### Name inner loop vars in lifecycle task files
 

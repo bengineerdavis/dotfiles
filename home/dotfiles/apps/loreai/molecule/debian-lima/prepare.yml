@@ -11,7 +11,7 @@
     # The guest's own home, resolved on the target — the lima guest username
     # collides with the host login name, so cloud-init renames the home dir
     # (measured: /home/molecule.guest). Never hardcode it.
-    guest_home: "{{ ansible_env.HOME }}"
+    guest_home: "{{ ansible_facts['env']['HOME'] }}"
     # Relative to this playbook (repo root is ../../../../../..). The render
     # needs only these four static files — sandbox-verified 2026-11-08.
     # .chezmoiroot names `home`; the template pulls the fragment via
@@ -73,7 +73,19 @@
         src: "{{ chezmoi_source }}/home/dot_config/opencode/opencode.jsonc.tmpl"
         dest: "{{ guest_home }}/repo/home/dot_config/opencode/opencode.jsonc.tmpl"
 
-    - name: Place the lore plugin fragment
+    - name: Place the lore contribution
+      # The fragment moved to contribs/ (DOT-242.2): it is an input to the
+      # owner template's extension point, addressed by file name.
       ansible.builtin.copy:
-        src: "{{ chezmoi_source }}/home/dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc"
-        dest: "{{ guest_home }}/repo/home/dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc"
+        src: "{{ chezmoi_source }}/home/dotfiles/apps/loreai/contribs/opencode.config.json"
+        dest: "{{ guest_home }}/repo/home/dotfiles/apps/loreai/contribs/opencode.config.json"
+
+    - name: Place an enabled machines.yml for the scenario
+      # The real committed tier says loreai absent; this scenario proves the
+      # enabled render, so it carries its own explicit enabled state.
+      ansible.builtin.copy:
+        content: |
+          topics:
+            state:
+              loreai: latest
+        dest: "{{ guest_home }}/repo/home/dotfiles/machines.yml"
