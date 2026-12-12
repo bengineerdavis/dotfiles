@@ -41,6 +41,75 @@
         msg: "OS: {{ ansible_facts['os_family'] }}, Arch: {{ ansible_facts['architecture'] }}"
       tags: [always]
 
+    # ── Per-machine topic state ──────────────────────────────────────────────
+    # A topic that is not listed is enabled; an absent file means every topic
+    # runs. run-role.sh writes the file through ~/dotfiles/topic-state, the
+    # opencode template reads it, and this playbook passes the list to
+    # topic-resolution. Machine-local and never committed: docs/TOPICS.md
+    # § Per-machine topic enablement.
+    - name: "Resolve the per-machine topic state path"
+      ansible.builtin.set_fact:
+        topic_state_file: >-
+          {{ (ansible_facts['env']['XDG_STATE_HOME']
+              | default(ansible_facts['env']['HOME'] ~ '/.local/state', true))
+             }}/dotfiles/topics.json
+      tags: [always]
+
+    - name: "Locate the per-machine topic state file"
+      ansible.builtin.stat:
+        path: "{{ topic_state_file }}"
+      register: topic_state_stat
+      tags: [always]
+
+    - name: "Load the per-machine topic state"
+      when: topic_state_stat.stat.exists
+      tags: [always]
+      block:
+        - name: "Parse the per-machine topic state"
+          ansible.builtin.set_fact:
+            topic_state_parsed: >-
+              {{ lookup('ansible.builtin.file', topic_state_file) | from_json }}
+
+        - name: "Validate the parsed topic state"
+          ansible.builtin.assert:
+            that:
+              - topic_state_parsed is mapping
+              - topic_state_parsed.get('disabled', []) is sequence
+              - topic_state_parsed.get('disabled', []) is not string
+            fail_msg: >-
+              {{ topic_state_file }} must be a JSON object whose 'disabled'
+              value is a list of topic names. Fix it, or delete it to enable
+              every topic.
+      rescue:
+        - name: "Fail loud on malformed topic state"
+          ansible.builtin.fail:
+            msg: >-
+              {{ topic_state_file }} is not usable topic state. Fix it, or
+              delete it to enable every topic; nothing has been installed or
+              changed.
+
+    - name: "Default the topic state when the file is absent"
+      ansible.builtin.set_fact:
+        topic_state_disabled: []
+      when: not topic_state_stat.stat.exists
+      tags: [always]
+
+    - name: "Settle the disabled topic list"
+      ansible.builtin.set_fact:
+        topic_state_disabled: "{{ topic_state_parsed.get('disabled', []) }}"
+      when: topic_state_stat.stat.exists
+      tags: [always]
+
+    - name: "Report the per-machine topic state"
+      ansible.builtin.debug:
+        msg: >-
+          [topic-state]
+          {{ ('disabled: ' ~ (topic_state_disabled | join(', ')))
+             if topic_state_disabled | length > 0
+             else 'all topics enabled' }}
+          ({{ topic_state_file }})
+      tags: [always]
+
     # ── Topic discovery ──────────────────────────────────────────────────────
     # Each topic declares its identity in apps/<topic>/topic.yml at the role
     # root. Ansible's role loader reserves meta/main.yml for galaxy/role
@@ -89,6 +158,8 @@
       ansible.builtin.set_fact:
         resolution_topic_metadata: "{{ topic_metadata }}"
         resolution_os_family: "{{ ansible_facts['os_family'] }}"
+        resolution_disabled_topics: "{{ topic_state_disabled | default([]) }}"
+        resolution_run_remove: "{{ 'remove' in ansible_run_tags }}"
       tags: [always]
 
     - name: "Resolve topic dependencies (roles/topic-resolution)"

@@ -21,19 +21,50 @@
 #                               topic_provides, topic_requires, topic_tier)
 #   resolution_os_family        the ansible_facts os_family to resolve against
 
-# ── Select the topics that run on this OS ────────────────────────────────────
+# ── Select the topics that run on this OS and this machine ──────────────────
 - name: "Initialize topics_in_run as empty list"
   ansible.builtin.set_fact:
     topics_in_run: []
   tags: [always]
 
-- name: "Filter topics to the target OS family"
+- name: "Report disabled topics with no matching topic.yml"
+  # A stale entry means a topic left apps/ while the machine still lists it.
+  # Report every run: silently tolerating it would make a typo look like a
+  # working disable.
+  ansible.builtin.debug:
+    msg: >-
+      [topic-state] '{{ item }}' is disabled on this machine, but no
+      apps/{{ item }}/topic.yml exists. Remove the stale entry (topic-state
+      enable {{ item }}) or restore the topic.
+  loop: >-
+    {{ resolution_disabled_topics
+       | difference(resolution_topic_metadata | map(attribute='topic_name') | list)
+       | sort }}
+  tags: [always]
+
+- name: "Report disabled topics skipped on this machine"
+  ansible.builtin.debug:
+    msg: >-
+      [topic-state] '{{ item }}' is disabled on this machine; skipped.
+      Re-enable with: run-role.sh {{ item }} enable
+  loop: >-
+    {{ resolution_disabled_topics
+       | intersect(resolution_topic_metadata
+          | selectattr('topic_os', 'contains', resolution_os_family)
+          | map(attribute='topic_name') | list)
+       | sort }}
+  when: not resolution_run_remove
+  tags: [always]
+
+- name: "Filter topics to the target OS family and this machine's state"
   ansible.builtin.set_fact:
     topics_in_run: "{{ topics_in_run + [item] }}"
   loop: "{{ resolution_topic_metadata }}"
   loop_control:
     label: "{{ item.topic_name }} ({{ item.topic_tier }})"
-  when: resolution_os_family in item.topic_os
+  when:
+    - resolution_os_family in item.topic_os
+    - resolution_run_remove or item.topic_name not in resolution_disabled_topics
   tags: [always]
 
 # ── Build provides maps ──────────────────────────────────────────────────────
