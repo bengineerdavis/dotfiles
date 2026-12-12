@@ -214,10 +214,17 @@ def test_renders_deep_agent_on_both_oses(hostname, os_name):
     assert cfg["model"] == "openrouter/z-ai/glm-5.3-flash"
 
 
-def test_loreai_setup_merges_with_model_overrides(tmp_path):
-    # No state file under the fake home: every topic, loreai included, is
-    # enabled by default.
-    cfg = render("test-mac", "darwin", home=tmp_path)
+def test_loreai_setup_merges_with_model_overrides(tmp_path, machines_file):
+    # loreai is enabled for this render: the machines fixture says latest and
+    # no local file overrides it. Under the committed tier in the real
+    # machines.yml (loreai: absent) the contribution would be skipped.
+    machines = machines_file({"loreai": "latest"})
+    cfg = render(
+        "test-mac",
+        "darwin",
+        home=tmp_path,
+        extra={"testMachinesPath": str(machines)},
+    )
     assert "@loreai/opencode" not in cfg["plugin"]
     assert cfg["compaction"]["auto"] is False
     fragment = json.loads(
@@ -226,9 +233,8 @@ def test_loreai_setup_merges_with_model_overrides(tmp_path):
             / "dotfiles"
             / "apps"
             / "loreai"
-            / "files"
-            / "opencode"
-            / "lore-plugin.jsonc"
+            / "contribs"
+            / "opencode.config.json"
         ).read_text()
     )
     assert set(cfg["provider"]) == set(fragment["provider"]), (
@@ -557,3 +563,105 @@ def test_ruling3_small_model_and_trivial_agents_render():
         assert model == SMALL_MODEL, (
             f"rendered agents.{role}.model is {model!r}, expected {SMALL_MODEL!r}"
         )
+
+
+# --- Topic state and contributions (DOT-242.2) ------------------------------
+#
+# The template resolves the combined absent set: committed intent in
+# machines.yml (topics.state) plus the machine-local file DOT-411
+# introduced; the local file wins on disagreement and the disagreement is
+# reported. Contributions live in apps/<topic>/contribs/ and merge after
+# the owner data layers, winning on collision (Q9a) with the overridden
+# keys reported. These tests inject machines fixtures through the
+# testMachinesPath data knob and the local tier through a fake home, so a
+# test never sees this machine's real state.
+
+
+def render_raw(extra=None, home=None) -> subprocess.CompletedProcess:
+    """Like render(), but returns the CompletedProcess (stderr matters)."""
+    data = {"chezmoi": {"hostname": "test-host", "os": "linux"}}
+    if home is not None:
+        data["chezmoi"]["homeDir"] = str(home)
+    if extra:
+        data.update(extra)
+    env = dict(os.environ)
+    env.pop("XDG_STATE_HOME", None)
+    if home is not None:
+        env["XDG_STATE_HOME"] = str(Path(home) / ".local" / "state")
+    return subprocess.run(
+        [
+            "chezmoi",
+            "-S",
+            str(PAYLOAD_ROOT),
+            "execute-template",
+            "--override-data",
+            json.dumps(data),
+        ],
+        input=TEMPLATE.read_text(),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+
+@pytest.fixture
+def machines_file(tmp_path):
+    def _write(state: dict) -> Path:
+        p = tmp_path / "machines.yml"
+        p.write_text(yaml.safe_dump({"topics": {"state": state}}))
+        return p
+
+    return _write
+
+
+def state_file(home, disabled) -> None:
+    p = Path(home) / ".local" / "state" / "dotfiles" / "topics.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"disabled": disabled}))
+
+
+def test_absent_contribution_is_skipped(machines_file, tmp_path):
+    extra = {"testMachinesPath": str(machines_file({"loreai": "absent"}))}
+    result = render_raw(extra=extra, home=tmp_path)
+    assert result.returncode == 0, result.stderr
+    cfg = json.loads(_strip_jsonc(result.stdout))
+    assert "3207" not in json.dumps(cfg)
+    assert "[topic-contrib] loreai: contribution skipped" in result.stderr
+
+
+def test_enabled_contribution_merges_and_reports_overrides(machines_file, tmp_path):
+    extra = {"testMachinesPath": str(machines_file({"loreai": "latest"}))}
+    result = render_raw(extra=extra, home=tmp_path)
+    assert result.returncode == 0, result.stderr
+    cfg = json.loads(_strip_jsonc(result.stdout))
+    assert "3207" in json.dumps(cfg["provider"])
+    assert "overrides owner keys" in result.stderr
+    assert "provider" in result.stderr
+
+
+def test_local_disable_overrides_committed_latest(machines_file, tmp_path):
+    extra = {"testMachinesPath": str(machines_file({"loreai": "latest"}))}
+    state_file(tmp_path, ["loreai"])
+    result = render_raw(extra=extra, home=tmp_path)
+    cfg = json.loads(_strip_jsonc(result.stdout))
+    assert "3207" not in json.dumps(cfg)
+    assert "machine-local disable overrides committed intent (latest)" in (
+        result.stderr
+    )
+
+
+def test_local_enable_overrides_committed_absent(machines_file, tmp_path):
+    extra = {"testMachinesPath": str(machines_file({"loreai": "absent"}))}
+    state_file(tmp_path, [])
+    result = render_raw(extra=extra, home=tmp_path)
+    assert result.returncode == 0, result.stderr
+    cfg = json.loads(_strip_jsonc(result.stdout))
+    assert "3207" in json.dumps(cfg["provider"])
+    assert "machine-local enable overrides committed absent" in result.stderr
+
+
+def test_unimplemented_state_fails_loud(machines_file, tmp_path):
+    extra = {"testMachinesPath": str(machines_file({"ollama": "present"}))}
+    result = render_raw(extra=extra, home=tmp_path)
+    assert result.returncode != 0
+    assert "not implemented" in result.stderr
