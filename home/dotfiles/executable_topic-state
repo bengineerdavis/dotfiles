@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Record which topics are enabled on this machine.
+
+The state is machine-local and never committed. A topic missing
+from the `disabled` list is enabled, so an absent file means every
+topic runs. The parent playbook skips disabled topics; run-role.sh
+writes the state when one topic is removed or installed, and the
+chezmoi opencode template reads it so a disabled topic cannot
+re-inject its runtime config on the next apply.
+
+Path: $XDG_STATE_HOME/dotfiles/topics.json, defaulting to
+~/.local/state/dotfiles/topics.json. All three readers resolve it
+the same way; do not move one without the others.
+
+Usage:
+    topic-state disable <topic> [--force]   mark disabled
+    topic-state enable <topic>              mark enabled
+    topic-state list                        print disabled topics
+    topic-state check <topic>               exit 0 enabled, 1 disabled
+
+`enable` also clears a stale name whose topic no longer exists;
+`disable` refuses one unless --force is passed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+# run-role.sh and this script live in the dotfiles root, so apps/
+# is a sibling in the source tree and the deployed tree alike.
+APPS = Path(__file__).resolve().parent / "apps"
+
+
+def state_path() -> Path:
+    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
+    return Path(base) / "dotfiles" / "topics.json"
+
+
+def fail(message: str, code: int) -> None:
+    print(f"topic-state: {message}", file=sys.stderr)
+    raise SystemExit(code)
+
+
+def load(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(
+            f"{path} is not valid JSON ({exc}). Fix: delete the file to enable "
+            "every topic, or repair it and re-run.",
+            3,
+        )
+    if not isinstance(raw, dict):
+        fail(f"{path} must hold a JSON object with a 'disabled' list.", 3)
+    disabled = raw.get("disabled", [])
+    if not isinstance(disabled, list) or not all(
+        isinstance(name, str) for name in disabled
+    ):
+        fail(
+            f"{path} has an invalid 'disabled' value: expected a list of topic "
+            "names. Fix the file or delete it to enable every topic.",
+            3,
+        )
+    return sorted(set(disabled))
+
+
+def save(path: Path, disabled: list[str]) -> None:
+    payload = json.dumps({"disabled": sorted(set(disabled))}, indent=2) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(
+        dir=path.parent, prefix=".topics.", suffix=".json"
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+
+
+def check_known(topic: str, force: bool) -> None:
+    if (APPS / topic).is_dir():
+        return
+    message = (
+        f"no such topic: apps/{topic}. Check the name, or pass --force to "
+        "record it anyway."
+    )
+    if not force:
+        fail(message, 2)
+    print(f"topic-state: warning: {message}", file=sys.stderr)
+
+
+def command_disable(args: argparse.Namespace) -> int:
+    check_known(args.topic, args.force)
+    path = state_path()
+    disabled = load(path)
+    if args.topic in disabled:
+        print(f"{args.topic}: already disabled")
+        return 0
+    disabled.append(args.topic)
+    save(path, disabled)
+    print(f"{args.topic}: disabled ({path})")
+    return 0
+
+
+def command_enable(args: argparse.Namespace) -> int:
+    # No known-topic check: clearing a stale name is the cleanup
+    # path, not an install.
+    path = state_path()
+    disabled = load(path)
+    if args.topic not in disabled:
+        print(f"{args.topic}: already enabled")
+        return 0
+    disabled = [name for name in disabled if name != args.topic]
+    save(path, disabled)
+    print(f"{args.topic}: enabled ({path})")
+    return 0
+
+
+def command_list(_: argparse.Namespace) -> int:
+    disabled = load(state_path())
+    if not disabled:
+        print("none")
+    for topic in disabled:
+        print(topic)
+    return 0
+
+
+def command_check(args: argparse.Namespace) -> int:
+    disabled = load(state_path())
+    if args.topic in disabled:
+        print(f"{args.topic}: disabled")
+        return 1
+    print(f"{args.topic}: enabled")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="topic-state", description="Per-machine topic enablement state."
+    )
+    subcommands = parser.add_subparsers(dest="command", required=True)
+
+    disable = subcommands.add_parser(
+        "disable", help="mark a topic disabled on this machine"
+    )
+    disable.add_argument("topic")
+    disable.add_argument(
+        "--force",
+        action="store_true",
+        help="record the name even when apps/<topic>/ does not exist",
+    )
+    disable.set_defaults(handler=command_disable)
+
+    enable = subcommands.add_parser(
+        "enable", help="mark a topic enabled on this machine"
+    )
+    enable.add_argument("topic")
+    enable.set_defaults(handler=command_enable)
+
+    listing = subcommands.add_parser("list", help="print disabled topics")
+    listing.set_defaults(handler=command_list)
+
+    check = subcommands.add_parser("check", help="exit 0 when enabled, 1 when disabled")
+    check.add_argument("topic")
+    check.set_defaults(handler=command_check)
+
+    args = parser.parse_args()
+    return args.handler(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

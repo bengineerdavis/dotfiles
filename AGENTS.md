@@ -726,7 +726,8 @@ uv run --frozen --group test-llm pytest tests tools -m llm_judge -q   # only rea
 
 bats tests/<name>.bats         # bash scripts only — see Languages below
 bash home/dotfiles/executable_run-role.sh <topic>          # apply one ansible topic
-bash home/dotfiles/executable_run-role.sh <topic> remove   # tear it down
+bash home/dotfiles/executable_run-role.sh <topic> remove   # tear it down; stays disabled
+bash home/dotfiles/executable_run-role.sh <topic> enable   # re-enable and install
 ```
 
 A bare `pytest tests` reports "24 passed, 89 skipped" and looks green while testing
