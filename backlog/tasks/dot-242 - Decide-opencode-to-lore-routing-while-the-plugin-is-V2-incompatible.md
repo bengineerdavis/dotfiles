@@ -8,10 +8,8 @@ labels:
 priority: medium
 updated_date: 2026-10-28 20:19
 orchestration:
-  status_key: inprogress
-  lease_owner: opencode-dec10
-  lease_expires_at: '2026-12-10T17:15:34.927565Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -62,5 +60,17 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 record routing decision
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-aa186fadf27a450590d5c540c9e2659c
+type: release_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:16:32.323078Z'
+result: succeeded
+task_id: DOT-242
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
