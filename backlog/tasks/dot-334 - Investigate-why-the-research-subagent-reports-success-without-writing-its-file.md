@@ -9,10 +9,8 @@ labels:
 - research
 priority: high
 orchestration:
-  status_key: inprogress
-  version: 3
-  lease_owner: opencode-dec10
-  lease_expires_at: '2026-12-10T17:15:35.700425Z'
+  status_key: todo
+  version: 4
 ---
 
 ## Description
@@ -308,5 +306,17 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 amend stale codex line
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-f0e1901d988046b8b99c1ecb37e69466
+type: release_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:16:33.193731Z'
+result: succeeded
+task_id: DOT-334
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
