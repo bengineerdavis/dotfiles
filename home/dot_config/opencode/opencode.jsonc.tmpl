@@ -34,16 +34,24 @@
   },
 
   // The Lore.AI integration lives in the loreai topic
-  // (dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc) and is included
-  // here behind a stat guard: removing the topic removes its config from the
-  // deployed file without breaking `chezmoi apply`. It captures `lore setup
-  // opencode` for this fleet's compatible config shape. Keep `plugin` out of
-  // .chezmoidata/opencode.yaml — two `plugin` keys would collide. The fragment
-  // keeps its provider routes but has no V1 plugin registration until the
-  // reviewed V2 port lands (author decision 2026-11-01).
+  // (dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc). It is injected
+  // only while the topic is enabled for this machine: run-role.sh's
+  // topic-state records the choice, and the state file is the gate, so a
+  // topic that was removed cannot re-add its 127.0.0.1:3207 routes on the
+  // next apply. The stat guard still covers a topic deleted from the payload.
+  // Keep `plugin` out of .chezmoidata/opencode.yaml — two `plugin` keys would
+  // collide. The fragment keeps its provider routes but has no V1 plugin
+  // registration until the reviewed V2 port lands (author decision
+  // 2026-11-01).
   {{- $lore_plugin := "dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc" }}
   {{- $lore_config := dict }}
-  {{- if stat (joinPath .chezmoi.sourceDir $lore_plugin) }}
+  {{- $state_root := env "XDG_STATE_HOME" | default (joinPath .chezmoi.homeDir ".local" "state") }}
+  {{- $state_file := joinPath $state_root "dotfiles" "topics.json" }}
+  {{- $disabled_topics := list }}
+  {{- if stat $state_file }}
+  {{- $disabled_topics = (fromJson (output "cat" $state_file)).disabled | default (list) }}
+  {{- end }}
+  {{- if and (stat (joinPath .chezmoi.sourceDir $lore_plugin)) (not (has "loreai" $disabled_topics)) }}
   {{- $lore_config = fromJson (includeTemplate $lore_plugin .) }}
   {{- end }}
 
