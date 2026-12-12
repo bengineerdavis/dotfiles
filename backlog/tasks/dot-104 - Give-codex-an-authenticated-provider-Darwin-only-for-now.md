@@ -8,10 +8,8 @@ labels:
 priority: high
 updated_date: 2026-11-05 02:00
 orchestration:
-  status_key: inprogress
-  lease_owner: opencode-dec10
-  lease_expires_at: '2026-12-10T17:15:35.314866Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -112,5 +110,17 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 park premise-gone task
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-d5cb1d54da1348fc92fa731ba4fc43d1
+type: release_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:16:32.757137Z'
+result: succeeded
+task_id: DOT-104
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
