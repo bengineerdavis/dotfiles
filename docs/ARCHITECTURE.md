@@ -77,9 +77,11 @@ tagged so a run can target a phase:
 | `remove`        | teardown — tagged `never`, runs **only** with `--tags remove`; committed-absent topics also converge through their `remove.yaml` on normal runs (DOT-242.2) |
 
 The `never` tag on `remove` keeps the standalone guarantee: an explicit
-single-topic invocation without `remove` never tears its topic down, and a
-parent `--tags remove` sweep is the only fleet-wide teardown. What changed
-under DOT-242.2 is convergence: a topic whose committed state (or
+single-topic invocation without `remove` never tears its topic down. A
+parent `--tags remove` sweep is the only teardown that touches *every*
+topic; convergence (DOT-242.2) additionally removes committed-absent
+topics on normal parent runs — only those, never the rest. What changed
+under DOT-242.2 is exactly that: a topic whose committed state (or
 machine-local state) is `absent` runs its `remove.yaml` on normal parent
 runs, so a removal survives updates without a manual sweep. The
 standalone guarantee is unchanged: a single-topic run without

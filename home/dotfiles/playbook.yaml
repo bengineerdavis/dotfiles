@@ -24,7 +24,8 @@
 #   ansible-playbook playbook.yaml --tags upgrade     # refresh everything
 #   ansible-playbook playbook.yaml --tags install     # install all topics
 #   ansible-playbook playbook.yaml --tags remove      # uninstall all topics (deliberate)
-#   ansible-playbook playbook.yaml                    # no tags → provision (never removes)
+#   ansible-playbook playbook.yaml                    # no tags → provision, and converges
+#                                                     #   committed-absent topics (DOT-242.2)
 
 - name: "Local Machine Setup"
   hosts: localhost
