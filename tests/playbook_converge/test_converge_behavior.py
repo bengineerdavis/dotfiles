@@ -310,6 +310,25 @@ def test_shipped_converge_block_stays_pinned():
     assert "remove" not in task["tags"]
     assert "topic_os" in task["vars"]["converge_targets"]
     assert "resolution_run_remove" in task["when"]
+    # Position is load-bearing: an absent topic's teardown may need
+    # tooling the tiers install, so convergence must come AFTER every
+    # tier block (roborev job 993, medium; pinned low in jobs
+    # 1016/1017).
+    tier_indexes = [
+        i for i, t in enumerate(play["tasks"]) if "tier topics" in t.get("name", "")
+    ]
+    converge_indexes = [
+        i
+        for i, t in enumerate(play["tasks"])
+        if "Converge absent topics" in t.get("name", "")
+    ]
+    assert converge_indexes and tier_indexes, (
+        "the converge task and the tier blocks must both exist"
+    )
+    assert converge_indexes[0] > tier_indexes[-1], (
+        "convergence must run after every tier block: an absent topic's "
+        "remove.yaml may need tooling the tiers install"
+    )
 
 
 def test_nested_router_converges_only_removal(tmp_path):
