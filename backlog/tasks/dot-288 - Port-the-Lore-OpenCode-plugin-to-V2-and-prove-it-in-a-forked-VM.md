@@ -1,7 +1,7 @@
 ---
 id: DOT-288
 title: Port the Lore OpenCode plugin to V2 and prove it in a forked VM
-status: To Do
+status: Done
 created_date: 2026-11-01 16:33
 assignee:
 - opencode-lore-plugin-worker
@@ -19,7 +19,7 @@ orchestration:
   lease_owner: opencode-lore-plugin-worker
   lease_expires_at: '2026-11-01T17:37:49.964479Z'
   version: 1
-updated_date: 2026-11-01 16:40
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -42,8 +42,8 @@ Author-authorized cross-repository execution, 2026-11-01. Build on upstream BYK/
 Author refinement 2026-11-01: success is a usable OpenCode/agent setup, not Lore availability at any cost. The candidate must demonstrate a supported failure path in which an unavailable plugin or gateway cannot prevent the host agent reaching its configured upstream. No blanket gateway route may silently become a single point of failure. Treat this fork as an opt-in beta/configuration trial, not live adoption. The reusable container-to-VM beta process for ordinary topics is a separate requirements effort; do not expand this ticket into that infrastructure build.
 
 Author correction later on 2026-11-01: Lore is intended to become required memory infrastructure, not optional forever. The immediate defect is the host agent's inability to tolerate a plugin failure. Temporary fallback is recovery only, not the desired architecture. Keep the Lore V2 port as this task's primary outcome; investigate OpenCode resilience separately rather than weakening the required integration. Do not assume a plugin-load error necessarily prevents the whole agent from working without direct evidence.
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
