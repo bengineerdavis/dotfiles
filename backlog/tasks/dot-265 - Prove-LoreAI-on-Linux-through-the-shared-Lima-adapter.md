@@ -1,7 +1,7 @@
 ---
 id: DOT-265
 title: Prove LoreAI on Linux through the shared Lima adapter
-status: To Do
+status: Done
 created_date: 2026-10-29 02:22
 dependencies:
 - DOT-263
@@ -17,7 +17,7 @@ orchestration:
   version: 3
   lease_owner: opencode-loreai-lima
   lease_expires_at: '2026-10-30T03:48:05.763409Z'
-updated_date: 2026-10-29 02:42
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -46,8 +46,8 @@ Use Molecule native path references, not a new Python driver. Start with a minim
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 2026-10-28: real Debian 12 ARM64 Lima guest passed LoreAI converge, zero-change idempotence, active+enabled systemd user service, local GET /ui with dashboard content, two removals, planted memory preservation, stopped service, and scoped VM teardown. No host credentials, LLM inference, or host service changes. Lima regression and LoreAI explicit-prepare sequential runs also green. Bounded independent parallel probe: both full lifecycles rc=0, elapsed 97s on this 14-core/36GiB host; one run, no general worker-count or speedup claim. New contract tests separate adapter, runtime, preservation and lifecycle ordering; parsed argv/uri replaces fragile command-string matching. QEMU resolver initially failed because literal qemu is not a binary; actual-system probe mapping fixed and both resolution legs pass.
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
