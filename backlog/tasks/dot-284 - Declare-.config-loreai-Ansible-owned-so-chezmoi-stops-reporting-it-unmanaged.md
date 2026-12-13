@@ -1,9 +1,10 @@
 ---
 id: DOT-284
 title: Declare ~/.config/loreai Ansible-owned so chezmoi stops reporting it unmanaged
-status: To Do
+status: Done
 created_date: 2026-11-03 15:19
 priority: medium
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -34,9 +35,8 @@ AC3: the test reuses the existing managed/unmanaged invocation style (`chezmoi -
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
