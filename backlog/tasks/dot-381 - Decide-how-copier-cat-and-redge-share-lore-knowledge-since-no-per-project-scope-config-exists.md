@@ -1,10 +1,10 @@
 ---
 id: DOT-381
-title: Decide the lore sharing shape for personal projects, now that .lore.json
-  workspaces exists
-status: To Do
+title: Decide the lore sharing shape for personal projects, now that .lore.json workspaces
+  exists
+status: Done
 created_date: 2026-11-18 21:42
-updated_date: 2026-11-18 21:43
+updated_date: 2026-12-13 16:24
 ---
 
 ## Description
@@ -138,9 +138,8 @@ future need appears, it starts from this decision rather than re-running the
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->

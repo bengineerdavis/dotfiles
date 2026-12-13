@@ -2,13 +2,13 @@
 id: DOT-244
 title: 'Report upstream: @loreai/opencode 0.40.0 fails to load on opencode 2.x (V1
   plugin API)'
-status: To Do
+status: Done
 created_date: 2026-10-27 22:13
 labels:
 - loreai
 - upstream
 priority: high
-updated_date: 2026-10-27 22:22
+updated_date: 2026-12-13 16:23
 orchestration:
   status_key: todo
   version: 1
@@ -27,9 +27,8 @@ Verified on this machine 2026-10-27 (opencode v2.1.2): the plugin fails schema v
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
