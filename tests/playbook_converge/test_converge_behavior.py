@@ -214,15 +214,19 @@ def build_nested(tmp_path: Path, tasks_from: bool = True) -> Path:
     """The nested-router miniature.
 
     rolec tears down through a nested lifecycle-router role, the way
-    backlog's remove.yaml does.
+    backlog's remove.yaml does. The current OS is derived the same way
+    build_mini derives it, so the fixture holds on macOS too.
     """
+    current_os = "Darwin" if platform.system() == "Darwin" else "Debian"
     tree = tmp_path / "nested"
     for d in (
         tree / "roles" / "apps" / "rolec" / "tasks",
         tree / "roles" / "nested_router" / "tasks",
     ):
         d.mkdir(parents=True)
-    (tree / "playbook.yaml").write_text(MINI_NESTED.replace("__CURRENT_OS__", "Debian"))
+    (tree / "playbook.yaml").write_text(
+        MINI_NESTED.replace("__CURRENT_OS__", current_os)
+    )
     rolec = textwrap.dedent(
         """\
         - name: "rolec: tear down via the nested lifecycle router"
