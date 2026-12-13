@@ -13,9 +13,11 @@
     # (measured: /home/molecule.guest). Never hardcode it.
     guest_home: "{{ ansible_facts['env']['HOME'] }}"
     # Relative to this playbook (repo root is ../../../../../..). The render
-    # needs only these four static files — sandbox-verified 2026-11-08.
-    # .chezmoiroot names `home`; the template pulls the fragment via
-    # `dotfiles/apps/loreai/files/opencode/lore-plugin.jsonc` relative to the
+    # needs these static files plus an enabled machines.yml — the scenario
+    # carries its own, because the real committed tier says loreai absent.
+    # .chezmoiroot names `home`; the owner template pulls lore's
+    # contribution via `dotfiles/apps/loreai/contribs/opencode.config.json`
+    # relative to the
     # source dir, so the files must land at their `home/...` positions.
     chezmoi_source: "{{ playbook_dir }}/../../../../../.."
   tasks:
@@ -49,7 +51,7 @@
       loop:
         - .chezmoidata
         - dot_config/opencode
-        - dotfiles/apps/loreai/files/opencode
+        - dotfiles/apps/loreai/contribs
 
     - name: Place the chezmoi source files needed for the render
       # The header lives in a chezmoi-rendered fragment, so the scenario must

@@ -14,7 +14,10 @@
 #   install        = install topics
 #   remove         = explicit uninstall. Tagged `never` in every topic router,
 #                    so it is skipped by bare runs and by provision/install and
-#                    runs ONLY when you pass --tags remove.
+#                    runs ONLY when you pass --tags remove — except that
+#                    committed-absent topics converge through their remove.yaml
+#                    on normal runs (DOT-242.2; docs/TOPICS.md § Committed
+#                    intent and convergence).
 #
 # Examples:
 #   ansible-playbook playbook.yaml --tags provision   # full fresh machine

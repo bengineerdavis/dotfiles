@@ -3,10 +3,10 @@
 Two roborev findings (job 975, medium) are pinned here:
 
 1. Tags on a dynamic include_role do not reach its included tasks; the
-   converge carries `apply: tags [always]` so remove.yaml runs under
-   --tags upgrade and --tags provision, not only bare runs — and is
-   skipped under --tags remove, where the full sweep already removes
-   everything.
+   converge carries `apply` with the lifecycle tag set so remove.yaml
+   runs under those runs and is skipped under --tags remove, where the
+   full sweep already removes everything — and under arbitrary tag
+   probes, which must never execute teardowns.
 2. converge_targets filters topic metadata by topic_os, so a topic that
    is absent only on another OS is not torn down here.
 
@@ -18,6 +18,7 @@ real playbook's block so the two cannot drift apart.
 from __future__ import annotations
 
 import os
+import platform
 import shutil
 import socket
 import subprocess
@@ -95,10 +96,13 @@ ROLEB_REMOVE = textwrap.dedent(
 )
 
 
-def build_mini(tmp_path: Path, current_os: str = "Debian") -> Path:
-    # The fixture is relative to the running OS: rolea is supported here
+def build_mini(tmp_path: Path, current_os: str | None = None) -> Path:
+    # The fixture is relative to the running OS (derived from the
+    # platform so the test holds on macOS too): rolea is supported here
     # and converges; roleb is supported only on the other OS and fails
     # loudly if the os filter ever selects it (roborev job 983, medium).
+    if current_os is None:
+        current_os = "Darwin" if platform.system() == "Darwin" else "Debian"
     other = "Darwin" if current_os == "Debian" else "Debian"
     tree = tmp_path / "mini"
     for role in ("rolea", "roleb"):
@@ -135,7 +139,7 @@ def run_mini(mini: Path, tags: str, marker: Path, extra: str | None = None):
 
 
 def test_converge_runs_under_upgrade_and_filters_os(tmp_path):
-    mini = build_mini(tmp_path, current_os="Debian")
+    mini = build_mini(tmp_path)
     marker = tmp_path / "marker"
     result = run_mini(mini, "upgrade", marker)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -146,7 +150,7 @@ def test_converge_runs_under_upgrade_and_filters_os(tmp_path):
 
 
 def test_converge_skipped_under_the_remove_sweep(tmp_path):
-    mini = build_mini(tmp_path, current_os="Debian")
+    mini = build_mini(tmp_path)
     marker = tmp_path / "marker"
     result = run_mini(mini, "remove", marker, extra="resolution_run_remove=true")
     assert result.returncode == 0, result.stdout + result.stderr

@@ -81,9 +81,10 @@ single-topic invocation without `remove` never tears its topic down, and a
 parent `--tags remove` sweep is the only fleet-wide teardown. What changed
 under DOT-242.2 is convergence: a topic whose committed state (or
 machine-local state) is `absent` runs its `remove.yaml` on normal parent
-runs, so a removal survives updates without a manual sweep. Uninstalling
-is still always a deliberate
-`--tags remove`. New topics inherit this from `template_dir`.
+runs, so a removal survives updates without a manual sweep. The
+standalone guarantee is unchanged: a single-topic run without
+`--tags remove` never tears its own topic down. New topics inherit this
+from `template_dir`.
 
 ## zsh runtime
 
