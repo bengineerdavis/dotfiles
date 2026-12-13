@@ -1,7 +1,7 @@
 ---
 id: TASK-244
 title: 'loreai: verify the opencode plugin loads, not just registers'
-status: To Do
+status: Done
 created_date: 2026-10-28 00:04
 labels:
 - loreai
@@ -12,6 +12,7 @@ modified_files:
 - dotfiles/apps/loreai/tasks/agents/opencode.yaml
 - dotfiles/apps/loreai/README.md
 - changelog.d/20261027_131500_bengineerdavis_loreai_opencode_plugin_verify.md
+updated_date: 2026-12-13 16:24
 ---
 
 ## Description
@@ -48,8 +49,8 @@ Decision record: author ruling 2026-10-27 — broken plugin states raise, escala
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Incident trace: opencode server log run=9151fedc, error refs err_9fd444e1 (LockTimeoutError) and err_9aed68f7 (NpmInstallFailedError ERR_INVALID_PROTOCOL). Fresh-process `opencode plugin add` installed the package the wedged server could not.
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
