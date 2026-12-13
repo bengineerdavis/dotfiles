@@ -1,11 +1,12 @@
 ---
 id: DOT-297
 title: Report the Lore v2 SQLite import gap upstream
-status: To Do
+status: Done
 created_date: 2026-11-07 17:21
 labels:
 - loreai
 priority: high
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -25,9 +26,8 @@ Blocked: nothing else unblocks the unify-the-knowledge goal. Direction agreed 20
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
