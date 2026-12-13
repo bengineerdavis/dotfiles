@@ -1,13 +1,14 @@
 ---
 id: DOT-257
 title: 'DRAFT: Choose a stronger Lore worker model and reprocess every tracked project'
-status: To Do
+status: Done
 created_date: 2026-10-28 17:16
 labels:
 - loreai
 - models
 - design
 priority: high
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -42,9 +43,8 @@ Design a bounded, resumable migration with a dry run and per-project progress. S
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->

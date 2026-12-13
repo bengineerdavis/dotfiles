@@ -2,12 +2,12 @@
 id: DOT-305
 title: Lore re-distillation corrupts .lore.md entries — verify rules survive every
   rewrite
-status: To Do
+status: Done
 created_date: 2026-11-07 22:16
 orchestration:
   status_key: todo
   version: 2
-updated_date: 2026-11-18 04:12
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -46,9 +46,8 @@ wrong in the *body*, not the title: the entry title says "(decision-4)" and
 decision-4's own title is "codex routes through the Lore gateway; DOT-104's
 premise is retired", but the body cites "decision-2". `.lore.md` is
 captures-only, so the fix is a lore re-capture, not a hand-edit.
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
