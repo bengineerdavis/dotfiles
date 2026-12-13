@@ -129,7 +129,8 @@ wins per topic: a topic it lists is absent even against committed
 `absent`. Every disagreement is reported at render and run time.
 
 Absent topics converge: on every normal run their `remove.yaml` runs
-before the tiers, so a removal survives any number of updates. Guarded
+after the tiers — teardown tooling may depend on the managers the tiers
+install — so a removal survives any number of updates. Guarded
 teardowns stay guarded — a `remove.yaml` that prompts (as ollama's does)
 prompts, and expensive state is preserved unless the operator confirms.
 
