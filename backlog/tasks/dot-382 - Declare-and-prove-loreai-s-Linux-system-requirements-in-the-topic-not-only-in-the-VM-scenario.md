@@ -2,9 +2,10 @@
 id: DOT-382
 title: Declare and prove loreai's Linux system requirements in the topic, not only
   in the VM scenario
-status: To Do
+status: Done
 parent_task_id: DOT-385
 created_date: 2026-11-19 08:47
+updated_date: 2026-12-13 16:24
 ---
 
 ## Description
@@ -222,9 +223,8 @@ the role's undeclared packages are in scope.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
