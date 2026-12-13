@@ -75,6 +75,48 @@ MINI_PLAYBOOK = textwrap.dedent(
     """
 )
 
+# A second miniature for the nested-router shape: rolec's remove.yaml
+# tears down through a nested lifecycle-router role (the backlog
+# pattern). The fixed form imports the nested role with tasks_from, so
+# convergence runs only the nested removal — the mutation drops
+# tasks_from, and the applied lifecycle tags then select the nested
+# INSTALL branch too.
+MINI_NESTED = textwrap.dedent(
+    """\
+    - name: Converge nested mini
+      hosts: localhost
+      connection: local
+      gather_facts: true
+      vars:
+        topic_state_absent: [rolec]
+        topic_metadata:
+          - { topic_name: rolec, topic_os: ["__CURRENT_OS__"] }
+        resolution_os_family: "{{ ansible_facts['os_family'] }}"
+        resolution_run_remove: false
+      tasks:
+        - name: "Converge absent topics to removed (DOT-242.2)"
+          vars:
+            converge_targets: >-
+              {{ topic_state_absent | default([])
+                 | intersect(topic_metadata
+                    | selectattr('topic_os', 'contains', resolution_os_family)
+                    | map(attribute='topic_name') | list)
+                 | sort }}
+          ansible.builtin.include_role:
+            name: "apps/{{ item }}"
+            tasks_from: remove.yaml
+            apply:
+              tags: [bootstrap, prerequisites, upgrade, install, provision]
+          loop: "{{ converge_targets }}"
+          loop_control:
+            label: "{{ item }} [absent: converge to removed]"
+          when: >-
+            converge_targets | length > 0
+            and not (resolution_run_remove | default(false) | bool)
+          tags: [bootstrap, prerequisites, upgrade, install, provision]
+    """
+)
+
 ROLEA_REMOVE = textwrap.dedent(
     """\
     - name: "rolea: mark the converge"
@@ -92,6 +134,52 @@ ROLEB_REMOVE = textwrap.dedent(
     - name: "roleb: must never converge on this OS"
       ansible.builtin.fail:
         msg: roleb remove.yaml ran on the wrong OS - the os filter is broken
+    """
+)
+
+# rolec models backlog's teardown shape: a remove.yaml that tears down
+# through a nested lifecycle-router role. The fixed form selects only
+# the nested removal with tasks_from; the mutation drops tasks_from,
+# and the applied lifecycle tags then select the INSTALL branch too.
+ROLEC_REMOVE = textwrap.dedent(
+    """\
+    - name: "rolec: tear down via the nested lifecycle router"
+      ansible.builtin.import_role:
+        name: nested_router
+        tasks_from: remove.yaml
+      tags: [rolec, remove]
+    """
+)
+
+NESTED_ROUTER_MAIN = textwrap.dedent(
+    """\
+    - name: "Import nested install"
+      ansible.builtin.import_tasks: install.yaml
+      tags: [install]
+
+    - name: "Import nested remove"
+      ansible.builtin.import_tasks: remove.yaml
+      tags: [remove, never]
+    """
+)
+
+NESTED_INSTALL = textwrap.dedent(
+    """\
+    - name: "nested: mark the install"
+      ansible.builtin.lineinfile:
+        path: "{{ converge_marker }}"
+        line: "nested-install"
+        create: true
+    """
+)
+
+NESTED_REMOVE = textwrap.dedent(
+    """\
+    - name: "nested: mark the removal"
+      ansible.builtin.lineinfile:
+        path: "{{ converge_marker }}"
+        line: "nested-remove"
+        create: true
     """
 )
 
@@ -118,6 +206,48 @@ def build_mini(tmp_path: Path, current_os: str | None = None) -> Path:
     )
     (tree / "roles" / "apps" / "roleb" / "tasks" / "remove.yaml").write_text(
         ROLEB_REMOVE
+    )
+    return tree / "playbook.yaml"
+
+
+def build_nested(tmp_path: Path, tasks_from: bool = True) -> Path:
+    """The nested-router miniature.
+
+    rolec tears down through a nested lifecycle-router role, the way
+    backlog's remove.yaml does.
+    """
+    tree = tmp_path / "nested"
+    for d in (
+        tree / "roles" / "apps" / "rolec" / "tasks",
+        tree / "roles" / "nested_router" / "tasks",
+    ):
+        d.mkdir(parents=True)
+    (tree / "playbook.yaml").write_text(MINI_NESTED.replace("__CURRENT_OS__", "Debian"))
+    rolec = textwrap.dedent(
+        """\
+        - name: "rolec: tear down via the nested lifecycle router"
+          ansible.builtin.import_role:
+            name: nested_router
+        """
+    )
+    if tasks_from:
+        rolec = textwrap.dedent(
+            """\
+            - name: "rolec: tear down via the nested lifecycle router"
+              ansible.builtin.import_role:
+                name: nested_router
+                tasks_from: remove.yaml
+            """
+        )
+    (tree / "roles" / "apps" / "rolec" / "tasks" / "remove.yaml").write_text(rolec)
+    (tree / "roles" / "nested_router" / "tasks" / "main.yaml").write_text(
+        NESTED_ROUTER_MAIN
+    )
+    (tree / "roles" / "nested_router" / "tasks" / "install.yaml").write_text(
+        NESTED_INSTALL
+    )
+    (tree / "roles" / "nested_router" / "tasks" / "remove.yaml").write_text(
+        NESTED_REMOVE
     )
     return tree / "playbook.yaml"
 
@@ -176,6 +306,35 @@ def test_shipped_converge_block_stays_pinned():
     assert "remove" not in task["tags"]
     assert "topic_os" in task["vars"]["converge_targets"]
     assert "resolution_run_remove" in task["when"]
+
+
+def test_nested_router_converges_only_removal(tmp_path):
+    # backlog's teardown shape: a remove.yaml that tears down through a
+    # nested lifecycle-router role. Under the applied lifecycle tags the
+    # router's INSTALL branch must not run — only the removal (roborev
+    # job 991, medium).
+    mini = build_nested(tmp_path, tasks_from=True)
+    marker = tmp_path / "marker"
+    result = run_mini(mini, "upgrade", marker)
+    assert result.returncode == 0, result.stdout + result.stderr
+    lines = marker.read_text().splitlines()
+    assert "nested-remove" in lines
+    assert "nested-install" not in lines, (
+        "convergence ran the nested router's install branch — the applied "
+        "lifecycle tags reached through the nested router; teardown must "
+        "select only removal (tasks_from)"
+    )
+
+
+def test_nested_router_install_runs_without_tasks_from(tmp_path):
+    # The mutation proof: without tasks_from, the applied lifecycle tags
+    # select the nested router's install branch, which is the bug the
+    # previous test exists to catch.
+    mini = build_nested(tmp_path, tasks_from=False)
+    marker = tmp_path / "marker"
+    result = run_mini(mini, "upgrade", marker)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "nested-install" in marker.read_text().splitlines()
 
 
 def _collapse(text: str) -> str:
