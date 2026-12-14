@@ -1,0 +1,57 @@
+---
+id: DOT-403
+title: 'Create the apps/xcodes topic: pinned Xcode install, select, retained-version
+  archives, rollback surface'
+status: To Do
+created_date: 2026-12-14 22:41
+dependencies:
+- DOT-320
+labels:
+- feature
+priority: high
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full Xcode on this machine is 26.4.1 in ~/Applications with no owner: Homebrew's minimum-version check found it stale (macOS 27.2 requires Xcode >= 27.0) and aborted the pkgconf upgrade, while the App Store cannot update a renamed copy and no topic manages Xcode. Ship:
+
+- an apps/xcodes topic (tier runtime-manager, provides [xcode], requires [mise], Darwin only) that installs the version pinned in xcodes_version vars, selects it with xcode-select -s (the topic's single become step), and retains one rollback copy
+- retained-version archives hold Apple's own signed .xip fetched with xcodes download --directory (xcodes_archive_dir var, default ~/Archives/xcode); rotation after a successful upgrade keeps the previous pin's .xip and deletes older ones; the 26.4.1 install is adopted as the one-time .app retained version on first run, announced loudly
+- rollback surface in the topic's interactive path: restore the retained version from its archive (xcodes install --path) or reinstall the last-installed version
+- install runs xcodes with --no-superuser and the saved keychain login (XCODES_* env vars only for different creds); when login or 2FA needs a human the topic prints the exact command and stops — human-only-step pattern (measured 2026-12-14: background xcodes install fails the 2FA prompt twice with no TTY, then exits)
+- the aqua:XcodesOrg/xcodes entry pinned in apps/mise files/config.toml [tools]
+
+Constraints:
+
+- one concern per layer: ~/bin/archive and ~/bin/extract stay untouched (extract has no .xip support; archive prune is count-based — cite it as precedent for DOT-404)
+- mise config.toml is a hot file: claim the covering orchestration lease before editing, and capture machine-side drift deliberately before applying over it
+- until DOT-346 lands the run order means the homebrew upgrade can fail before this topic's upgrade runs; document running this topic's upgrade before the homebrew upgrade in the topic README
+- no DEVELOPER_DIR in zsh: one source of truth for the selected toolchain
+- deployed-tree change: PR
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Topic applies idempotently on this machine: a second run changes nothing
+- [ ] #2 Machine fix recorded: Xcode 27.0 installed via xcodes, xcode-select points at it, brew config sees it, and the apps/homebrew upgrade task runs green
+- [ ] #3 Tests at the four agreed seams were seen to fail against a broken copy before they passed (metadata, lifecycle routing, upgrade decisions, rollback choice)
+- [ ] #4 Upgrade path proven by simulation against a fake xcodes: leaves exactly one retained version and reports loudly either way
+- [ ] #5 Mise config.toml carries the pinned aqua:XcodesOrg/xcodes entry and survives both mise phase orders (DOT-320 note)
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Decisions 2026-12-14 (author-approved): topic owns xcode-select; version pinned in topic vars; upgrade archives old version removing the previous archive first (exactly one retained version); rollback interactive; .xip archive pattern per review-best-practices search (Gaige's xcodes+Ansible farm validates it; nobody ships the full lifecycle). 2FA is human-only — measured live.
+<!-- SECTION:IMPLEMENTATION_NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
+<!-- SECTION:FINAL_SUMMARY:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+<!-- DOD:END -->
