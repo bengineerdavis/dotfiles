@@ -9,6 +9,7 @@ dependencies:
 labels:
 - feature
 priority: high
+updated_date: 2026-12-14 23:00
 ---
 
 ## Description
@@ -44,6 +45,7 @@ Constraints:
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Decisions 2026-12-14 (author-approved): topic owns xcode-select; version pinned in topic vars; upgrade archives old version removing the previous archive first (exactly one retained version); rollback interactive; .xip archive pattern per review-best-practices search (Gaige's xcodes+Ansible farm validates it; nobody ships the full lifecycle). 2FA is human-only — measured live.
+Bookmark 2026-12-14, session paused before topic authoring. Auth research (review-best-practices): no established setup automates Apple 2FA — all reduce it to once-per-machine or once-per-download. xcodes keychain persistence (measured live: saved login authenticated; only the 2FA prompt needs a human); Gaige's farm caches installers with xcodes download --directory then installs non-interactively from the cached .xip via --path — the retained-.xip archive IS that cache, so rollback reinstalls need no auth; macstadium requires a pre-downloaded .xip plus a UI session; mas/App Store setups sign in once in the app then mas upgrade runs unattended but cannot pin versions; fastlane spaceship session (--use-fastlane-auth, FASTLANE_SESSION) is closest to headless but needs periodic interactive refresh. Conclusion: the print-command-and-stop fallback matches practitioner practice; manual cost is one 2FA code per version bump, not per run. aria2: NOT mise-manageable (verified 2026-12-14: mise registry has no entry, aqua-registry.yaml has no aria2 package, aria2 GitHub ships source tarballs only so the github: backend has no binaries). If the 3-5x download speedup is wanted it lands as a homebrew formula guarded in this topic's prerequisites (system-dep pattern for no-mise-backend tools) — decide at implementation; URLSession fallback works meanwhile. Claim note: orchestration claim needs --expected-version 0; DOT-403 was created with --dep DOT-320 and shows blocked_by_dependencies — author to rule whether the edge stays.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
