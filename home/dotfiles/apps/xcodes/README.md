@@ -76,3 +76,7 @@ retained `.xip` with no Apple contact at all.
 - A 2FA-recovery re-run (pin installed, old toolchain still selected)
   reconciles selection: select is gated on selected-vs-pin, not on
   pin absence.
+- Superseded `.app` installs have no automatic lifecycle: each occupies
+  ~12–15 GB in `xcodes_directory` until explicitly removed (the remove
+  phase, opt-in per pin). Repeated upgrades grow disk usage; prune old
+  `.app`s you no longer want, or ask for an opt-in prune as a follow-up.

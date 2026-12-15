@@ -29,10 +29,12 @@
       (was {{ xcodes_learned_previous_version | default('unknown') }}).
   when: xcodes_selected_pin | default('') != xcodes_version | string
 
-# Retained version: exactly one previous .xip survives, by design
-# (author-approved 2026-12-14; rotation deletes anything older). The
-# previous pin comes from the state file install.yaml records — no
-# operator input required.
+# Retained version: TWO archives survive an upgrade — the previous
+# pin's .xip (this cycle's rollback surface) and the current pin's
+# (next cycle's); only older archives are deleted, and only after the
+# retained archive was actually found (review 187 finding 1, 189
+# finding 3). The previous pin comes from the state file install.yaml
+# records — no operator input required.
 - name: "Upgrade: read the learned previous pin"
   ansible.builtin.slurp:
     src: "{{ xcodes_state_file }}"

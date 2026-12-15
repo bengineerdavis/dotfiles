@@ -13,8 +13,10 @@
 # - Selecting uses `xcodes select`, whose single sudo xcode-select -s is
 #   the topic's one become step (--ask-become-pass today; DOT-345 will
 #   refine when the password is asked for).
-# - After a successful upgrade the previous pin's .xip is retained and
-#   older archives are deleted: exactly one retained version, loudly.
+# - After a successful upgrade two .xip archives are retained — the
+#   previous pin's (this cycle's rollback) and the current pin's (next
+#   cycle's) — and anything older is deleted, loudly (review 187
+#   finding 1's two-archive contract).
 # - The previous pin is learned, never asked for: the installed-list probe
 #   already answers it (the selected line before install), recorded to a
 #   state file so upgrade.yaml can retain it without operator input.
@@ -36,7 +38,11 @@
   ansible.builtin.set_fact:
     # xcodes prints full release triples ("27.0.0+27A266a") for a pin of
     # "27.0", so the match must be a version-prefix match, not equality.
-    # The space boundary stops 27.0 from matching 27.0.1.
+    # Pin semantics: a pin names a MINOR LINE — the newest installed build
+    # of that line satisfies it (a 27.0 pin is satisfied by 27.0.1; a
+    # within-minor bump needs the pin moved to 27.0.1 to take effect).
+    # Review 189 finding 5: the original comment claimed a boundary
+    # property the dot-branch of the pattern does not have.
     xcodes_pin_present: >-
       {{ xcodes_installed_list.stdout_lines
          | select('match', '^' ~ xcodes_version ~ '[. ]')

@@ -165,9 +165,11 @@ def test_rollback_is_wired_into_the_router_with_an_opt_in_tag():
 def test_remove_refuses_to_delete_the_selected_toolchain(tmp_path):
     """Removing the selected Xcode recreates the Homebrew no-toolchain
     incident (roborev review 186, finding 4): the uninstall must be gated on
-    the pin not being selected. Review 187 finding 7 upgraded the check to a
-    boundary match (pin 27.0 must not be refused while 27.0.1 is selected),
-    so the assertion is on the boundary-match shape, not the old substring.
+    the pin not being selected. Review 189 finding 1 replaced the dead
+    regex_search guard with a parsed-pin comparison — the BEHAVIOR tests in
+    test_xcodes_topic_remove.py own this contract (refuse when selected,
+    relent when not, boundary via the pin form); here we assert only that
+    the uninstall is gated on the parsed comparison, not the raw stdout.
     """
     tasks = _tasks(ROLE / "tasks" / "remove.yaml")
     uninstall = next(
@@ -177,9 +179,8 @@ def test_remove_refuses_to_delete_the_selected_toolchain(tmp_path):
         in (task.get("ansible.builtin.command", {}).get("cmd") or "")
     )
     last_when = uninstall["when"][-1]
-    assert "regex_search" in last_when, last_when
-    assert "Xcode-'" in last_when or "Xcode-" in last_when, last_when
-    assert "is none" in last_when, last_when
+    assert "xcodes_remove_selected_pin" in last_when, last_when
+    assert "!=" in last_when, last_when
 
 
 def test_install_fails_loud_when_the_xip_glob_matches_nothing(tmp_path):

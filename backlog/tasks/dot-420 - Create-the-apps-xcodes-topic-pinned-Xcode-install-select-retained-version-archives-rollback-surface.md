@@ -8,7 +8,7 @@ dependencies: []
 labels:
 - feature
 priority: high
-updated_date: 2026-12-15 02:28
+updated_date: 2026-12-15 18:29
 orchestration:
   status_key: inprogress
   lease_owner: ses_d8a2fc620ffe6LN3H1Ob9OsS6y
@@ -23,7 +23,7 @@ orchestration:
 Full Xcode on this machine is 26.4.1 in ~/Applications with no owner: Homebrew's minimum-version check found it stale (macOS 27.2 requires Xcode >= 27.0) and aborted the pkgconf upgrade, while the App Store cannot update a renamed copy and no topic manages Xcode. Ship:
 
 - an apps/xcodes topic (tier runtime-manager, provides [xcode], requires [mise], Darwin only) that installs the version pinned in xcodes_version vars, selects it with xcode-select -s (the topic's single become step), and retains one rollback copy
-- retained-version archives hold Apple's own signed .xip fetched with xcodes download --directory (xcodes_archive_dir var, default ~/Archives/xcode); rotation after a successful upgrade keeps the previous pin's .xip and deletes older ones; the 26.4.1 install is adopted as the one-time .app retained version on first run, announced loudly
+- retained-version archives hold Apple's own signed .xip fetched with xcodes download --directory (xcodes_archive_dir var, default ~/Archives/xcode); rotation after a successful upgrade keeps the previous pin's .xip and deletes older ones (amended per review 189: two archives survive — the previous pin's and the current pin's); 26.4.1 .app adoption DESCOPED pending author ruling (notes below recommend (b): 26.4.1 stays an unmanaged convenience copy)
 - rollback surface in the topic's interactive path: restore the retained version from its archive (xcodes install --path) or reinstall the last-installed version
 - install runs xcodes with --no-superuser and the saved keychain login (XCODES\_\* env vars only for different creds); when login or 2FA needs a human the topic prints the exact command and stops — human-only-step pattern (measured 2026-12-14: background xcodes install fails the 2FA prompt twice with no TTY, then exits)
 - the aqua:XcodesOrg/xcodes entry pinned in apps/mise files/config.toml [tools]
@@ -61,6 +61,7 @@ Author directive 2026-12-14: translate Gaige's xcodes+Ansible approach into this
 Roborev review 186 (2026-12-14, verdict fail, 3 high) — all fixed in 5b94c7ff: rollback wired into the router (tags [rollback, never]); retention learned from a state file instead of requiring xcodes_previous_version; selected-pin removal refusal; harness deduped to conftest; loud fail on empty .xip glob; select tagged [install, upgrade, provision]; rollback fallback + both-vars decline message; README. OPEN DECISION for the author (review finding 3, descoped): the task text promised the 26.4.1 .app install is adopted as the one-time retained version on first run. The rollback surface reads .xip archives only and cannot restore a .app. Either (a) implement .app adoption + .app-aware rollback in a follow-up, or (b) rule the promise descoped — 26.4.1 stays as an unmanaged convenience copy and the retained version is the 27.0 .xip already in ~/Archives/xcode. Recommend (b): the .xip is the faithful rollback artifact (signed, installable via xcodes install --path) while a .app restore has no clean mechanism.
 Review 187 (2026-12-14, verdict fail, 1 high) — all fixed: rotation now keeps BOTH the previous and current pin's .xip with the delete gated on the retained archive being found (two-consecutive-upgrades test added); select gated on selected-vs-pin so the 2FA-recovery re-run reconciles selection (test added); state file records the full triple with archive globs derived as pin-prefix; README run-order uses the -K playbook form inline; removal selected-check uses the boundary match with a behavior test; aria2 ruling annotated (Darwin-only topic, homebrew is the only leg).
 aria2 ruling annotation (review 187 finding 6): the ruling text names apt for Linux, but topic.yml is Darwin-only — the apt leg is unreachable by design. If the topic ever ships Linux support, add the apt task then.
+Review 189 (2026-12-14, verdict fail, 1 high 3 medium 3 low) — fixed: removal guard rewritten as parsed-pin comparison with behavior tests (the regex_search guard matched no real path — failed open; the clause-text test asserted shape while the guard was dead, now three behavior tests); stale one-archive comments updated to the two-archive contract; pin semantics stated honestly (a pin names a minor line — a 27.0 pin is satisfied by 27.0.1, a within-minor bump needs the pin moved); README .app lifecycle documented (no auto-prune; ~12-15 GB each). Finding 4 (Selected-marker parse) superseded by a870c190 — verified in-branch. FOLLOW-UP noted (finding 6): update.sh passes -K on Linux only and run-role.sh never does, so the macOS fleet-upgrade path stops at the select step until DOT-345 or a -K-on-macOS change — README documents the workaround, the next fleet-upgrade session should treat it as known, not new.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
