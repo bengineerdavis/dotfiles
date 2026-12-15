@@ -9,9 +9,9 @@ labels:
 priority: high
 orchestration:
   status_key: inprogress
-  lease_owner: opencode-mise-remove-whisperx
-  lease_expires_at: '2026-10-30T16:00:26.433302Z'
-  version: 1
+  version: 3
+  lease_owner: opencode-whisperx-entry-drop
+  lease_expires_at: '2026-12-15T16:38:34.022572Z'
 updated_date: 2026-10-30 15:10
 ---
 
@@ -63,5 +63,32 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 Remove whisperx from the shared mise topic for both machines in a fresh worktree
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-875a05f837ca49508e05cadf2c8ef680
+type: release_task
+actor: opencode-whisperx-entry-drop
+timestamp: '2026-12-15T15:38:32.551489Z'
+result: succeeded
+task_id: DOT-280
+from_status: inprogress
+to_status: todo
+```
+Stale lease from 2026-10-30 (session and branch agent/mise-remove-whisperx both reaped); reclaiming for the criterion-#1 config-entry drop
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-15bc2bbd7a924cbb848c025b2b94150d
+type: claim_task
+actor: opencode-whisperx-entry-drop
+timestamp: '2026-12-15T15:38:34.022620Z'
+result: succeeded
+task_id: DOT-280
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
