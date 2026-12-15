@@ -7,8 +7,12 @@
 - name: "backlog: stop and remove the daemon unit"
   # Same role that installed it, so teardown cannot drift from the thing it
   # created (spec.md § Layering). It names the log directory it preserved.
+  # tasks_from selects only the services teardown: importing the router
+  # would let the converge's applied lifecycle tags select the services
+  # INSTALL branch too (roborev job 991, medium).
   ansible.builtin.import_role:
     name: "roles/services"
+    tasks_from: remove.yaml
   vars:
     service_label: "{{ backlog_daemon_label }}"
     service_program_arguments:
