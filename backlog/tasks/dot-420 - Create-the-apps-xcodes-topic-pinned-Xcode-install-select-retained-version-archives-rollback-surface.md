@@ -1,13 +1,14 @@
 ---
 id: DOT-420
-title: 'Create the apps/xcodes topic: pinned Xcode install, select, retained-version archives, rollback surface'
+title: 'Create the apps/xcodes topic: pinned Xcode install, select, retained-version
+  archives, rollback surface'
 status: To Do
 created_date: 2026-12-14 22:41
 dependencies: []
 labels:
-  - feature
+- feature
 priority: high
-updated_date: 2026-12-15 01:41
+updated_date: 2026-12-15 01:46
 ---
 
 ## Description
@@ -51,7 +52,7 @@ Constraints:
 Decisions 2026-12-14 (author-approved): topic owns xcode-select; version pinned in topic vars; upgrade archives old version removing the previous archive first (exactly one retained version); rollback interactive; .xip archive pattern per review-best-practices search (Gaige's xcodes+Ansible farm validates it; nobody ships the full lifecycle). 2FA is human-only — measured live.
 Bookmark 2026-12-14, session paused before topic authoring. Auth research (review-best-practices): no established setup automates Apple 2FA — all reduce it to once-per-machine or once-per-download. xcodes keychain persistence (measured live: saved login authenticated; only the 2FA prompt needs a human); Gaige's farm caches installers with xcodes download --directory then installs non-interactively from the cached .xip via --path — the retained-.xip archive IS that cache, so rollback reinstalls need no auth; macstadium requires a pre-downloaded .xip plus a UI session; mas/App Store setups sign in once in the app then mas upgrade runs unattended but cannot pin versions; fastlane spaceship session (--use-fastlane-auth, FASTLANE_SESSION) is closest to headless but needs periodic interactive refresh. Conclusion: the print-command-and-stop fallback matches practitioner practice; manual cost is one 2FA code per version bump, not per run. aria2: NOT mise-manageable (verified 2026-12-14: mise registry has no entry, aqua-registry.yaml has no aria2 package, aria2 GitHub ships source tarballs only so the github: backend has no binaries). If the 3-5x download speedup is wanted it lands as a homebrew formula guarded in this topic's prerequisites (system-dep pattern for no-mise-backend tools) — decide at implementation; URLSession fallback works meanwhile. Claim note: orchestration claim needs --expected-version 0; DOT-420 was created with --dep DOT-320 and shows blocked_by_dependencies — author to rule whether the edge stays.
 Author ruling 2026-12-14: aria2 becomes a default dependency of this topic, installed through each OS's native package manager (homebrew on macOS, apt on Debian/Ubuntu) — not mise (verified not mise-manageable). It belongs in the topic's prerequisites task file with OS guards, per the cross-platform pattern; xcodes falls back to URLSession if it is ever absent.
-
+Author directive 2026-12-14: translate Gaige's xcodes+Ansible approach into this topic format (download --directory cache -> install --path non-interactively) and extend the topic to capture 2FA/SMS codes as they arrive and feed them into the process, with the author still typing the code when required. Design question to settle in implementation: whether human-in-the-loop code capture is an apps/xcodes-local mechanism or a general topic-format capability (extend the format where the benefit is general).
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
