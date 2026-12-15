@@ -24,9 +24,12 @@
 
 - name: "Install: parse whether the pinned version is present"
   ansible.builtin.set_fact:
+    # xcodes prints full release triples ("27.0.0+27A266a") for a pin of
+    # "27.0", so the match must be a version-prefix match, not equality.
+    # The space boundary stops 27.0 from matching 27.0.1.
     xcodes_pin_present: >-
       {{ xcodes_installed_list.stdout_lines
-         | select('match', '^' ~ xcodes_version ~ ' ')
+         | select('match', '^' ~ xcodes_version ~ '[. ]')
          | list | length > 0 }}
 
 - name: "Install: skip when the pinned version is already present"
@@ -35,13 +38,26 @@
   when: xcodes_pin_present
 
 # The download+install block runs only when the pin is missing.
+- name: "Install: find any already-downloaded .xip for the pinned version"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "Xcode-{{ xcodes_version }}*.xip"
+  register: xcodes_cached_xip
+  when: not xcodes_pin_present
+
 - name: "Install: download the pinned version's .xip into the archive dir"
   ansible.builtin.command:
     cmd: >-
       xcodes download {{ xcodes_version | quote }}
       --directory {{ xcodes_archive_dir | quote }}
   register: xcodes_download
-  when: not xcodes_pin_present
+  # Skip when the archive already holds the .xip (the retained version or
+  # a previous download): re-downloading 12 GB to overwrite it is waste,
+  # and Apple's mover refuses same-name collisions anyway (measured live
+  # 2026-12-14: the second 27.0 run failed on "same name already exists").
+  when:
+    - not xcodes_pin_present
+    - xcodes_cached_xip.matched | default(0) == 0
 
 - name: "Install: find the downloaded .xip for the pinned version"
   ansible.builtin.find:
@@ -50,7 +66,7 @@
   register: xcodes_xip_files
   when: not xcodes_pin_present
 
-- name: "Install: install from the downloaded .xip without superuser"
+- name: "Install: install from the cached or downloaded .xip without superuser"
   ansible.builtin.command:
     cmd: >-
       xcodes install {{ xcodes_version | quote }}
