@@ -25,7 +25,14 @@
   register: xcodes_installed_list
   changed_when: false
 
-- name: "Install: parse whether the pinned version is present"
+- name: "Install: read the selected toolchain path"
+  ansible.builtin.command:
+    cmd: xcode-select -p
+  register: xcodes_selected_path
+  changed_when: false
+  failed_when: false
+
+- name: "Install: parse presence and selection"
   ansible.builtin.set_fact:
     # xcodes prints full release triples ("27.0.0+27A266a") for a pin of
     # "27.0", so the match must be a version-prefix match, not equality.
@@ -34,26 +41,37 @@
       {{ xcodes_installed_list.stdout_lines
          | select('match', '^' ~ xcodes_version ~ '[. ]')
          | list | length > 0 }}
-    # The currently selected version becomes the previous pin when this
-    # run installs a new one. Empty when nothing is selected yet. The
-    # selected line looks like
-    # "27.0.0+27A266a (build) [Apple Silicon] (Selected)\t/path".
-    # Recorded in FULL triple form (faithful); consumers that glob archive
-    # names derive the pin prefix from it (review 187 finding 3).
+    # Selection NEVER comes from `xcodes installed`: under Ansible's
+    # non-TTY the (Selected) marker is absent (measured live 2026-12-15 —
+    # the parse yielded '' and the select task fired every run). The
+    # truthful source is xcode-select -p, whose path ends
+    # ".../Xcode-<triple>.app/Contents/Developer". Parsed with split, not
+    # regex_replace: backreference escaping does not survive the YAML
+    # folded scalar (measured live — both regex forms degraded to literal
+    # '\1' in the topic, though both worked in flat probes).
+    # xcodes_learned_previous_version records the FULL triple (faithful);
+    # consumers that glob archive names derive the pin prefix from it
+    # (review 187 finding 3).
     xcodes_learned_previous_version: >-
-      {{ ((xcodes_installed_list.stdout_lines
-           | select('search', '(Selected)')
-           | list | first | default('')) | split('\t') | first
-          | regex_replace(' [(].*', '') | trim) }}
+      {{ ((xcodes_selected_path.stdout | default('') | trim)
+          | split('/Xcode-') | last | split('.app') | first) }}
+
+- name: "Install: derive the selected pin form"
+  ansible.builtin.set_fact:
     # The pin-form prefix of the selected version ("27.0" from
-    # "27.0.0+27A266a"), used to decide whether select is needed: xcodes
-    # install does not change selection, so a 2FA-recovery re-run finds the
-    # pin present but the old toolchain selected (review 187, finding 2).
-    xcodes_selected_pin: >-
-      {{ ((xcodes_installed_list.stdout_lines
-           | select('search', '(Selected)')
-           | list | first | default('')) | split('\t') | first
-          | regex_replace(' [(].*', '') | trim) | regex_replace('[.].*', '') }}
+    # "27.0.0"), used to decide whether select is needed: xcodes
+    # install does not change selection, so a 2FA-recovery re-run finds
+    # the pin present but the old toolchain selected (review 187, finding
+    # 2). Keep major.minor (strip the third segment onward): measured
+    # live, a first-dot strip left "27" and select fired every run.
+    # String ops only: regex backreferences degrade to literal '\1' in
+    # the folded scalar regardless of escaping (measured live, three
+    # forms); an inline list literal in a ternary also fails to parse
+    # here.
+    xcodes_selected_pin_parts: "{{ xcodes_learned_previous_version | split('.') }}"
+- name: "Install: join the selected pin form"
+  ansible.builtin.set_fact:
+    xcodes_selected_pin: "{{ xcodes_selected_pin_parts[:2] | join('.') if xcodes_selected_pin_parts | length > 2 else xcodes_learned_previous_version }}"
 
 - name: "Install: skip when the pinned version is already present"
   ansible.builtin.debug:

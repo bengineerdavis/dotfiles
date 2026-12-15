@@ -50,6 +50,13 @@ def _run_install(
                         "xcodes_version": "27.0",
                         "xcodes_directory": str(tmp_path / "Fake" / "Applications"),
                         "xcodes_archive_dir": str(fake["archive"]),
+                        "xcodes_state_file": str(
+                            tmp_path
+                            / ".local"
+                            / "state"
+                            / "xcodes"
+                            / "previous-version"
+                        ),
                     },
                     "tasks": [
                         {

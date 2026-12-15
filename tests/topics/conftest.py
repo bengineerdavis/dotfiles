@@ -29,10 +29,11 @@ FAKE_XCODES = textwrap.dedent(
         selected = state.get("selected", "")
         for v in versions:
             # xcodes prints the full release triple, not the pin: 27.0
-            # shows as 27.0.0+27A266a (measured live 2026-12-14).
+            # shows as 27.0.0+27A266a (measured live 2026-12-14). Under a
+            # non-TTY there is NO (Selected) marker — selection is
+            # answered by xcode-select -p, which the harness fakes below
+            # (measured live 2026-12-15).
             line = f"{v}.0+27A266a (build) [Apple Silicon]"
-            if v == selected:
-                line += " (Selected)"
             print(line + "\\t" + os.path.join(
                 os.environ.get("XCODES_DIRECTORY", "/Fake/Applications"),
                 f"Xcode-{v}.app"))
@@ -77,6 +78,24 @@ def fake_xcodes(tmp_path, monkeypatch):
     shim = bin_dir / "xcodes"
     shim.write_text(FAKE_XCODES)
     shim.chmod(0o755)
+    # Fake xcode-select too: the topic reads selection from
+    # `xcode-select -p` (the (Selected) marker is absent under a
+    # non-TTY), and the real one must never be touched by tests.
+    fake_selected = bin_dir / "xcode-select"
+    fake_selected.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, os, sys\n"
+        "if sys.argv[1:2] != ['-p']:\n"
+        "    sys.exit(64)\n"
+        "state = json.load(open(os.environ['XCODES_FAKE_STATE']))\n"
+        "sel = state.get('selected', '')\n"
+        "if sel:\n"
+        "    apps = os.environ.get('XCODES_DIRECTORY', '/Fake/Applications')\n"
+        "    print(os.path.join(apps, f'Xcode-{sel}.0.app', 'Contents', 'Developer'))\n"
+        "else:\n"
+        "    print('/Fakedeveloper')\n"
+    )
+    fake_selected.chmod(0o755)
     state = tmp_path / "state.json"
     log = tmp_path / "calls.log"
     archive = tmp_path / "Archives" / "xcode"
