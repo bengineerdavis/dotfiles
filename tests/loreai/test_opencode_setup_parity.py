@@ -28,7 +28,7 @@ import pytest
 from loreai_service_helpers import TOPIC
 
 LORE = shutil.which("lore") or os.path.expanduser("~/.local/bin/lore")
-FRAGMENT = TOPIC / "files" / "opencode" / "lore-plugin.jsonc"
+FRAGMENT = TOPIC / "contribs" / "opencode.config.json"
 
 
 def run_setup(home) -> dict:
