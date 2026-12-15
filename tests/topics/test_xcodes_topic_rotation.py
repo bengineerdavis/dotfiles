@@ -105,13 +105,19 @@ def test_two_consecutive_upgrades_keep_an_archive_alive(tmp_path, fake_xcodes):
     names1 = {p.name for p in fake_xcodes["archive"].iterdir()}
     assert "Xcode-27.0+27A266a.xip" in names1, names1
 
-    # Cycle 2: pin 27.1. The learned previous is 27.0; its .xip must be
-    # retained and the fresh 27.1 .xip must survive as next cycle's.
+    # Cycle 2: pin 27.1. The state file now records the previous pin in
+    # PIN form ("26.4" — written by cycle 1's learn step, review 190
+    # finding 3), so the keep-glob "Xcode-26.4*" MATCHES the stale
+    # 26.4-era archive and the delete exercises a real removal. Seed one:
+    (fake_xcodes["archive"] / "Xcode-26.4+oldbuild.xip").write_text("")
     r2 = _run_phase(tmp_path, fake_xcodes, "upgrade", "27.1", {})
     assert r2.returncode == 0, r2.stdout + r2.stderr
     names2 = {p.name for p in fake_xcodes["archive"].iterdir()}
     assert "Xcode-27.0+27A266a.xip" in names2, names2
     assert any(name.startswith("Xcode-27.1") for name in names2), names2
+    # The stale 26.4 archive was found via the state-file glob and deleted
+    # (a real match-and-delete, not a vacuous no-op).
+    assert "Xcode-26.4+oldbuild.xip" not in names2, names2
     state = json.loads(fake_xcodes["state"].read_text())
     assert state.get("selected") == "27.1", state
 

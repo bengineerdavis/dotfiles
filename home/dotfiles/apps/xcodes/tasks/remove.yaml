@@ -65,7 +65,7 @@
 - name: "Remove: uninstall the pinned version via xcodes"
   ansible.builtin.command:
     cmd: >-
-      xcodes uninstall {{ xcodes_version }}
+      xcodes uninstall {{ xcodes_version | quote }}
       --directory {{ xcodes_directory | quote }}
   register: xcodes_uninstall
   changed_when: xcodes_uninstall.rc == 0

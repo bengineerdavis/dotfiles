@@ -7,7 +7,8 @@
 #
 # xcodes_archive_dir: retained-version archives (Apple's signed .xip files,
 #   fetched with `xcodes download --directory`). Rotation keeps the previous
-#   pin's .xip and deletes older ones (exactly one retained version).
+#   pin's .xip AND the current pin's (next cycle's) and deletes older ones
+#   (two-archive contract, reviews 187/190).
 #
 # xcodes_version: the pinned Xcode. Bumping it is the upgrade trigger.
 xcodes_version: "27.0"

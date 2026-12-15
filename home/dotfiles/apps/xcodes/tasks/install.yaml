@@ -78,6 +78,11 @@
 - name: "Install: join the selected pin form"
   ansible.builtin.set_fact:
     xcodes_selected_pin: "{{ xcodes_selected_pin_parts[:2] | join('.') if xcodes_selected_pin_parts | length > 2 else xcodes_learned_previous_version }}"
+- name: "Install: record the pin form for retention"
+  ansible.builtin.set_fact:
+    # The same pin form, recorded for retention (review 190 finding 3):
+    # the state file must agree with the archive globs built from it.
+    xcodes_learned_previous_pin: "{{ xcodes_selected_pin }}"
 
 - name: "Install: skip when the pinned version is already present"
   ansible.builtin.debug:
@@ -87,7 +92,11 @@
 # Record the learned previous pin so the retain phase (and the rollback
 # surface) can find it without operator input. Written only when this run
 # is about to install something, so the file always names the version that
-# was selected immediately before the newest install.
+# was selected immediately before the newest install. The PIN form is
+# recorded (major.minor, review 190 finding 3): the archive globs are pin
+# prefixes ("Xcode-27.0*"), matching Apple's triple-named .xip either way,
+# so the state file must not disagree with the names it will be globbed
+# against.
 - name: "Install: create the state directory"
   ansible.builtin.file:
     path: "{{ xcodes_state_file | dirname }}"
@@ -99,7 +108,7 @@
 
 - name: "Install: record the learned previous pin"
   ansible.builtin.copy:
-    content: "{{ xcodes_learned_previous_version }}"
+    content: "{{ xcodes_learned_previous_pin }}"
     dest: "{{ xcodes_state_file }}"
     mode: "0644"
   when:
@@ -124,9 +133,27 @@
   # a previous download): re-downloading 12 GB to overwrite it is waste,
   # and Apple's mover refuses same-name collisions anyway (measured live
   # 2026-12-14: the second 27.0 run failed on "same name already exists").
+  failed_when: false
   when:
     - not xcodes_pin_present
     - xcodes_cached_xip.matched | default(0) == 0
+
+- name: "Install: report the human-only fallback when the download could not finish"
+  ansible.builtin.fail:
+    msg: >-
+      Downloading Xcode {{ xcodes_version }} could not finish
+      (rc={{ xcodes_download.rc | default('?') }}). When the cause is the
+      Apple auth step — stderr said: {{ xcodes_download.stderr | default('(none
+      captured)') | trim }} — run this once in your terminal, then re-run
+      this topic:
+        xcodes download {{ xcodes_version }} --directory {{ xcodes_archive_dir }}
+      (uses the saved keychain login; asks for the 2FA code when Apple
+      requires one).
+  when:
+    - not xcodes_pin_present
+    - xcodes_cached_xip.matched | default(0) == 0
+    - xcodes_download.rc is defined
+    - xcodes_download.rc != 0
 
 - name: "Install: find the downloaded .xip for the pinned version"
   ansible.builtin.find:
@@ -136,13 +163,22 @@
   when: not xcodes_pin_present
 
 - name: "Install: fail loud when no .xip exists after download"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "*.xip"
+  register: xcodes_any_xip
+  when:
+    - not xcodes_pin_present
+    - xcodes_xip_files.matched | default(0) == 0
+
+- name: "Install: fail loud when no .xip exists after download"
   ansible.builtin.fail:
     msg: >-
       No .xip for {{ xcodes_version }} in {{ xcodes_archive_dir }} after the
-      download step (dir holds: {{ xcodes_xip_files.files | map(attribute='path')
-      | list | length }} matches of the pattern). The archive naming
-      assumption broke — list the directory and reconcile the pattern before
-      re-running, or the next run repeats a 12 GB download.
+      download step. The archive naming assumption broke. The directory
+      holds these .xip files: {{ xcodes_any_xip.files | map(attribute='path')
+      | map('basename') | list | default('(none)') }}. Reconcile the pattern
+      before re-running, or the next run repeats a 12 GB download.
   when:
     - not xcodes_pin_present
     - xcodes_xip_files.matched | default(0) == 0
