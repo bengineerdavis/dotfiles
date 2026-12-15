@@ -92,6 +92,10 @@ def test_remove_refuses_when_the_pin_is_selected(tmp_path, fake_xcodes):
     calls = fake_xcodes["calls"]()
     assert not any(c and c[0] == "uninstall" for c in calls), calls
     assert "Select another version first" in result.stdout, result.stdout
+    # And no completion report: a 'Removed …' line on the refusal path
+    # would tell the operator the destructive op completed (review 193
+    # finding 1).
+    assert "Removed 27.0 from" not in result.stdout, result.stdout
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
@@ -104,6 +108,8 @@ def test_remove_relents_when_another_version_is_selected(tmp_path, fake_xcodes):
     assert result.returncode == 0, result.stdout + result.stderr
     calls = fake_xcodes["calls"]()
     assert any(c and c[0] == "uninstall" for c in calls), calls
+    # The relent path carries the completion report.
+    assert "Removed 27.0 from" in result.stdout, result.stdout
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")

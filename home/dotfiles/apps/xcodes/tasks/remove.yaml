@@ -78,7 +78,12 @@
       {{ xcodes_archive_dir }}: {{ xcodes_remove_retained_xips.files |
       map(attribute='path') | map('basename') | list | default('(none
       found)') }}. Delete those by hand if the disk is needed.
-  when: xcodes_remove_package | bool
+  # The completion report only fires when the uninstall did: on the
+  # refusal path (pin still selected) a 'Removed …' message would lie
+  # (review 193 finding 1).
+  when:
+    - xcodes_remove_package | bool
+    - xcodes_remove_selected_pin != (xcodes_version | string)
 
 - name: "Remove: uninstall the pinned version via xcodes"
   ansible.builtin.command:

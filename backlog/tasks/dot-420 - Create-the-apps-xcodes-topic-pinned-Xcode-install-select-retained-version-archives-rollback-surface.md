@@ -44,7 +44,7 @@ Constraints:
 
 - [ ] #1 Topic applies idempotently on this machine: a second run changes nothing
 - [ ] #2 Machine fix recorded: Xcode 27.0 installed via xcodes, xcode-select points at it, brew config sees it, and the apps/homebrew upgrade task runs green
-- [ ] #3 Tests at the four agreed seams were seen to fail against a broken copy before they passed (metadata, lifecycle routing, upgrade decisions, rollback choice)
+- [ ] #3 Tests at the four agreed seams were seen to fail before they passed. Evidence form (amended per review 193 finding 3): scaffold seams (metadata, lifecycle routing) proven against the topic's absence (FileNotFoundError red runs recorded per commit); behavior seams (upgrade decisions, rollback choice) proven by fault injection through the fake's rc/state overrides
 - [ ] #4 Upgrade path proven by simulation against a fake xcodes: the previous pin's and the current pin's .xip both survive (exactly two), older archives are deleted, and the retained surface is reported loudly either way (amended per reviews 187/190)
 - [ ] #5 Mise config.toml carries the pinned aqua:XcodesOrg/xcodes entry and survives both mise phase orders (DOT-320 note)
 
