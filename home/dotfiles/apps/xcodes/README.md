@@ -66,11 +66,12 @@ retained `.xip` with no Apple contact at all.
   A delete only happens after the previous pin's archive was actually
   found — a lookup miss can never delete.
 - The previous pin is learned automatically: install.yaml records the
-  currently-selected version (full release triple, e.g. `27.0.0+27A266a`)
-  to `~/.local/state/xcodes/previous-version` before installing a new one.
-  Archive globs derive the pin prefix (`Xcode-27.0*`) so either naming
-  form matches. Override with `-e xcodes_previous_version=<old-pin>` if
-  the file is missing.
+  currently-selected version in PIN form (major.minor, e.g. `27.0`) to
+  `~/.local/state/xcodes/previous-version` before installing a new one.
+  The archive globs are pin prefixes (`Xcode-27.0*`), matching Apple's
+  triple-named .xip either way, so the state file agrees with the names
+  it is globbed against. Override with
+  `-e xcodes_previous_version=<old-pin>` if the file is missing.
 - Rollback from a retained `.xip` needs no auth; from no archive it
   downloads fresh (2FA applies) and says so loudly.
 - A 2FA-recovery re-run (pin installed, old toolchain still selected)

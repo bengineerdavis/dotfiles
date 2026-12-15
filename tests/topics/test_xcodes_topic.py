@@ -193,3 +193,24 @@ def test_install_fails_loud_when_the_xip_glob_matches_nothing(tmp_path):
         "No .xip" in str(task.get("ansible.builtin.fail", {}).get("msg", ""))
         for task in install_tasks
     ), names
+
+
+def test_install_tag_runs_the_full_path_exactly_once():
+    """--tags install must execute probe → install → select (review 191,
+    finding 1): the upgrade import carries the install tag, and no
+    standalone install import double-fires on provision.
+    """
+    imports = {
+        task["ansible.builtin.import_tasks"]: task["tags"]
+        for task in _tasks(ROLE / "tasks" / "main.yaml")
+    }
+    assert "install" in imports["upgrade.yaml"], imports
+    assert "install.yaml" not in imports, imports
+    # The select task carries the install tag so the tagged run selects.
+    upgrade_tasks = _tasks(ROLE / "tasks" / "upgrade.yaml")
+    select = next(
+        t
+        for t in upgrade_tasks
+        if "xcodes select" in (t.get("ansible.builtin.command", {}).get("cmd") or "")
+    )
+    assert "install" in select.get("tags", []), select

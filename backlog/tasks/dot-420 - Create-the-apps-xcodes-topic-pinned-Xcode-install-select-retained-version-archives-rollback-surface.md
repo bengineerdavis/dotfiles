@@ -8,7 +8,7 @@ dependencies: []
 labels:
 - feature
 priority: high
-updated_date: 2026-12-15 18:29
+updated_date: 2026-12-15 19:06
 orchestration:
   status_key: inprogress
   lease_owner: ses_d8a2fc620ffe6LN3H1Ob9OsS6y
@@ -62,6 +62,7 @@ Roborev review 186 (2026-12-14, verdict fail, 3 high) — all fixed in 5b94c7ff:
 Review 187 (2026-12-14, verdict fail, 1 high) — all fixed: rotation now keeps BOTH the previous and current pin's .xip with the delete gated on the retained archive being found (two-consecutive-upgrades test added); select gated on selected-vs-pin so the 2FA-recovery re-run reconciles selection (test added); state file records the full triple with archive globs derived as pin-prefix; README run-order uses the -K playbook form inline; removal selected-check uses the boundary match with a behavior test; aria2 ruling annotated (Darwin-only topic, homebrew is the only leg).
 aria2 ruling annotation (review 187 finding 6): the ruling text names apt for Linux, but topic.yml is Darwin-only — the apt leg is unreachable by design. If the topic ever ships Linux support, add the apt task then.
 Review 189 (2026-12-14, verdict fail, 1 high 3 medium 3 low) — fixed: removal guard rewritten as parsed-pin comparison with behavior tests (the regex_search guard matched no real path — failed open; the clause-text test asserted shape while the guard was dead, now three behavior tests); stale one-archive comments updated to the two-archive contract; pin semantics stated honestly (a pin names a minor line — a 27.0 pin is satisfied by 27.0.1, a within-minor bump needs the pin moved); README .app lifecycle documented (no auto-prune; ~12-15 GB each). Finding 4 (Selected-marker parse) superseded by a870c190 — verified in-branch. FOLLOW-UP noted (finding 6): update.sh passes -K on Linux only and run-role.sh never does, so the macOS fleet-upgrade path stops at the select step until DOT-345 or a -K-on-macOS change — README documents the workaround, the next fleet-upgrade session should treat it as known, not new.
+Review 191 (2026-12-15, verdict fail, 1 high 1 medium 4 low) — all addressed in the final commit: --tags install fixed by adding 'install' to the upgrade import's tags (the probe/parse/download/install/select path runs once under install AND provision); README state-file bullet corrected to the pin form; duplicate task name renamed; stale upgrade-test docstring updated to two archives; CHANGELOG.md added carrying the known-issue-class findings; flag surface of the pinned 2.1.0 binary probed live and recorded — install: --path/--no-superuser confirmed in help text; select/installed/download: --directory confirmed in usage lines. Review-190's double-fire concern is preserved: one import carries both tags, so provision and install each fire once.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary

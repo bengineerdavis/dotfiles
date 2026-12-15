@@ -162,7 +162,7 @@
   register: xcodes_xip_files
   when: not xcodes_pin_present
 
-- name: "Install: fail loud when no .xip exists after download"
+- name: "Install: list the archive dir's .xip files for the failure message"
   ansible.builtin.find:
     paths: "{{ xcodes_archive_dir }}"
     patterns: "*.xip"

@@ -19,12 +19,16 @@
 
 - name: "Import upgrade tasks"
   ansible.builtin.import_tasks: upgrade.yaml
-  tags: [upgrade, provision]
+  # `install` is included so a --tags install run executes the full path
+  # (probe, parse, download, install, select) exactly once: upgrade.yaml
+  # carries the install path and the select task carries the install tag
+  # (review 190 finding 6, as completed by review 191 finding 1).
+  tags: [upgrade, install, provision]
 
 # No standalone install import: upgrade.yaml carries the install path and
-# the select task carries the install tag, so a --tags install run executes
-# it once. Importing install.yaml here too would double-fire on provision
-# (review 190 finding 6).
+# the select task carries the install tag. Importing install.yaml here too
+# would double-fire on provision (review 190 finding 6).
+
 - name: "Import remove tasks"
   ansible.builtin.import_tasks: remove.yaml
   tags: [remove, never]
