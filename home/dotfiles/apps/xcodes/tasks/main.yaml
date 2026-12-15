@@ -28,3 +28,12 @@
 - name: "Import remove tasks"
   ansible.builtin.import_tasks: remove.yaml
   tags: [remove, never]
+
+- name: "Import rollback tasks"
+  ansible.builtin.import_tasks: rollback.yaml
+  # `never` makes rollback opt-in like remove: it runs only with an explicit
+  # --tags rollback, e.g.
+  #   ansible-playbook apps/xcodes/playbook.yaml --tags rollback \
+  #     -e xcodes_rollback=retained -e xcodes_version=<old-pin>
+  # See docs/TOPICS.md and the topic README.
+  tags: [rollback, never]

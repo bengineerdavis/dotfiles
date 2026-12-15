@@ -15,6 +15,9 @@
 #   refine when the password is asked for).
 # - After a successful upgrade the previous pin's .xip is retained and
 #   older archives are deleted: exactly one retained version, loudly.
+# - The previous pin is learned, never asked for: the installed-list probe
+#   already answers it (the selected line before install), recorded to a
+#   state file so upgrade.yaml can retain it without operator input.
 
 - name: "Install: list installed Xcode versions"
   ansible.builtin.command:
@@ -31,11 +34,34 @@
       {{ xcodes_installed_list.stdout_lines
          | select('match', '^' ~ xcodes_version ~ '[. ]')
          | list | length > 0 }}
+    # The currently selected version becomes the previous pin when this
+    # run installs a new one. Empty when nothing is selected yet. The
+    # selected line looks like
+    # "27.0.0+27A266a (build) [Apple Silicon] (Selected)\t/path";
+    # take the text before the first '(' after stripping the path column.
+    xcodes_learned_previous_version: >-
+      {{ ((xcodes_installed_list.stdout_lines
+           | select('search', '(Selected)')
+           | list | first | default('')) | split('\t') | first
+          | regex_replace(' [(].*', '') | trim) }}
 
 - name: "Install: skip when the pinned version is already present"
   ansible.builtin.debug:
     msg: "Xcode {{ xcodes_version }} already present in {{ xcodes_directory }} — nothing to do"
   when: xcodes_pin_present
+
+# Record the learned previous pin so the retain phase (and the rollback
+# surface) can find it without operator input. Written only when this run
+# is about to install something, so the file always names the version that
+# was selected immediately before the newest install.
+- name: "Install: record the learned previous pin"
+  ansible.builtin.copy:
+    content: "{{ xcodes_learned_previous_version }}"
+    dest: "{{ xcodes_state_file }}"
+    mode: "0644"
+  when:
+    - not xcodes_pin_present
+    - xcodes_learned_previous_version | length > 0
 
 # The download+install block runs only when the pin is missing.
 - name: "Install: find any already-downloaded .xip for the pinned version"
@@ -66,6 +92,18 @@
   register: xcodes_xip_files
   when: not xcodes_pin_present
 
+- name: "Install: fail loud when no .xip exists after download"
+  ansible.builtin.fail:
+    msg: >-
+      No .xip for {{ xcodes_version }} in {{ xcodes_archive_dir }} after the
+      download step (dir holds: {{ xcodes_xip_files.files | map(attribute='path')
+      | list | length }} matches of the pattern). The archive naming
+      assumption broke — list the directory and reconcile the pattern before
+      re-running, or the next run repeats a 12 GB download.
+  when:
+    - not xcodes_pin_present
+    - xcodes_xip_files.matched | default(0) == 0
+
 - name: "Install: install from the cached or downloaded .xip without superuser"
   ansible.builtin.command:
     cmd: >-
@@ -85,8 +123,11 @@
 - name: "Install: report the human-only fallback when xcodes could not finish"
   ansible.builtin.fail:
     msg: >-
-      Xcode {{ xcodes_version }} needs a human for the Apple 2FA step.
-      Run this once in your terminal, then re-run this topic:
+      Xcode {{ xcodes_version }} could not finish installing
+      (rc={{ xcodes_install_result.rc }}). When the cause is the Apple 2FA
+      step — stderr said: {{ xcodes_install_result.stderr | default('(none
+      captured)') | trim }} — run this once in your terminal, then re-run
+      this topic:
         xcodes install {{ xcodes_version }} --directory {{ xcodes_directory }}
       (uses the saved keychain login; asks for the 2FA code).
   when:

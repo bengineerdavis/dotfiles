@@ -12,8 +12,9 @@
 - name: "Rollback: decline without an explicit choice"
   ansible.builtin.debug:
     msg: >-
-      Rollback is opt-in. Re-run with -e xcodes_rollback=retained to return
-      to Xcode {{ xcodes_version }}.
+      Rollback is opt-in. To return to the retained version pass BOTH
+      -e xcodes_version=<old-pin> and -e xcodes_rollback=retained — the pin
+      alone reinstalls the version already selected.
   when: not (xcodes_rollback | default('') | length > 0)
 
 - name: "Rollback: find the retained .xip for the target version"
@@ -58,6 +59,20 @@
     - xcodes_rollback | default('') | length > 0
     - xcodes_retained_xip.matched | default(0) == 0
 
+- name: "Rollback: report the human-only fallback when the restore could not finish"
+  ansible.builtin.fail:
+    msg: >-
+      Rolling back to {{ xcodes_version }} could not finish
+      (rc={{ (xcodes_rollback_restore.rc if xcodes_rollback_restore.rc is defined
+      else xcodes_rollback_fresh.rc) }}). When the cause is the Apple 2FA step,
+      run this once in your terminal, then re-run this topic:
+        xcodes install {{ xcodes_version }} --directory {{ xcodes_directory }}
+      (uses the saved keychain login; asks for the 2FA code).
+  when:
+    - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_restore.rc | default(0) != 0)
+      or (xcodes_rollback_fresh.rc | default(0) != 0)
+
 - name: "Rollback: select the restored version"
   ansible.builtin.command:
     cmd: xcodes select {{ xcodes_version | quote }} --directory {{ xcodes_directory | quote }}
@@ -66,3 +81,5 @@
   become: "{{ xcodes_select_uses_become | default(true) }}"
   when:
     - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_restore.rc | default(1) == 0)
+      or (xcodes_rollback_fresh.rc | default(1) == 0)

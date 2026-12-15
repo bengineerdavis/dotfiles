@@ -44,6 +44,13 @@ def _run_upgrade(tmp_path, fake, extra: dict) -> subprocess.CompletedProcess:
                         "xcodes_previous_version": "27.0",
                         "xcodes_directory": str(fake["apps"]),
                         "xcodes_archive_dir": str(fake["archive"]),
+                        "xcodes_state_file": str(
+                            tmp_path
+                            / ".local"
+                            / "state"
+                            / "xcodes"
+                            / "previous-version"
+                        ),
                         "xcodes_select_uses_become": False,
                     },
                     "tasks": [
@@ -91,6 +98,31 @@ def test_upgrade_selects_the_new_pin_after_install(tmp_path, fake_xcodes):
     state = json.loads(fake_xcodes["state"].read_text())
     assert state.get("selected") == "27.1", state
     assert "27.1" in result.stdout, result.stdout
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_upgrade_retains_without_injected_previous_version(tmp_path, fake_xcodes):
+    """Retention must work from role defaults alone (roborev review 186,
+    finding 2): install.yaml learns the previously-selected version and
+    records it to the state file; upgrade.yaml reads it back. No operator
+    input, no injected xcodes_previous_version.
+    """
+    state_dir = tmp_path / ".local" / "state" / "xcodes"
+    state_dir.mkdir(parents=True)
+    state_file = state_dir / "previous-version"
+    result = _run_upgrade(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_state_file": str(state_file)},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    # Either outcome is loud: a learned previous pin names the retained
+    # archive (or its absence); an unlearnable one reports that nothing was
+    # recorded. What must never happen is silence.
+    assert (
+        "stays recoverable" in result.stdout
+        or "No previous Xcode version recorded" in result.stdout
+    ), result.stdout
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")

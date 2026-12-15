@@ -13,7 +13,6 @@ import os
 import pathlib
 import shutil
 import subprocess
-import textwrap
 
 import pytest
 import yaml
@@ -26,84 +25,11 @@ ROLE = DOTFILES / "apps" / "xcodes"
 
 ANSIBLE = shutil.which("ansible-playbook")
 
-# The fake xcodes: a stdlib script that records each invocation as a JSON
-# line in $XCODES_LOG and answers from $XCODES_FAKE_STATE (a JSON file the
-# test writes: installed versions, rc overrides). Written by the fixture.
-FAKE_XCODES = textwrap.dedent(
-    """\
-    #!/usr/bin/env python3
-    import json, os, sys
-    log = os.environ["XCODES_LOG"]
-    state = json.load(open(os.environ["XCODES_FAKE_STATE"]))
-    with open(log, "a") as fh:
-        fh.write(json.dumps({"argv": sys.argv[1:]}) + "\\n")
-    argv = sys.argv[1:]
-    if argv[:1] == ["installed"]:
-        versions = state.get("installed", [])
-        selected = state.get("selected", "")
-        for v in versions:
-            line = f"{v} (build) [Apple Silicon]"
-            if v == selected:
-                line += " (Selected)"
-            print(line + "\\t/Fake/Applications/Xcode-" + v + ".app")
-        sys.exit(0)
-    if argv[:1] == ["download"]:
-        version = argv[1]
-        # Simulate the .xip landing in the archive dir.
-        xip = os.path.join(
-            os.environ["XCODES_ARCHIVE_DIR"], f"Xcode-{version}+fake.xip"
-        )
-        open(xip, "w").close()
-        sys.exit(state.get("download_rc", 0))
-    if argv[:1] == ["install"]:
-        rc = state.get("install_rc", 0)
-        if "needs-2fa" in argv or rc != 0:
-            print(
-                "Enter the 6 digit code from one of your trusted devices:",
-                file=sys.stderr,
-            )
-        else:
-            state.setdefault("installed", []).append(argv[1])
-            json.dump(state, open(os.environ["XCODES_FAKE_STATE"], "w"))
-        sys.exit(rc)
-    if argv[:1] == ["select"]:
-        state["selected"] = argv[1]
-        json.dump(state, open(os.environ["XCODES_FAKE_STATE"], "w"))
-        sys.exit(state.get("select_rc", 0))
-    if argv[:1] == ["uninstall"]:
-        sys.exit(state.get("uninstall_rc", 0))
-    sys.exit(64)
-    """
-)
-
-
-@pytest.fixture()
-def fake_xcodes(tmp_path, monkeypatch):
-    """A PATH-shimmed fake xcodes with a per-test state file and log."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    fake_apps = tmp_path / "Fake" / "Applications"
-    fake_apps.mkdir(parents=True)
-    shim = bin_dir / "xcodes"
-    shim.write_text(FAKE_XCODES)
-    shim.chmod(0o755)
-    state = tmp_path / "state.json"
-    log = tmp_path / "calls.log"
-    archive = tmp_path / "Archives" / "xcode"
-    archive.mkdir(parents=True)
-    state.write_text(json.dumps({"installed": [], "selected": ""}))
-    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
-    monkeypatch.setenv("XCODES_LOG", str(log))
-    monkeypatch.setenv("XCODES_FAKE_STATE", str(state))
-    monkeypatch.setenv("XCODES_ARCHIVE_DIR", str(archive))
-    return {
-        "state": state,
-        "log": log,
-        "archive": archive,
-        "calls": lambda: [
-            json.loads(line)["argv"] for line in log.read_text().splitlines()
-        ],
-    }
+# The fake xcodes shim and its fixture live in tests/topics/conftest.py —
+# one definition for every suite in this directory. Do not shadow it here:
+# the local copy that used to live in this file drifted from the conftest
+# one and silently disabled the conftest fixture for this suite (roborev
+# review 186, finding 5).
 
 
 def _run_install(

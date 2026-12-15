@@ -120,3 +120,33 @@ def test_rollback_refuses_without_an_explicit_choice(tmp_path, fake_xcodes):
     verbs = [c[0] for c in calls if c]
     assert "install" not in verbs, verbs
     assert "xcodes_rollback" in result.stdout, result.stdout
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_reports_the_human_command_when_the_restore_fails(
+    tmp_path, fake_xcodes
+):
+    """A failed restore must not fall through to a cryptic select failure
+    (roborev review 186, finding 9): the fallback names the exact command.
+    """
+    fake_xcodes["state"].write_text(json.dumps({"installed": [], "install_rc": 1}))
+    (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
+    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
+    assert result.returncode != 0, "a failed restore must stop the run"
+    out = result.stdout + result.stderr
+    assert "xcodes install 27.0" in out, out
+    assert "2FA" in out, out
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_decline_names_both_required_vars(tmp_path, fake_xcodes):
+    """The decline message must name BOTH vars: the pin alone reinstalls the
+    already-selected version (roborev review 186, finding 9).
+    """
+    result = _run_rollback(tmp_path, fake_xcodes, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "xcodes_version=" in out, out
+    assert "xcodes_rollback=retained" in out, out
+    calls = fake_xcodes["calls"]()
+    assert not any(c and c[0] == "install" for c in calls), calls

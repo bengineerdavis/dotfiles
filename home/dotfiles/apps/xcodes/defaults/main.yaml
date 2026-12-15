@@ -13,3 +13,6 @@
 xcodes_version: "27.0"
 xcodes_directory: "{{ lookup('env', 'HOME') }}/Applications"
 xcodes_archive_dir: "{{ lookup('env', 'HOME') }}/Archives/xcode"
+# The topic records what it learned (the previously selected pin) here so
+# retention and rollback need no operator input. Machine state, not config.
+xcodes_state_file: "{{ lookup('env', 'HOME') }}/.local/state/xcodes/previous-version"

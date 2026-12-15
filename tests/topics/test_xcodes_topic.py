@@ -148,3 +148,44 @@ def test_remove_refuses_to_uninstall_via_raw_rm(tmp_path):
     assert not (modules & forbidden), (
         f"raw removal modules present: {modules & forbidden}"
     )
+
+
+def test_rollback_is_wired_into_the_router_with_an_opt_in_tag():
+    """The rollback surface must be reachable in production, not only in
+    tests: the router imports rollback.yaml under tags [rollback, never]
+    (roborev review 186, finding 1).
+    """
+    imports = {
+        task["ansible.builtin.import_tasks"]: task["tags"]
+        for task in _tasks(ROLE / "tasks" / "main.yaml")
+    }
+    assert imports.get("rollback.yaml") == ["rollback", "never"], imports
+
+
+def test_remove_refuses_to_delete_the_selected_toolchain(tmp_path):
+    """Removing the selected Xcode recreates the Homebrew no-toolchain
+    incident (roborev review 186, finding 4): the uninstall must be gated on
+    the pin not being selected.
+    """
+    tasks = _tasks(ROLE / "tasks" / "remove.yaml")
+    uninstall = next(
+        task
+        for task in tasks
+        if "xcodes uninstall"
+        in (task.get("ansible.builtin.command", {}).get("cmd") or "")
+    )
+    assert uninstall["when"][-1].startswith("xcodes_version | string not in"), (
+        uninstall["when"]
+    )
+
+
+def test_install_fails_loud_when_the_xip_glob_matches_nothing(tmp_path):
+    """A silent skip after a 12 GB download wastes the download and lies
+    green (roborev review 186, finding 7): matched == 0 must fail the run.
+    """
+    install_tasks = _tasks(ROLE / "tasks" / "install.yaml")
+    names = [next(iter(task)) if len(task) == 1 else None for task in install_tasks]
+    assert any(
+        "No .xip" in str(task.get("ansible.builtin.fail", {}).get("msg", ""))
+        for task in install_tasks
+    ), names

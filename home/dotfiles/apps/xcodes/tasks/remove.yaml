@@ -2,7 +2,8 @@
 # 1. no explicit opt-in — retention exists so a version can be returned to;
 #    deleting installs without that request defeats the topic's contract.
 # 2. pinned version still selected — removing the selected Xcode breaks
-#    Homebrew's toolchain checks on the next run.
+#    Homebrew's toolchain checks on the next run, recreating the incident
+#    that motivated this topic.
 #
 # The relent case (opt-in + not-selected) uninstalls the version via xcodes
 # itself, which understands the --directory layout, rather than rm -rf'ing
@@ -16,6 +17,25 @@
       from {{ xcodes_directory }}.
   when: not (xcodes_remove_package | bool)
 
+- name: "Remove: identify the currently selected toolchain"
+  ansible.builtin.command:
+    cmd: xcode-select -p
+  register: xcodes_selected_path
+  changed_when: false
+  failed_when: false
+  when: xcodes_remove_package | bool
+
+- name: "Remove: refuse while the pinned version is still selected"
+  ansible.builtin.debug:
+    msg: >-
+      Xcode left installed: {{ xcodes_version }} is the selected toolchain
+      ({{ xcodes_selected_path.stdout | default('(none)') | trim }}). Select
+      another version first — xcodes select <other-version> — or removing it
+      recreates the Homebrew no-toolchain failure this topic prevents.
+  when:
+    - xcodes_remove_package | bool
+    - xcodes_version | string in (xcodes_selected_path.stdout | default(''))
+
 - name: "Remove: uninstall the pinned version via xcodes"
   ansible.builtin.command:
     cmd: >-
@@ -23,4 +43,6 @@
       --directory {{ xcodes_directory | quote }}
   register: xcodes_uninstall
   changed_when: xcodes_uninstall.rc == 0
-  when: xcodes_remove_package | bool
+  when:
+    - xcodes_remove_package | bool
+    - xcodes_version | string not in (xcodes_selected_path.stdout | default(''))
