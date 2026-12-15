@@ -162,7 +162,14 @@ def _run_install(
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
 def test_upgrade_noops_when_the_pin_is_present(tmp_path, fake_xcodes):
-    """The pinned version installed → xcodes is probed, then nothing happens."""
+    """The pinned version installed → xcodes is probed, then nothing happens.
+
+    Regression guard: xcodes prints the full release triple ("27.0.0+27A266a")
+    for a pin of "27.0" (measured live 2026-12-14). The first probe matched
+    only "^27.0 " and declared 27.0 missing, so the topic re-downloaded 12 GB
+    over the existing .xip. The fake now speaks xcodes' real format, so a
+    pin-present run must still no-op.
+    """
     fake_xcodes["state"].write_text(
         json.dumps({"installed": ["27.0"], "selected": "27.0"})
     )
@@ -170,6 +177,7 @@ def test_upgrade_noops_when_the_pin_is_present(tmp_path, fake_xcodes):
     assert result.returncode == 0, result.stdout + result.stderr
     verbs = [call[0] for call in fake_xcodes["calls"]() if call]
     assert "installed" in verbs
+    assert "download" not in verbs, "the pin is present; download must not run"
     assert "install" not in verbs, "the pin is present; install must not run"
     assert "changed=0" in result.stdout
 

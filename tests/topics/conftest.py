@@ -28,7 +28,9 @@ FAKE_XCODES = textwrap.dedent(
         versions = state.get("installed", [])
         selected = state.get("selected", "")
         for v in versions:
-            line = f"{v} (build) [Apple Silicon]"
+            # xcodes prints the full release triple, not the pin: 27.0
+            # shows as 27.0.0+27A266a (measured live 2026-12-14).
+            line = f"{v}.0+27A266a (build) [Apple Silicon]"
             if v == selected:
                 line += " (Selected)"
             print(line + "\\t" + os.path.join(
