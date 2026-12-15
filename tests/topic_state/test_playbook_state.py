@@ -17,6 +17,8 @@ import os
 import shutil
 import subprocess
 
+import yaml
+
 import pytest
 
 # pyrefly: ignore [missing-import]
@@ -35,28 +37,43 @@ def _collapse(text: str) -> str:
     return " ".join(text.split())
 
 
-def run_playbook(tmp_path, state) -> subprocess.CompletedProcess:
+def run_playbook(tmp_path, state, machines=None) -> subprocess.CompletedProcess:
     env = dict(os.environ, HOME=str(tmp_path))
     env["XDG_STATE_HOME"] = str(tmp_path / "state")
     if state is not None:
         path = tmp_path / "state" / "dotfiles" / "topics.json"
         path.parent.mkdir(parents=True)
         path.write_text(state if isinstance(state, str) else json.dumps(state))
+    cmd = [
+        "ansible-playbook",
+        "-i",
+        "localhost,",
+        str(PLAYBOOK),
+        "--tags",
+        BOGUS_TAG,
+    ]
+    if machines is not None:
+        # Extra vars outrank set_fact, so this overrides the playbook's
+        # committed-tier source with a test fixture.
+        cmd += ["-e", f"topic_machines_file={machines}"]
     return subprocess.run(
-        [
-            "ansible-playbook",
-            "-i",
-            "localhost,",
-            str(PLAYBOOK),
-            "--tags",
-            BOGUS_TAG,
-        ],
+        cmd,
         cwd=str(PLAYBOOK.parent),
         env=env,
         capture_output=True,
         text=True,
         timeout=180,
     )
+
+
+def test_unknown_committed_topic_fails_loud(tmp_path):
+    machines = tmp_path / "machines-fixture.yml"
+    machines.write_text(yaml.safe_dump({"topics": {"state": {"loreia": "absent"}}}))
+    result = run_playbook(tmp_path, None, machines=machines)
+    output = _collapse(result.stdout + result.stderr)
+    assert result.returncode != 0, output
+    assert "loreia" in output
+    assert "match no apps" in output
 
 
 def test_reports_a_disabled_topic(tmp_path):
