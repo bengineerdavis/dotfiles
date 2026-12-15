@@ -1,20 +1,19 @@
-"""The apps/xcodes topic owns the full Xcode lifecycle this repo manages.
-
-Metadata is the first seam: the topic's identity, its capability edges, and
-the mise entry that persists the xcodes binary, each asserted exactly so a
-drift in any of them fails loudly rather than silently re-scoping the topic.
+"""Seam 2: removal routing — refusals, relenting, and no accidental teardown.
 
 The removal tests execute the role's actual remove.yaml. The refusal checks
-leave package-manager modules skipped. The relenting check replaces only
-those modules in a temporary copy with fail-if-called markers, proving the
-guard opens without changing packages or touching the live machine — the
-same discipline tests/topics/test_git_topic.py established.
+leave the uninstall module skipped. The relenting check replaces only that
+module in a temporary copy with a fail-if-called marker, proving the guard
+opens without touching the live machine — the same discipline
+tests/topics/test_git_topic.py established.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import pathlib
 import shutil
+import subprocess
 
 import pytest
 import yaml
@@ -24,7 +23,8 @@ from payload_seam import PAYLOAD_ROOT
 
 DOTFILES = PAYLOAD_ROOT / "dotfiles"
 ROLE = DOTFILES / "apps" / "xcodes"
-MISE_CONFIG = DOTFILES / "apps" / "mise" / "files" / "config.toml"
+
+ANSIBLE = shutil.which("ansible-playbook")
 
 
 def _tasks(path: pathlib.Path) -> list[dict]:
@@ -33,71 +33,118 @@ def _tasks(path: pathlib.Path) -> list[dict]:
     return loaded or []
 
 
-def test_xcodes_topic_metadata_is_exact():
-    """The topic's identity and capability edges, asserted exactly.
-
-    tier runtime-manager (installs a runtime, like ollama/uv, not an app),
-    provides [xcode] so consumers can declare the capability, requires [mise]
-    because the xcodes binary itself is mise-managed, Darwin only (xcodes has
-    no Linux story and Xcode does not exist there).
-    """
-    metadata = yaml.safe_load((ROLE / "topic.yml").read_text())
-    assert metadata == {
-        "topic_name": "xcodes",
-        "topic_provides": ["xcode"],
-        "topic_requires": ["mise"],
-        "topic_os": ["Darwin"],
-        "topic_tier": "runtime-manager",
-    }
-
-
-def test_xcodes_binary_is_owned_by_mise_config_alone():
-    """The mise entry is the one owner of the xcodes binary.
-
-    Both the pinned version string and the convention comment (new entries
-    must not use the ubi: backend) are asserted: the pin keeps the topic's
-    behavior reproducible, and the backend comment is the enforcement point
-    AGENTS.md names.
-    """
-    config = MISE_CONFIG.read_text()
-    assert '"aqua:XcodesOrg/xcodes"' in config
-    # The pin travels with the entry line, whatever its surrounding format.
-    pin_lines = [
-        line
-        for line in config.splitlines()
-        if '"aqua:XcodesOrg/xcodes"' in line and "=" in line
-    ]
-    assert len(pin_lines) == 1, f"expected exactly one xcodes entry, got {pin_lines}"
-    assert "2.1.0" in pin_lines[0]
-
-
-def test_xcode_version_has_exactly_one_topic_owner():
-    """No other topic declares xcode; the homebrew prerequisite stays CLT-only.
-
-    Homebrew's prerequisites file must not install full Xcode (it cannot:
-    no cask exists) but the assertion here is the negative-space one — the
-    capability `xcode` has one provider in apps/.
-    """
-    providers = [
-        path.parent.name
-        for path in (DOTFILES / "apps").glob("*/topic.yml")
-        if "xcode" in (yaml.safe_load(path.read_text()).get("topic_provides") or [])
-    ]
-    assert providers == ["xcodes"]
-
-
-def test_xcodes_has_all_five_lifecycle_files():
-    """Every topic carries the five lifecycle files (docs/TOPICS.md)."""
-    for name in ("bootstrap", "prerequisites", "upgrade", "install", "remove"):
-        assert (ROLE / "tasks" / f"{name}.yaml").exists(), f"missing {name}.yaml"
-
-
-def test_lifecycle_routes_remove_only_when_explicit():
-    """remove.yaml runs only under the explicit remove tag, like every topic."""
-    main = "\n".join(
-        line for line in (ROLE / "tasks" / "main.yaml").read_text().splitlines()
+def _run_remove(
+    tmp_path, extra: dict, *, replacement_module: str | None = None
+) -> subprocess.CompletedProcess:
+    assert ANSIBLE is not None, "ansible-playbook must be on PATH to run remove.yaml"
+    remove_tasks = _tasks(ROLE / "tasks" / "remove.yaml")
+    task_file = ROLE / "tasks" / "remove.yaml"
+    if replacement_module:
+        task_file = tmp_path / "remove-tasks.yaml"
+        for task in remove_tasks:
+            if "ansible.builtin.command" in task:
+                task[replacement_module] = {
+                    "msg": "remove-xcodes-proof: the guard relented"
+                }
+                del task["ansible.builtin.command"]
+        task_file.write_text(yaml.safe_dump(remove_tasks, sort_keys=False))
+    harness = tmp_path / "remove.yaml"
+    harness.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "connection": "local",
+                    "gather_facts": False,
+                    "vars": {
+                        "role_path": str(ROLE),
+                        "ansible_facts": {"os_family": "Darwin"},
+                    },
+                    "vars_files": [
+                        str(ROLE / "defaults" / "main.yaml"),
+                        str(ROLE / "vars" / "main.yaml"),
+                    ],
+                    "tasks": [
+                        {"ansible.builtin.import_tasks": str(task_file)},
+                        {
+                            "name": "Assert no uninstall ran",
+                            "ansible.builtin.assert": {
+                                "that": [
+                                    "xcodes_uninstall is not defined "
+                                    "or xcodes_uninstall.skipped"
+                                ]
+                            },
+                        },
+                    ],
+                }
+            ],
+            sort_keys=False,
+        )
     )
-    assert "tags: [bootstrap, provision]" in main
-    assert "tags: [install, provision]" in main
-    assert "tags: [upgrade, provision]" in main
-    assert "tags: [remove, never]" in main
+    env = {
+        **os.environ,
+        "ANSIBLE_BECOME": "false",
+        "ANSIBLE_NOCOLOR": "1",
+        "ANSIBLE_LOCALHOST_WARNING": "false",
+    }
+    return subprocess.run(
+        [
+            ANSIBLE,
+            "-i",
+            "localhost,",
+            str(harness),
+            "-e",
+            json.dumps(extra),
+            "-e",
+            '{"ansible_become": false}',
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+        check=False,
+    )
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_remove_declines_without_opt_in(tmp_path):
+    """No explicit opt-in, no uninstall: the retention contract holds."""
+    result = _run_remove(tmp_path, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "opt-in" in result.stdout, result.stdout
+    assert "changed=0" in result.stdout
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_remove_relents_only_with_opt_in(tmp_path):
+    """With the opt-in the guard opens — proven by a fail-if-called marker,
+    never by touching the live machine.
+    """
+    result = _run_remove(
+        tmp_path,
+        {"xcodes_remove_package": True},
+        replacement_module="ansible.builtin.fail",
+    )
+    assert result.returncode != 0, "the guarded uninstall did not relent"
+    assert "remove-xcodes-proof" in result.stdout + result.stderr
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_remove_refuses_to_uninstall_via_raw_rm(tmp_path):
+    """The uninstall goes through xcodes, never a bare delete of the bundle:
+    receipt state and Trash semantics belong to Apple's tooling.
+    """
+    modules = {
+        module
+        for task in _tasks(ROLE / "tasks" / "remove.yaml")
+        for module in task
+        if module.startswith(("ansible.builtin.", "community.general."))
+    }
+    forbidden = {
+        "ansible.builtin.file",
+        "ansible.builtin.shell",
+        "community.general.homebrew",
+    }
+    assert not (modules & forbidden), (
+        f"raw removal modules present: {modules & forbidden}"
+    )

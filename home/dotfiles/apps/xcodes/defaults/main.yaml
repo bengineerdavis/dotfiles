@@ -11,5 +11,5 @@
 #
 # xcodes_version: the pinned Xcode. Bumping it is the upgrade trigger.
 xcodes_version: "27.0"
-xcodes_directory: "{{ ansible_facts['env']['HOME'] }}/Applications"
-xcodes_archive_dir: "{{ ansible_facts['env']['HOME'] }}/Archives/xcode"
+xcodes_directory: "{{ lookup('env', 'HOME') }}/Applications"
+xcodes_archive_dir: "{{ lookup('env', 'HOME') }}/Archives/xcode"

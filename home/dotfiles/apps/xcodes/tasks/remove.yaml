@@ -8,8 +8,8 @@
 # itself, which understands the --directory layout, rather than rm -rf'ing
 # a bundle whose receipt state Apple owns.
 
-- name: "Remove: refuse without explicit opt-in"
-  ansible.builtin.fail:
+- name: "Remove: report why the pinned version was kept"
+  ansible.builtin.debug:
     msg: >-
       Xcode left installed: removal is opt-in. Re-run with
       -e xcodes_remove_package=true to uninstall {{ xcodes_version }}
