@@ -386,6 +386,9 @@
       when: not (ollama_models_preview is skipped)
       tags: [upgrade, attachments]
 
+    # An explicit `upgrade` run (update.sh, `--tags upgrade,...`) IS the approval:
+    # you asked to refresh installed state, so the pause only fires on a bare
+    # `attachments` run, where the download was not the thing you asked for.
     - name: "ollama: approve re-pulling the models listed above"
       ansible.builtin.pause:
         prompt: "Re-pull these models? tens of GB is possible. [y/N]"
@@ -393,14 +396,21 @@
       when:
         - not (ollama_models_preview is skipped)
         - ollama_model_policy_effective | default('skip') == 'prompt'
+        - "'upgrade' not in ansible_run_tags"
       tags: [upgrade, attachments]
 
     # `auto` is the saved "yes, always" — set ollama_model_update_policy: auto
-    # once and this stops asking. `report` never reaches the refresh below.
+    # once and this stops asking. `report` never reaches the refresh below —
+    # the upgrade preapproval (middle clause) is scoped to the `prompt` policy
+    # so an explicit report/skip setting keeps its "never auto-download"
+    # contract on upgrade runs too. A bare `attachments` run falls back to the
+    # pause answer (default '' = not yes).
     - name: "ollama: record whether the refresh is approved"
       ansible.builtin.set_fact:
         ollama_models_approved: >-
           {{ (ollama_model_policy_effective | default('skip') == 'auto')
+             or (ollama_model_policy_effective | default('skip') == 'prompt'
+                 and 'upgrade' in ansible_run_tags)
              or ((ollama_models_answer.user_input | default('') | trim | lower)
                  in ['y', 'yes']) }}
       when: "'ollama' in provides_map_run"
