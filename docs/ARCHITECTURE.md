@@ -74,11 +74,19 @@ tagged so a run can target a phase:
 | `upgrade`       | refresh installed state                                     |
 | `install`       | install the topic                                           |
 | `provision`     | bootstrap + prerequisites + upgrade + install               |
-| `remove`        | teardown — tagged `never`, runs **only** with `--tags remove` |
+| `remove`        | teardown — tagged `never`, runs **only** with `--tags remove`; committed-absent topics also converge through their `remove.yaml` on normal runs (DOT-242.2) |
 
-The `never` tag on `remove` makes a bare (untagged) run safe: it does
-`provision` and never tears a topic down. Uninstalling is always a deliberate
-`--tags remove`. New topics inherit this from `template_dir`.
+The `never` tag on `remove` keeps the standalone guarantee: an explicit
+single-topic invocation without `remove` never tears its topic down. A
+parent `--tags remove` sweep is the only teardown that touches *every*
+topic; convergence (DOT-242.2) additionally removes committed-absent
+topics on normal parent runs — only those, never the rest. What changed
+under DOT-242.2 is exactly that: a topic whose committed state (or
+machine-local state) is `absent` runs its `remove.yaml` on normal parent
+runs, so a removal survives updates without a manual sweep. The
+standalone guarantee is unchanged: a single-topic run without
+`--tags remove` never tears its own topic down. New topics inherit this
+from `template_dir`.
 
 ## zsh runtime
 
