@@ -9,6 +9,11 @@ labels:
 - feature
 priority: high
 updated_date: 2026-12-15 01:46
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_d8a2fc620ffe6LN3H1Ob9OsS6y
+  lease_expires_at: '2026-12-15T02:46:58.258076Z'
+  version: 1
 ---
 
 ## Description
@@ -66,3 +71,22 @@ Author directive 2026-12-14: translate Gaige's xcodes+Ansible approach into this
 <!-- DOD:BEGIN -->
 
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-c8e1356b080f4488866f17b2a4ec7092
+type: claim_task
+actor: ses_d8a2fc620ffe6LN3H1Ob9OsS6y
+timestamp: '2026-12-15T01:46:58.258135Z'
+result: succeeded
+task_id: DOT-420
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+author-approved session: author the apps/xcodes topic
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
