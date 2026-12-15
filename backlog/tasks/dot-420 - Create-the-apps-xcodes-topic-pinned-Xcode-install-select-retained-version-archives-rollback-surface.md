@@ -1,0 +1,68 @@
+---
+id: DOT-420
+title: 'Create the apps/xcodes topic: pinned Xcode install, select, retained-version
+  archives, rollback surface'
+status: To Do
+created_date: 2026-12-14 22:41
+dependencies: []
+labels:
+- feature
+priority: high
+updated_date: 2026-12-15 01:46
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+
+Full Xcode on this machine is 26.4.1 in ~/Applications with no owner: Homebrew's minimum-version check found it stale (macOS 27.2 requires Xcode >= 27.0) and aborted the pkgconf upgrade, while the App Store cannot update a renamed copy and no topic manages Xcode. Ship:
+
+- an apps/xcodes topic (tier runtime-manager, provides [xcode], requires [mise], Darwin only) that installs the version pinned in xcodes_version vars, selects it with xcode-select -s (the topic's single become step), and retains one rollback copy
+- retained-version archives hold Apple's own signed .xip fetched with xcodes download --directory (xcodes_archive_dir var, default ~/Archives/xcode); rotation after a successful upgrade keeps the previous pin's .xip and deletes older ones; the 26.4.1 install is adopted as the one-time .app retained version on first run, announced loudly
+- rollback surface in the topic's interactive path: restore the retained version from its archive (xcodes install --path) or reinstall the last-installed version
+- install runs xcodes with --no-superuser and the saved keychain login (XCODES\_\* env vars only for different creds); when login or 2FA needs a human the topic prints the exact command and stops — human-only-step pattern (measured 2026-12-14: background xcodes install fails the 2FA prompt twice with no TTY, then exits)
+- the aqua:XcodesOrg/xcodes entry pinned in apps/mise files/config.toml [tools]
+
+Constraints:
+
+- one concern per layer: ~/bin/archive and ~/bin/extract stay untouched (extract has no .xip support; archive prune is count-based — cite it as precedent for DOT-421)
+- mise config.toml is a hot file: claim the covering orchestration lease before editing, and capture machine-side drift deliberately before applying over it
+- until DOT-346 lands the run order means the homebrew upgrade can fail before this topic's upgrade runs; document running this topic's upgrade before the homebrew upgrade in the topic README
+- no DEVELOPER_DIR in zsh: one source of truth for the selected toolchain
+- deployed-tree change: PR
+
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+
+<!-- AC:BEGIN -->
+
+- [ ] #1 Topic applies idempotently on this machine: a second run changes nothing
+- [ ] #2 Machine fix recorded: Xcode 27.0 installed via xcodes, xcode-select points at it, brew config sees it, and the apps/homebrew upgrade task runs green
+- [ ] #3 Tests at the four agreed seams were seen to fail against a broken copy before they passed (metadata, lifecycle routing, upgrade decisions, rollback choice)
+- [ ] #4 Upgrade path proven by simulation against a fake xcodes: leaves exactly one retained version and reports loudly either way
+- [ ] #5 Mise config.toml carries the pinned aqua:XcodesOrg/xcodes entry and survives both mise phase orders (DOT-320 note)
+
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+
+Decisions 2026-12-14 (author-approved): topic owns xcode-select; version pinned in topic vars; upgrade archives old version removing the previous archive first (exactly one retained version); rollback interactive; .xip archive pattern per review-best-practices search (Gaige's xcodes+Ansible farm validates it; nobody ships the full lifecycle). 2FA is human-only — measured live.
+Bookmark 2026-12-14, session paused before topic authoring. Auth research (review-best-practices): no established setup automates Apple 2FA — all reduce it to once-per-machine or once-per-download. xcodes keychain persistence (measured live: saved login authenticated; only the 2FA prompt needs a human); Gaige's farm caches installers with xcodes download --directory then installs non-interactively from the cached .xip via --path — the retained-.xip archive IS that cache, so rollback reinstalls need no auth; macstadium requires a pre-downloaded .xip plus a UI session; mas/App Store setups sign in once in the app then mas upgrade runs unattended but cannot pin versions; fastlane spaceship session (--use-fastlane-auth, FASTLANE_SESSION) is closest to headless but needs periodic interactive refresh. Conclusion: the print-command-and-stop fallback matches practitioner practice; manual cost is one 2FA code per version bump, not per run. aria2: NOT mise-manageable (verified 2026-12-14: mise registry has no entry, aqua-registry.yaml has no aria2 package, aria2 GitHub ships source tarballs only so the github: backend has no binaries). If the 3-5x download speedup is wanted it lands as a homebrew formula guarded in this topic's prerequisites (system-dep pattern for no-mise-backend tools) — decide at implementation; URLSession fallback works meanwhile. Claim note: orchestration claim needs --expected-version 0; DOT-420 was created with --dep DOT-320 and shows blocked_by_dependencies — author to rule whether the edge stays.
+Author ruling 2026-12-14: aria2 becomes a default dependency of this topic, installed through each OS's native package manager (homebrew on macOS, apt on Debian/Ubuntu) — not mise (verified not mise-manageable). It belongs in the topic's prerequisites task file with OS guards, per the cross-platform pattern; xcodes falls back to URLSession if it is ever absent.
+Author directive 2026-12-14: translate Gaige's xcodes+Ansible approach into this topic format (download --directory cache -> install --path non-interactively) and extend the topic to capture 2FA/SMS codes as they arrive and feed them into the process, with the author still typing the code when required. Design question to settle in implementation: whether human-in-the-loop code capture is an apps/xcodes-local mechanism or a general topic-format capability (extend the format where the benefit is general).
+<!-- SECTION:IMPLEMENTATION_NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
+<!-- SECTION:FINAL_SUMMARY:END -->
+
+## Definition of Done
+
+<!-- DOD:BEGIN -->
+
+<!-- DOD:END -->
