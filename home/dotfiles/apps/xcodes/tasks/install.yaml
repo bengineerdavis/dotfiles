@@ -43,15 +43,28 @@
   register: xcodes_download
   when: not xcodes_pin_present
 
+- name: "Install: find the downloaded .xip for the pinned version"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "Xcode-{{ xcodes_version }}*.xip"
+  register: xcodes_xip_files
+  when: not xcodes_pin_present
+
 - name: "Install: install from the downloaded .xip without superuser"
   ansible.builtin.command:
     cmd: >-
       xcodes install {{ xcodes_version | quote }}
-      --path {{ xcodes_archive_dir | quote }}/{{ xcodes_archive_name }}
+      --path {{ xcodes_xip_files.files[0].path | quote }}
       --directory {{ xcodes_directory | quote }}
       --no-superuser
   register: xcodes_install_result
-  when: not xcodes_pin_present
+  # The install may fail on the human-only 2FA step (no TTY under Ansible,
+  # measured live 2026-12-14). Swallow the error here so the fallback task
+  # below owns the message the operator actually needs.
+  failed_when: false
+  when:
+    - not xcodes_pin_present
+    - xcodes_xip_files.matched | default(0) > 0
 
 - name: "Install: report the human-only fallback when xcodes could not finish"
   ansible.builtin.fail:
