@@ -22,7 +22,8 @@ brew "ouch"          # compression/decompression tool for zip/tar/etc files
 # Dev / infra
 brew "python@3.13"
 brew "mise"
-brew "pyenv"
+# pyenv retired (dot-402): mise owns Python. It held no versions and its shim
+# directory was empty, so it only reordered PATH at every login.
 brew "rbenv"
 brew "node"
 brew "yarn"
