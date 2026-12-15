@@ -5,3 +5,65 @@
 - name: "Upgrade: run the install path (no-op when the pin is present)"
   ansible.builtin.import_tasks: install.yaml
   tags: [upgrade, provision]
+
+- name: "Upgrade: select the newly installed version"
+  ansible.builtin.command:
+    cmd: xcodes select {{ xcodes_version | quote }} --directory {{ xcodes_directory | quote }}
+  register: xcodes_select
+  changed_when: xcodes_select.rc == 0
+  # One become step: xcodes select runs sudo xcode-select -s under the
+  # hood (DOT-420, author-approved; DOT-345 refines password prompting).
+  # xcodes_select_uses_become stays true in production; test harnesses
+  # set it false to exercise the select logic without a sudo password.
+  become: "{{ xcodes_select_uses_become | default(true) }}"
+  when: not xcodes_pin_present
+
+- name: "Upgrade: report the selection switch loudly"
+  ansible.builtin.debug:
+    msg: >-
+      Xcode {{ xcodes_version }} is now the selected toolchain
+      (was {{ xcodes_previous_version | default('unknown') }}).
+  when: not xcodes_pin_present
+
+# Retained version: exactly one previous .xip survives, by design
+# (author-approved 2026-12-14; rotation deletes anything older).
+- name: "Upgrade: find the previous pin's .xip to retain"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "Xcode-{{ xcodes_previous_version }}*.xip"
+  register: xcodes_retained_candidates
+  when:
+    - not xcodes_pin_present
+    - xcodes_previous_version is defined
+
+- name: "Upgrade: find stale archives older than the retained one"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "Xcode-*.xip"
+    excludes: "Xcode-{{ xcodes_previous_version }}*.xip"
+  register: xcodes_stale_archives
+  when:
+    - not xcodes_pin_present
+    - xcodes_previous_version is defined
+
+- name: "Upgrade: delete stale retained-version archives"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ xcodes_stale_archives.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when:
+    - not xcodes_pin_present
+    - xcodes_previous_version is defined
+  changed_when: true
+
+- name: "Upgrade: report the retained version loudly"
+  ansible.builtin.debug:
+    msg: >-
+      Retained version: {{ xcodes_previous_version }} stays recoverable via
+      {{ xcodes_retained_candidates.files[0].path | default('(no archive found —
+      rollback will need a fresh download)') }}.
+  when:
+    - not xcodes_pin_present
+    - xcodes_previous_version is defined

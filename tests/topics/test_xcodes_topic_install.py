@@ -82,6 +82,8 @@ def fake_xcodes(tmp_path, monkeypatch):
     """A PATH-shimmed fake xcodes with a per-test state file and log."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
+    fake_apps = tmp_path / "Fake" / "Applications"
+    fake_apps.mkdir(parents=True)
     shim = bin_dir / "xcodes"
     shim.write_text(FAKE_XCODES)
     shim.chmod(0o755)
@@ -120,7 +122,7 @@ def _run_install(
                         "role_path": str(ROLE),
                         "ansible_facts": {"os_family": "Darwin"},
                         "xcodes_version": "27.0",
-                        "xcodes_directory": "/Fake/Applications",
+                        "xcodes_directory": str(tmp_path / "Fake" / "Applications"),
                         "xcodes_archive_dir": str(fake["archive"]),
                     },
                     "tasks": [

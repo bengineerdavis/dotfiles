@@ -1,0 +1,121 @@
+"""Seam 3 part 2: upgrade decisions — select, retain, rotate, report loudly.
+
+Same discipline as part 1: the role's real task files run against the fake
+xcodes (shared fixture in tests/topics/conftest.py); assertions read what
+the fake was asked to do and what landed in the archive dir. The
+retained-version contract is the point: after a successful upgrade, exactly
+one previous .xip remains and both outcomes (kept, deleted) are reported
+loudly.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+import yaml
+
+# pyrefly: ignore [missing-import]
+from payload_seam import PAYLOAD_ROOT
+
+DOTFILES = PAYLOAD_ROOT / "dotfiles"
+ROLE = DOTFILES / "apps" / "xcodes"
+ANSIBLE = shutil.which("ansible-playbook")
+
+
+def _run_upgrade(tmp_path, fake, extra: dict) -> subprocess.CompletedProcess:
+    """Run the upgrade phase (upgrade.yaml imports install + select + retain)."""
+    assert ANSIBLE is not None, "ansible-playbook must be on PATH to run upgrade.yaml"
+    harness = tmp_path / "upgrade.yaml"
+    harness.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "connection": "local",
+                    "gather_facts": False,
+                    "vars": {
+                        "role_path": str(ROLE),
+                        "ansible_facts": {"os_family": "Darwin"},
+                        "xcodes_version": "27.1",
+                        "xcodes_previous_version": "27.0",
+                        "xcodes_directory": str(fake["apps"]),
+                        "xcodes_archive_dir": str(fake["archive"]),
+                        "xcodes_select_uses_become": False,
+                    },
+                    "tasks": [
+                        {
+                            "ansible.builtin.import_tasks": str(
+                                ROLE / "tasks" / "upgrade.yaml"
+                            )
+                        },
+                    ],
+                }
+            ],
+            sort_keys=False,
+        )
+    )
+    env = {
+        **os.environ,
+        "ANSIBLE_BECOME": "false",
+        "ANSIBLE_NOCOLOR": "1",
+        "ANSIBLE_LOCALHOST_WARNING": "false",
+    }
+    return subprocess.run(
+        [
+            ANSIBLE,
+            "-i",
+            "localhost,",
+            str(harness),
+            "-e",
+            json.dumps(extra),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+        check=False,
+    )
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_upgrade_selects_the_new_pin_after_install(tmp_path, fake_xcodes):
+    """A changed pin ends with the new version selected — xcodes select runs
+    and the run reports the switch loudly.
+    """
+    result = _run_upgrade(tmp_path, fake_xcodes, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    state = json.loads(fake_xcodes["state"].read_text())
+    assert state.get("selected") == "27.1", state
+    assert "27.1" in result.stdout, result.stdout
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_upgrade_retains_exactly_one_previous_xip_and_deletes_older(
+    tmp_path, fake_xcodes
+):
+    """After the upgrade the previous pin's .xip is in the archive dir and
+    anything older is gone: exactly one retained version.
+    """
+    (fake_xcodes["archive"] / "Xcode-26.4+old.xip").write_text("")  # stale
+    (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")  # retained
+    result = _run_upgrade(tmp_path, fake_xcodes, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    names = {p.name for p in fake_xcodes["archive"].iterdir()}
+    assert "Xcode-27.0+27A266a.xip" in names, names
+    assert "Xcode-26.4+old.xip" not in names, names
+    assert len(names) == 1, names
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_upgrade_reports_the_retained_version_loudly(tmp_path, fake_xcodes):
+    """Both rotation outcomes are loud: the kept .xip is named in the run's
+    output, so the operator always knows what the rollback surface is.
+    """
+    (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
+    result = _run_upgrade(tmp_path, fake_xcodes, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Xcode-27.0+27A266a.xip" in result.stdout, result.stdout
