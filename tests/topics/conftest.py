@@ -90,7 +90,13 @@ def fake_xcodes(tmp_path, monkeypatch):
         "log": log,
         "archive": archive,
         "apps": fake_apps,
-        "calls": lambda: [
-            json.loads(line)["argv"] for line in log.read_text().splitlines()
-        ],
+        "calls": lambda: (
+            [
+                json.loads(line)["argv"]
+                for line in log.read_text().splitlines()
+                if line.strip()
+            ]
+            if log.exists()
+            else []
+        ),
     }

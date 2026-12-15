@@ -1,0 +1,68 @@
+# apps/xcodes/tasks/rollback.yaml — return to the retained version.
+#
+# The retained-version contract (DOT-420, author-approved 2026-12-14):
+# one previous version stays recoverable. Rollback is that recovery, and
+# like removal it is opt-in: xcodes_rollback=retained. Two paths:
+# - the previous pin's .xip is in the archive dir → install --path from it
+#   (no Apple download, no auth — Gaige's cache pattern)
+# - it is not → install fresh from Apple, reported loudly as the more
+#   expensive path
+# Either way the restored version ends selected.
+
+- name: "Rollback: decline without an explicit choice"
+  ansible.builtin.debug:
+    msg: >-
+      Rollback is opt-in. Re-run with -e xcodes_rollback=retained to return
+      to Xcode {{ xcodes_version }}.
+  when: not (xcodes_rollback | default('') | length > 0)
+
+- name: "Rollback: find the retained .xip for the target version"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "Xcode-{{ xcodes_version }}*.xip"
+  register: xcodes_retained_xip
+  when: xcodes_rollback | default('') | length > 0
+
+- name: "Rollback: restore from the retained archive"
+  ansible.builtin.command:
+    cmd: >-
+      xcodes install {{ xcodes_version | quote }}
+      --path {{ xcodes_retained_xip.files[0].path | quote }}
+      --directory {{ xcodes_directory | quote }}
+      --no-superuser
+  register: xcodes_rollback_restore
+  failed_when: false
+  when:
+    - xcodes_rollback | default('') | length > 0
+    - xcodes_retained_xip.matched | default(0) > 0
+
+- name: "Rollback: no archive — install fresh from Apple"
+  ansible.builtin.command:
+    cmd: >-
+      xcodes install {{ xcodes_version | quote }}
+      --directory {{ xcodes_directory | quote }}
+      --no-superuser
+  register: xcodes_rollback_fresh
+  failed_when: false
+  when:
+    - xcodes_rollback | default('') | length > 0
+    - xcodes_retained_xip.matched | default(0) == 0
+
+- name: "Rollback: report the fresh-download path loudly"
+  ansible.builtin.debug:
+    msg: >-
+      No archive for {{ xcodes_version }} in {{ xcodes_archive_dir }} —
+      reinstalling fresh from Apple (needs the Apple 2FA step if the
+      keychain login is stale). Retain archives to avoid this.
+  when:
+    - xcodes_rollback | default('') | length > 0
+    - xcodes_retained_xip.matched | default(0) == 0
+
+- name: "Rollback: select the restored version"
+  ansible.builtin.command:
+    cmd: xcodes select {{ xcodes_version | quote }} --directory {{ xcodes_directory | quote }}
+  register: xcodes_rollback_select
+  changed_when: xcodes_rollback_select.rc == 0
+  become: "{{ xcodes_select_uses_become | default(true) }}"
+  when:
+    - xcodes_rollback | default('') | length > 0

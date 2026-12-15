@@ -1,0 +1,122 @@
+"""Seam 4: the rollback choice — return to the retained version.
+
+Runs the role's rollback task file against the fake xcodes. The choice is
+author-approved (2026-12-14): restore the retained version from its
+archived .xip (xcodes install --path), or reinstall the last-installed
+version. The fake records which path the role asked for; the archive's
+presence decides which path is even possible.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+import yaml
+
+# pyrefly: ignore [missing-import]
+from payload_seam import PAYLOAD_ROOT
+
+DOTFILES = PAYLOAD_ROOT / "dotfiles"
+ROLE = DOTFILES / "apps" / "xcodes"
+ANSIBLE = shutil.which("ansible-playbook")
+
+
+def _run_rollback(tmp_path, fake, extra: dict) -> subprocess.CompletedProcess:
+    """Run the rollback task file with the retained version selected."""
+    assert ANSIBLE is not None, "ansible-playbook must be on PATH to run rollback.yaml"
+    harness = tmp_path / "rollback.yaml"
+    harness.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "connection": "local",
+                    "gather_facts": False,
+                    "vars": {
+                        "role_path": str(ROLE),
+                        "ansible_facts": {"os_family": "Darwin"},
+                        "xcodes_version": "27.0",
+                        "xcodes_previous_version": "27.1",
+                        "xcodes_directory": str(fake["apps"]),
+                        "xcodes_archive_dir": str(fake["archive"]),
+                        "xcodes_select_uses_become": False,
+                    },
+                    "tasks": [
+                        {
+                            "ansible.builtin.import_tasks": str(
+                                ROLE / "tasks" / "rollback.yaml"
+                            )
+                        },
+                    ],
+                }
+            ],
+            sort_keys=False,
+        )
+    )
+    env = {
+        **os.environ,
+        "ANSIBLE_BECOME": "false",
+        "ANSIBLE_NOCOLOR": "1",
+        "ANSIBLE_LOCALHOST_WARNING": "false",
+    }
+    return subprocess.run(
+        [
+            ANSIBLE,
+            "-i",
+            "localhost,",
+            str(harness),
+            "-e",
+            json.dumps(extra),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+        check=False,
+    )
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_restores_from_the_retained_xip(tmp_path, fake_xcodes):
+    """With the previous pin's .xip in the archive dir, rollback reinstalls
+    from it — no Apple download, no auth needed (Gaige's cache pattern).
+    """
+    (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
+    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = fake_xcodes["calls"]()
+    install_calls = [c for c in calls if c and c[0] == "install"]
+    assert install_calls, "rollback must run an install"
+    assert any("--path" in c for c in install_calls), install_calls
+    state = json.loads(fake_xcodes["state"].read_text())
+    assert state.get("selected") == "27.0", state
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_without_an_archive_reports_and_installs_fresh(tmp_path, fake_xcodes):
+    """No retained .xip → the rollback still works, but says loudly that it
+    had to download from Apple instead of restoring the local archive.
+    """
+    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "no archive" in out.lower(), out
+    calls = fake_xcodes["calls"]()
+    assert any(c and c[0] == "install" for c in calls), calls
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_refuses_without_an_explicit_choice(tmp_path, fake_xcodes):
+    """Rollback is a deliberate act: without xcodes_rollback the topic
+    declines and reports, like removal's opt-in guard.
+    """
+    result = _run_rollback(tmp_path, fake_xcodes, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = fake_xcodes["calls"]()
+    verbs = [c[0] for c in calls if c]
+    assert "install" not in verbs, verbs
+    assert "xcodes_rollback" in result.stdout, result.stdout
