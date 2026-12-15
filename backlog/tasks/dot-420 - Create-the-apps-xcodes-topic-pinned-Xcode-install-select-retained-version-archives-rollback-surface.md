@@ -24,7 +24,7 @@ Full Xcode on this machine is 26.4.1 in ~/Applications with no owner: Homebrew's
 
 - an apps/xcodes topic (tier runtime-manager, provides [xcode], requires [mise], Darwin only) that installs the version pinned in xcodes_version vars, selects it with xcode-select -s (the topic's single become step), and retains one rollback copy
 - retained-version archives hold Apple's own signed .xip fetched with xcodes download --directory (xcodes_archive_dir var, default ~/Archives/xcode); rotation after a successful upgrade keeps the previous pin's .xip and deletes older ones (amended per review 189: two archives survive — the previous pin's and the current pin's); 26.4.1 .app adoption DESCOPED pending author ruling (notes below recommend (b): 26.4.1 stays an unmanaged convenience copy)
-- rollback surface in the topic's interactive path: restore the retained version from its archive (xcodes install --path) or reinstall the last-installed version
+- rollback surface, opt-in on BOTH -e xcodes_rollback=retained and -e xcodes_version=<old-pin>: restores from the retained .xip (xcodes install --path, no auth) or fresh from Apple when no archive exists, loudly (amended per review 194 — the pin alone would reinstall the already-selected version)
 - install runs xcodes with --no-superuser and the saved keychain login (XCODES\_\* env vars only for different creds); when login or 2FA needs a human the topic prints the exact command and stops — human-only-step pattern (measured 2026-12-14: background xcodes install fails the 2FA prompt twice with no TTY, then exits)
 - the aqua:XcodesOrg/xcodes entry pinned in apps/mise files/config.toml [tools]
 

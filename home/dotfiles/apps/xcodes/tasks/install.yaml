@@ -55,9 +55,9 @@
     # regex_replace: backreference escaping does not survive the YAML
     # folded scalar (measured live — both regex forms degraded to literal
     # '\1' in the topic, though both worked in flat probes).
-    # xcodes_learned_previous_version records the FULL triple (faithful);
-    # consumers that glob archive names derive the pin prefix from it
-    # (review 187 finding 3).
+    # The learned version is reduced to PIN form before being recorded
+    # (xcodes_learned_previous_pin, review 190 finding 3) so the state
+    # file agrees with the pin-prefix archive globs built from it.
     xcodes_learned_previous_version: >-
       {{ ((xcodes_selected_path.stdout | default('') | trim)
           | split('/Xcode-') | last | split('.app') | first) }}
@@ -104,7 +104,7 @@
     mode: "0755"
   when:
     - not xcodes_pin_present
-    - xcodes_learned_previous_version | length > 0
+    - xcodes_learned_previous_pin | regex_search('^[0-9]+([.][0-9]+)*$') is not none
 
 - name: "Install: record the learned previous pin"
   ansible.builtin.copy:
@@ -113,7 +113,7 @@
     mode: "0644"
   when:
     - not xcodes_pin_present
-    - xcodes_learned_previous_version | length > 0
+    - xcodes_learned_previous_pin | regex_search('^[0-9]+([.][0-9]+)*$') is not none
 
 # The download+install block runs only when the pin is missing.
 - name: "Install: find any already-downloaded .xip for the pinned version"

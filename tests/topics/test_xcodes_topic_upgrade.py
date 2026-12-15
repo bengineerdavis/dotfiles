@@ -41,7 +41,10 @@ def _run_upgrade(tmp_path, fake, extra: dict) -> subprocess.CompletedProcess:
                         "role_path": str(ROLE),
                         "ansible_facts": {"os_family": "Darwin"},
                         "xcodes_version": "27.1",
-                        "xcodes_previous_version": "27.0",
+                        # No xcodes_previous_version here: injection belongs
+                        # in extra vars for the tests that want it; the
+                        # state file is the default source (review 194
+                        # finding 1).
                         "xcodes_directory": str(fake["apps"]),
                         "xcodes_archive_dir": str(fake["archive"]),
                         "xcodes_state_file": str(
@@ -129,11 +132,16 @@ def test_upgrade_retains_without_injected_previous_version(tmp_path, fake_xcodes
 def test_upgrade_retains_exactly_one_previous_xip_and_deletes_older(
     tmp_path, fake_xcodes
 ):
-    """After the upgrade the previous pin's .xip is in the archive dir and
-    anything older is gone: exactly one retained version.
+    """After the upgrade two archives survive — the previous pin's (this
+    cycle's rollback) and the current pin's (next cycle's) — and anything
+    older is deleted. The previous pin comes from the state file the
+    install path records (review 194 finding 1: no injected var).
     """
     (fake_xcodes["archive"] / "Xcode-26.4+old.xip").write_text("")  # stale
     (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")  # retained
+    state_dir = tmp_path / ".local" / "state" / "xcodes"
+    state_dir.mkdir(parents=True)
+    (state_dir / "previous-version").write_text("27.0")  # pin form, as recorded
     result = _run_upgrade(tmp_path, fake_xcodes, {})
     assert result.returncode == 0, result.stdout + result.stderr
     names = {p.name for p in fake_xcodes["archive"].iterdir()}
@@ -151,6 +159,9 @@ def test_upgrade_reports_the_retained_version_loudly(tmp_path, fake_xcodes):
     output, so the operator always knows what the rollback surface is.
     """
     (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
+    state_dir = tmp_path / ".local" / "state" / "xcodes"
+    state_dir.mkdir(parents=True)
+    (state_dir / "previous-version").write_text("27.0")  # pin form, as recorded
     result = _run_upgrade(tmp_path, fake_xcodes, {})
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Xcode-27.0+27A266a.xip" in result.stdout, result.stdout
