@@ -32,9 +32,14 @@
       ({{ xcodes_selected_path.stdout | default('(none)') | trim }}). Select
       another version first — xcodes select <other-version> — or removing it
       recreates the Homebrew no-toolchain failure this topic prevents.
+  # xcode-select -p prints "<path>/Xcode-<triple>.app/Contents/Developer".
+  # The boundary match ("27.0" followed by '.' or '/') refuses the pin but
+  # not 27.0.1 — the same rule install.yaml's probe uses
+  # (review 187 finding 7).
   when:
     - xcodes_remove_package | bool
-    - xcodes_version | string in (xcodes_selected_path.stdout | default(''))
+    - (xcodes_selected_path.stdout | default(''))
+      | regex_search('Xcode-' ~ xcodes_version ~ '([.]/|/)') is not none
 
 - name: "Remove: uninstall the pinned version via xcodes"
   ansible.builtin.command:
@@ -45,4 +50,5 @@
   changed_when: xcodes_uninstall.rc == 0
   when:
     - xcodes_remove_package | bool
-    - xcodes_version | string not in (xcodes_selected_path.stdout | default(''))
+    - (xcodes_selected_path.stdout | default(''))
+      | regex_search('Xcode-' ~ xcodes_version ~ '([.]/|/)') is none

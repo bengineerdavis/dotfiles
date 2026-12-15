@@ -139,7 +139,10 @@ def test_upgrade_retains_exactly_one_previous_xip_and_deletes_older(
     names = {p.name for p in fake_xcodes["archive"].iterdir()}
     assert "Xcode-27.0+27A266a.xip" in names, names
     assert "Xcode-26.4+old.xip" not in names, names
-    assert len(names) == 1, names
+    # Review 187 contract: TWO archives survive an upgrade — the previous
+    # pin's (this cycle's rollback) and the current pin's (next cycle's).
+    # The stale 26.4 archive is the only deletion.
+    assert len(names) == 2, names
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")

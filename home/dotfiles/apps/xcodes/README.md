@@ -18,12 +18,17 @@ recoverable. Apple's 2FA step is the one part no automation can do.
 
 Until DOT-346 (preflight) lands, the fleet upgrade runs the homebrew topic
 before this one. A stale Xcode then fails Homebrew's toolchain check before
-this topic ever runs. Run this topic's upgrade first:
+this topic ever runs. Run this topic's upgrade first — and because the
+select step needs sudo, use the playbook form with `-K` directly:
 
 ```sh
-bash home/dotfiles/executable_run-role.sh xcodes
+ansible-playbook home/dotfiles/apps/xcodes/playbook.yaml -K
 bash home/dotfiles/executable_run-role.sh homebrew upgrade
 ```
+
+(`executable_run-role.sh xcodes` works too when you have a cached sudo
+timestamp; without one it stops at the select step with
+`sudo: a password is required`.)
 
 ## The sudo password for select
 
@@ -55,11 +60,19 @@ retained `.xip` with no Apple contact at all.
 
 - Archives live in `xcodes_archive_dir` (default `~/Archives/xcode`), named
   `Xcode-<version>+<build>.xip` — Apple's own signed installer.
-- Exactly one survives: the previous pin's. Anything older is deleted, and
-  the run reports what it kept (and what it deleted) loudly.
+- After an upgrade, exactly two survive: the previous pin's (this cycle's
+  rollback surface) and the current pin's (the next cycle's). Anything
+  older is deleted, and the run reports what it kept (and deleted) loudly.
+  A delete only happens after the previous pin's archive was actually
+  found — a lookup miss can never delete.
 - The previous pin is learned automatically: install.yaml records the
-  currently-selected version to `~/.local/state/xcodes/previous-version`
-  before installing a new one. Override with
-  `-e xcodes_previous_version=<old-pin>` if the file is missing.
+  currently-selected version (full release triple, e.g. `27.0.0+27A266a`)
+  to `~/.local/state/xcodes/previous-version` before installing a new one.
+  Archive globs derive the pin prefix (`Xcode-27.0*`) so either naming
+  form matches. Override with `-e xcodes_previous_version=<old-pin>` if
+  the file is missing.
 - Rollback from a retained `.xip` needs no auth; from no archive it
   downloads fresh (2FA applies) and says so loudly.
+- A 2FA-recovery re-run (pin installed, old toolchain still selected)
+  reconciles selection: select is gated on selected-vs-pin, not on
+  pin absence.

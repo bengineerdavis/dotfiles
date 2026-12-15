@@ -8,7 +8,7 @@ dependencies: []
 labels:
 - feature
 priority: high
-updated_date: 2026-12-15 02:20
+updated_date: 2026-12-15 02:28
 orchestration:
   status_key: inprogress
   lease_owner: ses_d8a2fc620ffe6LN3H1Ob9OsS6y
@@ -59,6 +59,8 @@ Bookmark 2026-12-14, session paused before topic authoring. Auth research (revie
 Author ruling 2026-12-14: aria2 becomes a default dependency of this topic, installed through each OS's native package manager (homebrew on macOS, apt on Debian/Ubuntu) — not mise (verified not mise-manageable). It belongs in the topic's prerequisites task file with OS guards, per the cross-platform pattern; xcodes falls back to URLSession if it is ever absent.
 Author directive 2026-12-14: translate Gaige's xcodes+Ansible approach into this topic format (download --directory cache -> install --path non-interactively) and extend the topic to capture 2FA/SMS codes as they arrive and feed them into the process, with the author still typing the code when required. Design question to settle in implementation: whether human-in-the-loop code capture is an apps/xcodes-local mechanism or a general topic-format capability (extend the format where the benefit is general).
 Roborev review 186 (2026-12-14, verdict fail, 3 high) — all fixed in 5b94c7ff: rollback wired into the router (tags [rollback, never]); retention learned from a state file instead of requiring xcodes_previous_version; selected-pin removal refusal; harness deduped to conftest; loud fail on empty .xip glob; select tagged [install, upgrade, provision]; rollback fallback + both-vars decline message; README. OPEN DECISION for the author (review finding 3, descoped): the task text promised the 26.4.1 .app install is adopted as the one-time retained version on first run. The rollback surface reads .xip archives only and cannot restore a .app. Either (a) implement .app adoption + .app-aware rollback in a follow-up, or (b) rule the promise descoped — 26.4.1 stays as an unmanaged convenience copy and the retained version is the 27.0 .xip already in ~/Archives/xcode. Recommend (b): the .xip is the faithful rollback artifact (signed, installable via xcodes install --path) while a .app restore has no clean mechanism.
+Review 187 (2026-12-14, verdict fail, 1 high) — all fixed: rotation now keeps BOTH the previous and current pin's .xip with the delete gated on the retained archive being found (two-consecutive-upgrades test added); select gated on selected-vs-pin so the 2FA-recovery re-run reconciles selection (test added); state file records the full triple with archive globs derived as pin-prefix; README run-order uses the -K playbook form inline; removal selected-check uses the boundary match with a behavior test; aria2 ruling annotated (Darwin-only topic, homebrew is the only leg).
+aria2 ruling annotation (review 187 finding 6): the ruling text names apt for Linux, but topic.yml is Darwin-only — the apt leg is unreachable by design. If the topic ever ships Linux support, add the apt task then.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary

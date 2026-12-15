@@ -37,13 +37,23 @@
     # The currently selected version becomes the previous pin when this
     # run installs a new one. Empty when nothing is selected yet. The
     # selected line looks like
-    # "27.0.0+27A266a (build) [Apple Silicon] (Selected)\t/path";
-    # take the text before the first '(' after stripping the path column.
+    # "27.0.0+27A266a (build) [Apple Silicon] (Selected)\t/path".
+    # Recorded in FULL triple form (faithful); consumers that glob archive
+    # names derive the pin prefix from it (review 187 finding 3).
     xcodes_learned_previous_version: >-
       {{ ((xcodes_installed_list.stdout_lines
            | select('search', '(Selected)')
            | list | first | default('')) | split('\t') | first
           | regex_replace(' [(].*', '') | trim) }}
+    # The pin-form prefix of the selected version ("27.0" from
+    # "27.0.0+27A266a"), used to decide whether select is needed: xcodes
+    # install does not change selection, so a 2FA-recovery re-run finds the
+    # pin present but the old toolchain selected (review 187, finding 2).
+    xcodes_selected_pin: >-
+      {{ ((xcodes_installed_list.stdout_lines
+           | select('search', '(Selected)')
+           | list | first | default('')) | split('\t') | first
+          | regex_replace(' [(].*', '') | trim) | regex_replace('[.].*', '') }}
 
 - name: "Install: skip when the pinned version is already present"
   ansible.builtin.debug:
@@ -54,6 +64,15 @@
 # surface) can find it without operator input. Written only when this run
 # is about to install something, so the file always names the version that
 # was selected immediately before the newest install.
+- name: "Install: create the state directory"
+  ansible.builtin.file:
+    path: "{{ xcodes_state_file | dirname }}"
+    state: directory
+    mode: "0755"
+  when:
+    - not xcodes_pin_present
+    - xcodes_learned_previous_version | length > 0
+
 - name: "Install: record the learned previous pin"
   ansible.builtin.copy:
     content: "{{ xcodes_learned_previous_version }}"
