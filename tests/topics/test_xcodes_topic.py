@@ -214,3 +214,92 @@ def test_install_tag_runs_the_full_path_exactly_once():
         if "xcodes select" in (t.get("ansible.builtin.command", {}).get("cmd") or "")
     )
     assert "install" in select.get("tags", []), select
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_tags_install_runs_probe_and_select_exactly_once(tmp_path, fake_xcodes):
+    """The tagged run's BEHAVIOR matches its wiring (review 192, finding 6):
+    --tags install executes exactly one installed probe and one select —
+    no double-fire, no skipped probe.
+    """
+    import json as _json
+
+    _ = _tasks  # module assert helpers stay importable for readers
+    # Recovery state: pin installed, old toolchain selected — the one case
+    # where a --tags install run must issue select (review 187 finding 2).
+    fake_xcodes["state"].write_text(
+        _json.dumps({"installed": ["27.0"], "selected": "26.4"})
+    )
+    playbook = _playbook_for(tmp_path, fake_xcodes, extra_vars={})
+    env = {
+        **os.environ,
+        "ANSIBLE_BECOME": "false",
+        "ANSIBLE_NOCOLOR": "1",
+        "ANSIBLE_LOCALHOST_WARNING": "false",
+    }
+    result = subprocess.run(
+        [
+            ANSIBLE or "ansible-playbook",
+            "-i",
+            "localhost,",
+            str(playbook),
+            "--tags",
+            "install",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = fake_xcodes["calls"]()
+    verbs = [c[0] for c in calls if c]
+    assert verbs.count("installed") == 1, verbs
+    assert verbs.count("select") == 1, verbs
+    assert verbs.count("install") == 0, verbs  # pin present
+
+
+def _playbook_for(tmp_path, fake, extra_vars: dict) -> pathlib.Path:
+    """A playbook that runs the role through the router (main.yaml), so tag
+    routing is exercised the way a real run routes it.
+    """
+    assert ANSIBLE is not None, "ansible-playbook must be on PATH for tagged runs"
+    harness = tmp_path / "tagged" / "site.yaml"
+    harness.parent.mkdir(exist_ok=True)
+    harness.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "connection": "local",
+                    "gather_facts": False,
+                    "vars": {
+                        "role_path": str(ROLE),
+                        "ansible_facts": {"os_family": "Darwin"},
+                        "xcodes_version": "27.0",
+                        "xcodes_directory": str(fake["apps"]),
+                        "xcodes_archive_dir": str(fake["archive"]),
+                        "xcodes_state_file": str(
+                            tmp_path
+                            / ".local"
+                            / "state"
+                            / "xcodes"
+                            / "previous-version"
+                        ),
+                        "xcodes_select_uses_become": False,
+                        **extra_vars,
+                    },
+                    "tasks": [
+                        {
+                            "ansible.builtin.import_tasks": str(
+                                ROLE / "tasks" / "main.yaml"
+                            )
+                        },
+                    ],
+                }
+            ],
+            sort_keys=False,
+        )
+    )
+    return harness

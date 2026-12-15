@@ -62,6 +62,24 @@
     - xcodes_remove_package | bool
     - xcodes_remove_selected_pin == (xcodes_version | string)
 
+- name: "Remove: list the retained archives"
+  ansible.builtin.find:
+    paths: "{{ xcodes_archive_dir }}"
+    patterns: "*.xip"
+  register: xcodes_remove_retained_xips
+  when: xcodes_remove_package | bool
+
+- name: "Remove: report what remove leaves behind"
+  ansible.builtin.debug:
+    msg: >-
+      Removed {{ xcodes_version }} from {{ xcodes_directory }}. Left in
+      place by contract: the state file ({{ xcodes_state_file }} — it
+      self-heals on the next install) and the retained archives in
+      {{ xcodes_archive_dir }}: {{ xcodes_remove_retained_xips.files |
+      map(attribute='path') | map('basename') | list | default('(none
+      found)') }}. Delete those by hand if the disk is needed.
+  when: xcodes_remove_package | bool
+
 - name: "Remove: uninstall the pinned version via xcodes"
   ansible.builtin.command:
     cmd: >-

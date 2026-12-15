@@ -1,4 +1,4 @@
-# apps/xcodes — pinned Xcode, selected, with one retained version
+# apps/xcodes — pinned Xcode, selected, with a two-archive rollback surface
 
 The topic installs the Xcode version pinned in `xcodes_version`
 (defaults/main.yaml), selects it, and keeps exactly one previous version

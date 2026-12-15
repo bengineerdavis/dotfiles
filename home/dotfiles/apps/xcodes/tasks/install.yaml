@@ -208,7 +208,10 @@
       captured)') | trim }} — run this once in your terminal, then re-run
       this topic:
         xcodes install {{ xcodes_version }} --directory {{ xcodes_directory }}
-      (uses the saved keychain login; asks for the 2FA code).
+      (uses the saved keychain login; asks for the 2FA code). If the .xip
+      may be partial (an interrupted download), delete
+      Xcode-{{ xcodes_version }}*.xip from {{ xcodes_archive_dir }} and
+      re-run so the archive is fetched whole.
   when:
     - not xcodes_pin_present
     - xcodes_install_result.rc is defined

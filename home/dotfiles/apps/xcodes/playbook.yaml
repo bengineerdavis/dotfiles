@@ -1,7 +1,9 @@
 # apps/xcodes/playbook.yaml
 # Standalone runner for this topic role.
-# Usage: ansible-playbook apps/xcodes/playbook.yaml [--tags install|provision|remove]
-#   A bare run (no --tags) runs provision; remove is opt-in via --tags remove (tagged never).
+# Usage: ansible-playbook apps/xcodes/playbook.yaml [--tags install|provision|remove|rollback]
+#   A bare run (no --tags) runs provision; remove and rollback are opt-in via
+#   --tags remove / --tags rollback (tagged never); rollback also needs
+#   -e xcodes_rollback=retained -e xcodes_version=<old-pin>.
 #
 # Assumes mise is already bootstrapped (topic_requires: [mise]).
 # For a fresh machine use the parent playbook with --tags provision instead.
