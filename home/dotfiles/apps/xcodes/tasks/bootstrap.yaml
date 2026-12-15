@@ -1,0 +1,3 @@
+# The package managers own their own bootstrap. xcodes needs no separate
+# bootstrap beyond what mise (its requires edge) already provides.
+---

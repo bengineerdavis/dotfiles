@@ -1,0 +1,15 @@
+# apps/xcodes/defaults/main.yaml — overridable at the machine layer.
+#
+# xcodes_directory: where Xcode versions install. The current 26.4.1 lives
+#   in ~/Applications, which looks deliberate; xcodes' own default is
+#   /Applications. Homebrew reads whichever Xcode is selected, so the
+#   location does not affect brew behaviour.
+#
+# xcodes_archive_dir: retained-version archives (Apple's signed .xip files,
+#   fetched with `xcodes download --directory`). Rotation keeps the previous
+#   pin's .xip and deletes older ones (exactly one retained version).
+#
+# xcodes_version: the pinned Xcode. Bumping it is the upgrade trigger.
+xcodes_version: "27.0"
+xcodes_directory: "{{ ansible_facts['env']['HOME'] }}/Applications"
+xcodes_archive_dir: "{{ ansible_facts['env']['HOME'] }}/Archives/xcode"

@@ -1,0 +1,66 @@
+# apps/xcodes/tasks/install.yaml — the topic's core verb.
+#
+# Design decisions recorded in DOT-420 (author-approved 2026-12-14):
+# - The pinned version installed is a no-op (idempotence by xcodes' own
+#   installed-check, probed here first so the run stays quiet when current).
+# - xcodes runs with --no-superuser: its own sudo steps need a TTY that
+#   Ansible does not have (measured live 2026-12-14 — the 2FA prompt fails
+#   twice with no terminal, then exits). Keychain supplies the Apple ID
+#   login; the 2FA code is human-only.
+# - When the human-only step is needed the topic prints the exact command
+#   and STOPS (fail) so the next run is uninterrupted — the same human-only
+#   pattern the macOS preflight topic specifies (DOT-346).
+# - Selecting uses `xcodes select`, whose single sudo xcode-select -s is
+#   the topic's one become step (--ask-become-pass today; DOT-345 will
+#   refine when the password is asked for).
+# - After a successful upgrade the previous pin's .xip is retained and
+#   older archives are deleted: exactly one retained version, loudly.
+
+- name: "Install: list installed Xcode versions"
+  ansible.builtin.command:
+    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
+  register: xcodes_installed_list
+  changed_when: false
+
+- name: "Install: parse whether the pinned version is present"
+  ansible.builtin.set_fact:
+    xcodes_pin_present: >-
+      {{ xcodes_installed_list.stdout_lines
+         | select('match', '^' ~ xcodes_version ~ ' ')
+         | list | length > 0 }}
+
+- name: "Install: skip when the pinned version is already present"
+  ansible.builtin.debug:
+    msg: "Xcode {{ xcodes_version }} already present in {{ xcodes_directory }} — nothing to do"
+  when: xcodes_pin_present
+
+# The download+install block runs only when the pin is missing.
+- name: "Install: download the pinned version's .xip into the archive dir"
+  ansible.builtin.command:
+    cmd: >-
+      xcodes download {{ xcodes_version | quote }}
+      --directory {{ xcodes_archive_dir | quote }}
+  register: xcodes_download
+  when: not xcodes_pin_present
+
+- name: "Install: install from the downloaded .xip without superuser"
+  ansible.builtin.command:
+    cmd: >-
+      xcodes install {{ xcodes_version | quote }}
+      --path {{ xcodes_archive_dir | quote }}/{{ xcodes_archive_name }}
+      --directory {{ xcodes_directory | quote }}
+      --no-superuser
+  register: xcodes_install_result
+  when: not xcodes_pin_present
+
+- name: "Install: report the human-only fallback when xcodes could not finish"
+  ansible.builtin.fail:
+    msg: >-
+      Xcode {{ xcodes_version }} needs a human for the Apple 2FA step.
+      Run this once in your terminal, then re-run this topic:
+        xcodes install {{ xcodes_version }} --directory {{ xcodes_directory }}
+      (uses the saved keychain login; asks for the 2FA code).
+  when:
+    - not xcodes_pin_present
+    - xcodes_install_result.rc is defined
+    - xcodes_install_result.rc != 0

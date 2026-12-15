@@ -1,0 +1,4 @@
+# Removal of an Xcode install is destructive and opt-in, like git's
+# git_remove_package. The topic retains one rollback version by design;
+# removal that ignores that contract must be explicitly requested.
+xcodes_remove_package: false

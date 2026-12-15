@@ -1,0 +1,16 @@
+# apps/xcodes/playbook.yaml
+# Standalone runner for this topic role.
+# Usage: ansible-playbook apps/xcodes/playbook.yaml [--tags install|provision|remove]
+#   A bare run (no --tags) runs provision; remove is opt-in via --tags remove (tagged never).
+#
+# Assumes mise is already bootstrapped (topic_requires: [mise]).
+# For a fresh machine use the parent playbook with --tags provision instead.
+
+- name: "Run xcodes role standalone"
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  become: false
+
+  roles:
+    - role: apps/xcodes

@@ -33,6 +33,11 @@ fzf = "latest"
 # Documentation link checker; owned by the repository's prek hooks.
 "aqua:lycheeverse/lychee" = "0.24.2"
 
+# Xcode manager; owned by the apps/xcodes topic (DOT-420). Pinned, not
+# "latest": the topic's install/select/archive behaviour is tested against
+# this CLI version's surface. aqua: resolves upstream's own signed release.
+"aqua:XcodesOrg/xcodes" = "2.1.0"
+
 # go tooling
 go = "latest"
 

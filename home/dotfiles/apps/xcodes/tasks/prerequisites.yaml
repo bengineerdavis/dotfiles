@@ -1,0 +1,11 @@
+# aria2 speeds the Xcode download 3-5x (up to 16 connections) and xcodes uses
+# it automatically whenever it is on PATH. It is optional to xcodes —
+# URLSession remains the fallback — so it is guarded here rather than
+# declared in topic_requires (author ruling 2026-12-14: default dependency,
+# each OS's native package manager, never mise — verified not mise-manageable).
+
+- name: "Prerequisites: install aria2 via Homebrew"
+  community.general.homebrew:
+    name: aria2
+    state: present
+  when: ansible_facts['os_family'] == 'Darwin'

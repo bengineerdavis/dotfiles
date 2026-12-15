@@ -1,0 +1,7 @@
+# The runtime install lives in install.yaml (the topic's core verb).
+# Upgrade re-enters the same idempotent path: a pinned version already
+# installed is a no-op; a changed pin drives install → select → retain.
+---
+- name: "Upgrade: run the install path (no-op when the pin is present)"
+  ansible.builtin.import_tasks: install.yaml
+  tags: [upgrade, provision]

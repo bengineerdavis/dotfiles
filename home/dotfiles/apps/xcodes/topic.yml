@@ -1,0 +1,16 @@
+# apps/xcodes/topic.yml — topic metadata read by the parent playbook.
+# See docs/TOPICS.md.
+topic_name: xcodes
+
+# The capability other topics can declare. Xcode itself is the runtime;
+# the xcodes binary is the manager that installs and selects it.
+topic_provides: [xcode]
+
+# The xcodes binary is mise-managed (aqua:XcodesOrg/xcodes, pinned in
+# apps/mise files/config.toml). aria2 speeds the download but is optional
+# to xcodes itself, so it is guarded in prerequisites, not required here.
+topic_requires: [mise]
+
+# xcodes manages macOS Xcode only; there is no Linux story.
+topic_os: [Darwin]
+topic_tier: runtime-manager
