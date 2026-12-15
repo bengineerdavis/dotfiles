@@ -18,6 +18,72 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #203 — 2026-12-13
+
+### Added
+
+- OpenCode gains a global `/resume` command: it names the current session from
+  `HANDOFF.md` or other project context, then resumes that work, instead of
+  opening a blank session. It is a chezmoi-owned config file
+  (`home/dot_config/opencode/commands/resume.md`), not topic state — the opencode
+  topic still owns only the binary and the skill set. This is the manual
+  counterpart to DOT-344: that task makes a claim name the session
+  automatically, where `/resume` lets you name one on demand.
+
+  It is deliberately not named `/new`. That name is already a TUI built-in
+  (`session.new`, "Create a new session"), and OpenCode's slash autocomplete
+  appends server commands without deduplicating them
+  ([anomalyco/opencode#66019](https://github.com/anomalyco/opencode/issues/66019),
+  reproduced on 2.2.5 and 2.2.6): `/new` would list twice and the default
+  selection would open a blank session instead of running this command.
+
+## PR #210 — 2026-12-12
+
+### Added
+
+- Per-machine topic enablement. `run-role.sh <topic> remove` records the
+  topic disabled, `install`/`enable` record it enabled, and the parent
+  playbook skips a disabled topic. State is machine-local under
+  `~/.local/state/dotfiles/topics.json`; the opencode template gates a
+  topic's injected runtime config on the same file.
+
+## PR #206 — 2026-12-09
+
+### Fixed
+
+- **The changelog collector now deletes the fragments it collects.** The
+  collect step moved each fragment into a scratch directory before the
+  cleanup loop ran, so `git rm` never found the file and the deletion never
+  reached the commit. Thirteen fragments already present in CHANGELOG.md
+  were still tracked on main when measured 2026-12-02. The collector now
+  copies fragments into the scratch directory, leaving the repo path for
+  `git rm` to stage in the same commit, and a test runs the collector
+  against a synthetic PR to assert the entry and the deletion land together.
+
+## PR #172 — 2026-11-24
+
+### Changed
+
+- **A failing client now says what it actually said.** The failure messages
+  mapped `stderr` alone, and `ansible.builtin.command` reports a missing binary
+  as rc 2 with an empty stderr and the reason in `msg`, so the message read
+  "nothing on stderr" for the failure that mattered most. A new `client_said`
+  filter reports stderr, then stdout (where `claude plugin install` prints
+  "Aborted."), then `msg`.
+
+- **`dotagents_wire_claude` and `dotagents_wire_codex`** let a machine decline
+  wiring for an installed client. A declined client is reported as declined,
+  never as absent, so the two states stay distinguishable.
+
+### Fixed
+
+- **`apps/dotagents` no longer fails when an agent CLI is absent.** The client
+  plugin wiring assumed `claude` and `codex` were installed, so a Debian box —
+  where `claude` is deliberately absent, since `apps/claude-code` is Darwin-only
+  (Debian is DOT-141) — aborted the whole topic. Each CLI is now probed; an
+  absent one is skipped and named in the run report, while the skill set still
+  reaches every agent through `~/.agents/skills`.
+
 ## PR #185 — 2026-11-20
 
 ### Fixed

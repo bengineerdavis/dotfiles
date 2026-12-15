@@ -92,6 +92,42 @@ per-file review because the parent loop lives in another file. Give every inner
 loop in a task file reachable from the parent playbook its own `loop_var`
 (e.g. `retired_src`), and treat a bare `loop:` that reuses `item` as a finding.
 
+## Per-machine topic enablement
+
+A topic can be disabled on one machine while staying in the repository. The
+state is machine-local — `$XDG_STATE_HOME/dotfiles/topics.json`, defaulting to
+`~/.local/state/dotfiles/topics.json` — and never committed. A topic missing
+from its `disabled` list is enabled, so an absent file means every topic runs.
+
+`run-role.sh <topic> remove` (or `disable`) records the topic disabled before
+tearing it down. `install`, `provision`, `enable`, and a bare
+`run-role.sh <topic>` record it enabled. `upgrade` leaves the state alone: a
+refresh must not resurrect a topic that was deliberately removed. The parent
+playbook's `--tags remove` sweep also leaves state alone; only an explicit
+single-topic invocation changes the machine's choice.
+
+The parent playbook reads the file and excludes disabled topics from
+`topics_in_run` and `provides_map_run`. A topic that requires a disabled
+provider's dependency therefore fails with `TOPIC_NOT_RUN` — the truthful
+state, and the message names the remedy. Under `--tags remove`, disabled
+topics still run: their `remove.yaml` is idempotent and can clean remnants
+from a failed teardown.
+
+The state is also the gate for runtime config a topic injects through chezmoi.
+`dot_config/opencode/opencode.jsonc.tmpl` includes the loreai fragment only
+when `loreai` is not disabled, so a removed topic cannot re-add its provider
+routes on the next apply. The topic source stays in the payload either way:
+`enable` needs the playbook, tasks, and files to install it again.
+
+Malformed state fails loud: the playbook names the file and the fix, and
+`topic-state` exits 3 rather than merging an empty list. A disabled name with
+no `apps/<name>/topic.yml` reports every run instead of reading as a working
+disable.
+
+The toggle commands live beside the play: `~/dotfiles/topic-state disable
+<topic>` and `~/dotfiles/topic-state enable <topic>`, or through
+`run-role.sh`.
+
 ## Dependency resolution
 
 The parent playbook reads every `topic.yml`, builds a

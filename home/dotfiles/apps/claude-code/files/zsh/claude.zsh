@@ -22,6 +22,12 @@ claude() {
 }
 
 claude-lore() {
+  # The gateway profile exists only while the loreai topic is installed.
+  # Say that plainly instead of exporting a route that nothing listens on.
+  if ! command -v lore >/dev/null 2>&1; then
+    print -u2 "claude-lore: the lore CLI is not installed on this machine (topic loreai is disabled). Use \`claude\` for the direct profile."
+    return 1
+  fi
   # This wrapper selects the legacy gateway profile; it does not change the
   # gateway route or replace its credential with the direct OAuth login.
   export CLAUDE_CONFIG_DIR="$HOME/.claude"

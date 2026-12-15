@@ -35,3 +35,12 @@ machines:
       # Inherits every shared answer above. An entry here documents that the
       # machine is registered; add overrides only when it must diverge.
       loreai: {}
+
+# Topic state (DOT-242.2): the committed intent tier. Values: latest (the
+# default) or absent. Per-machine overrides live under
+# machines.<hostname>.topics.state and win over this tier; the machine-local
+# file DOT-411 introduced wins over both, with every disagreement reported at
+# render and run time.
+topics:
+  state:
+    loreai: absent

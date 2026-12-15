@@ -13,9 +13,13 @@ SCRIPT = PAYLOAD_ROOT / "dotfiles" / "executable_run-role.sh"
 def run_script(tmp_path):
     """Run the real run-role.sh from a foreign cwd, fake mise on PATH.
 
-    The fake mise records its argv and exits 0, so the script's
-    playbook check and argument wiring are exercised without
-    ansible, a topic run, or the network.
+    The fake mise records its argv and exits 0, so the script's playbook
+    check, state wiring and argument translation are exercised without
+    ansible, a topic run, or the network. XDG_STATE_HOME is absent,
+    so topic-state writes under the fixture HOME and the test owns
+    the file.
+
+    Returns (run, mise_log, state_file).
     """
     fake_bin = tmp_path / "fakebin"
     fake_bin.mkdir()
@@ -23,6 +27,8 @@ def run_script(tmp_path):
     fake_mise = fake_bin / "mise"
     fake_mise.write_text('#!/bin/sh\necho "$@" >> "$FAKE_MISE_LOG"\n')
     fake_mise.chmod(0o755)
+
+    state = tmp_path / ".local" / "state" / "dotfiles" / "topics.json"
 
     env = {
         "PATH": f"{fake_bin}:/usr/bin:/bin",
@@ -40,4 +46,4 @@ def run_script(tmp_path):
             timeout=30,
         )
 
-    return run, log
+    return run, log, state
