@@ -14,14 +14,18 @@
 #   install        = install topics
 #   remove         = explicit uninstall. Tagged `never` in every topic router,
 #                    so it is skipped by bare runs and by provision/install and
-#                    runs ONLY when you pass --tags remove.
+#                    runs ONLY when you pass --tags remove — except that
+#                    committed-absent topics converge through their remove.yaml
+#                    on normal runs (DOT-242.2; docs/TOPICS.md § Committed
+#                    intent and convergence).
 #
 # Examples:
 #   ansible-playbook playbook.yaml --tags provision   # full fresh machine
 #   ansible-playbook playbook.yaml --tags upgrade     # refresh everything
 #   ansible-playbook playbook.yaml --tags install     # install all topics
 #   ansible-playbook playbook.yaml --tags remove      # uninstall all topics (deliberate)
-#   ansible-playbook playbook.yaml                    # no tags → provision (never removes)
+#   ansible-playbook playbook.yaml                    # no tags → provision, and converges
+#                                                     #   committed-absent topics (DOT-242.2)
 
 - name: "Local Machine Setup"
   hosts: localhost
@@ -221,6 +225,22 @@
           }}
       tags: [always]
 
+    - name: "Fail on committed topic-state names that match no topic (DOT-242.2)"
+      vars:
+        unknown_names: >-
+          {{ topic_state_committed | dict2items | map(attribute='key')
+             | difference(topic_metadata | map(attribute='topic_name') | list)
+             | sort }}
+      ansible.builtin.assert:
+        that:
+          - unknown_names | length == 0
+        fail_msg: >-
+          topics.state names {{ unknown_names }} match no
+          apps/<name>/topic.yml. A typo silently disables nothing — or, as a
+          misspelled latest override, silently keeps a shared absent in
+          force. Fix the name (DOT-242.2 acceptance criterion 2).
+      tags: [always]
+
     - name: "Prepare resolution inputs"
       ansible.builtin.set_fact:
         resolution_topic_metadata: "{{ topic_metadata }}"
@@ -239,23 +259,6 @@
   # filter which phase runs. Within each tier, topic-resolution has already put
   # declared providers before consumers; alphabetical order breaks ties.
   tasks:
-    - name: "Converge absent topics to removed (DOT-242.2)"
-      vars:
-        converge_targets: >-
-          {{ topic_state_absent | default([])
-             | intersect(topic_metadata | map(attribute='topic_name') | list)
-             | sort }}
-      ansible.builtin.include_role:
-        name: "apps/{{ item }}"
-        tasks_from: remove.yaml
-      loop: "{{ converge_targets }}"
-      loop_control:
-        label: "{{ item }} [absent: converge to removed]"
-      when: >-
-        converge_targets | length > 0
-        and not (resolution_run_remove | default(false) | bool)
-      tags: [always]
-
     - name: "Run pkg-manager tier topics"
       ansible.builtin.include_role:
         name: "apps/{{ item.topic_name }}"
@@ -308,6 +311,34 @@
   #   provision / install + full → `sync` (pull missing)
   #   upgrade + full  OR  attachments → `sync --refresh` (re-pull only changed)
   # PATH prepends ~/.local/bin so the uv-script CLI finds the system uv/uvx.
+
+    - name: "Converge absent topics to removed (DOT-242.2)"
+      vars:
+        converge_targets: >-
+          {{ topic_state_absent | default([])
+             | intersect(topic_metadata
+                | selectattr('topic_os', 'contains', resolution_os_family)
+                | map(attribute='topic_name') | list)
+             | sort }}
+      ansible.builtin.include_role:
+        name: "apps/{{ item }}"
+        tasks_from: remove.yaml
+        # Dynamic includes do not pass their tags to the included tasks;
+        # apply re-flags them with the lifecycle set so converge runs under
+        # provision, install and upgrade (roborev job 975, medium). Remove
+        # is deliberately absent: the --tags remove sweep already removes
+        # every topic, and arbitrary tag probes (the preflight harness)
+        # must not execute teardowns.
+        apply:
+          tags: [bootstrap, prerequisites, upgrade, install, provision]
+      loop: "{{ converge_targets }}"
+      loop_control:
+        label: "{{ item }} [absent: converge to removed]"
+      when: >-
+        converge_targets | length > 0
+        and not (resolution_run_remove | default(false) | bool)
+      tags: [bootstrap, prerequisites, upgrade, install, provision]
+
   post_tasks:
     - name: "Resolve attachments profile (heavy data gated behind 'full'/'attachments')"
       ansible.builtin.set_fact:

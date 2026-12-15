@@ -25,7 +25,7 @@ ansible-playbook playbook.yaml --tags provision
 ansible-playbook playbook.yaml --tags provision   # bootstrap+prereqs+upgrade+install, all topics
 ansible-playbook playbook.yaml --tags upgrade     # refresh everything
 ansible-playbook playbook.yaml --tags install     # install all topics
-ansible-playbook playbook.yaml                    # no tags → provision (never removes)
+ansible-playbook playbook.yaml                    # provision, and converge committed-absent topics
 ansible-playbook playbook.yaml --tags remove      # uninstall all topics (deliberate)
 ```
 
