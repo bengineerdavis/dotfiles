@@ -20,7 +20,28 @@
   # selected — that run must reconcile selection.
   become: "{{ xcodes_select_uses_become | default(true) }}"
   tags: [install, upgrade, provision]
-  when: xcodes_selected_pin | default('') != xcodes_version | string
+  when:
+    - xcodes_selected_pin | default('') != xcodes_version | string
+    # A CLT-selected machine has no Xcode- segment to parse
+    # (xcodes_selected_pin holds the whole CLT path, never equal to a
+    # pin). Overriding it would break CLT-only tooling that brew shares;
+    # skip loudly instead (review 195 finding 3).
+    - xcodes_selected_path.stdout | default('') is not search('CommandLineTools')
+
+- name: "Upgrade: report the CLT-selected state loudly"
+  ansible.builtin.debug:
+    msg: >-
+      xcode-select points at the Command Line Tools
+      ({{ xcodes_selected_path.stdout | default('') | trim }}), not an
+      Xcode. The pinned Xcode {{ xcodes_version }} is installed but NOT
+      selected: Homebrew prefers the CLT when both exist, so the stale-
+      toolchain failure this topic prevents cannot occur while CLT stays
+      selected — but Xcode-only features (simulators, some SDKs) need the
+      Xcode selected. Override deliberately with:
+      xcodes select {{ xcodes_version }}.
+  when:
+    - xcodes_selected_path.stdout | default('') is search('CommandLineTools')
+    - xcodes_pin_present | default(false)
 
 - name: "Upgrade: report the selection switch loudly"
   ansible.builtin.debug:

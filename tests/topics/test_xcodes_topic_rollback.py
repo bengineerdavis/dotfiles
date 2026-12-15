@@ -86,7 +86,11 @@ def test_rollback_restores_from_the_retained_xip(tmp_path, fake_xcodes):
     from it — no Apple download, no auth needed (Gaige's cache pattern).
     """
     (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
-    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
+    result = _run_rollback(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_rollback": "retained", "xcodes_rollback_pin": "27.0"},
+    )
     assert result.returncode == 0, result.stdout + result.stderr
     calls = fake_xcodes["calls"]()
     install_calls = [c for c in calls if c and c[0] == "install"]
@@ -101,7 +105,11 @@ def test_rollback_without_an_archive_reports_and_installs_fresh(tmp_path, fake_x
     """No retained .xip → the rollback still works, but says loudly that it
     had to download from Apple instead of restoring the local archive.
     """
-    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
+    result = _run_rollback(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_rollback": "retained", "xcodes_rollback_pin": "27.0"},
+    )
     assert result.returncode == 0, result.stdout + result.stderr
     out = result.stdout + result.stderr
     assert "no archive" in out.lower(), out
@@ -119,7 +127,7 @@ def test_rollback_refuses_without_an_explicit_choice(tmp_path, fake_xcodes):
     calls = fake_xcodes["calls"]()
     verbs = [c[0] for c in calls if c]
     assert "install" not in verbs, verbs
-    assert "xcodes_rollback" in result.stdout, result.stdout
+    assert "select" not in verbs, verbs
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
@@ -131,7 +139,11 @@ def test_rollback_reports_the_human_command_when_the_restore_fails(
     """
     fake_xcodes["state"].write_text(json.dumps({"installed": [], "install_rc": 1}))
     (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
-    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
+    result = _run_rollback(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_rollback": "retained", "xcodes_rollback_pin": "27.0"},
+    )
     assert result.returncode != 0, "a failed restore must stop the run"
     out = result.stdout + result.stderr
     assert "xcodes install 27.0" in out, out
@@ -139,14 +151,18 @@ def test_rollback_reports_the_human_command_when_the_restore_fails(
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
-def test_rollback_decline_names_both_required_vars(tmp_path, fake_xcodes):
-    """The decline message must name BOTH vars: the pin alone reinstalls the
-    already-selected version (roborev review 186, finding 9).
+def test_rollback_decline_without_the_pin_var(tmp_path, fake_xcodes):
+    """Rollback with xcodes_rollback but no pin var declines (review 195
+    finding 1): xcodes_version always resolves from defaults, so the pin
+    comes from its own var — passing only xcodes_rollback must NOT
+    silently install the default pin.
     """
-    result = _run_rollback(tmp_path, fake_xcodes, {})
+    result = _run_rollback(tmp_path, fake_xcodes, {"xcodes_rollback": "retained"})
     assert result.returncode == 0, result.stdout + result.stderr
     out = result.stdout + result.stderr
-    assert "xcodes_version=" in out, out
-    assert "xcodes_rollback=retained" in out, out
+    # The decline task runs (its name is in the output) and nothing else does.
+    assert "decline without an explicit target pin" in out, out
+    assert "ok=" not in out or "ok=1" in out, out
     calls = fake_xcodes["calls"]()
     assert not any(c and c[0] == "install" for c in calls), calls
+    assert not any(c and c[0] == "select" for c in calls), calls

@@ -1,85 +1,105 @@
 # apps/xcodes/tasks/rollback.yaml — return to the retained version.
 #
-# The retained-version contract (DOT-420, author-approved 2026-12-14):
-# one previous version stays recoverable. Rollback is that recovery, and
-# like removal it is opt-in: xcodes_rollback=retained. Two paths:
-# - the previous pin's .xip is in the archive dir → install --path from it
+# The retained-version contract (DOT-420, author-approved 2026-12-14;
+# both-vars opt-in settled by reviews 194/195): one previous version stays
+# recoverable. Rollback is that recovery, opt-in on -e xcodes_rollback=retained
+# AND an explicit -e xcodes_rollback_pin=<old-pin> naming the target (the
+# sentinel var, NOT xcodes_version — the default pin always exists, so its
+# presence is not intent; a rollback that silently re-selects the default
+# pin is the exact hazard both reviews closed). Two paths:
+# - the target's .xip is in the archive dir → install --path from it
 #   (no Apple download, no auth — Gaige's cache pattern)
 # - it is not → install fresh from Apple, reported loudly as the more
 #   expensive path
 # Either way the restored version ends selected.
 
-- name: "Rollback: decline without an explicit choice"
+- name: "Rollback: decline without an explicit target pin"
   ansible.builtin.debug:
     msg: >-
-      Rollback is opt-in. To return to the retained version pass BOTH
-      -e xcodes_version=<old-pin> and -e xcodes_rollback=retained — the pin
-      alone reinstalls the version already selected.
-  when: not (xcodes_rollback | default('') | length > 0)
+      Rollback is opt-in on BOTH -e xcodes_rollback=retained AND
+      -e xcodes_rollback_pin=<old-pin>. The pin var is required because
+      xcodes_version always resolves (defaults/main.yaml) — passing only
+      xcodes_rollback would silently install the DEFAULT pin, re-selecting
+      the very version the rollback was meant to escape (review 195
+      finding 1). Name the version to return to.
+  when:
+    - (xcodes_rollback | default('')) | length > 0
+    - (xcodes_rollback_pin | default('')) | length == 0
+
+- name: "Rollback: resolve the target version"
+  ansible.builtin.set_fact:
+    xcodes_rollback_target: "{{ xcodes_rollback_pin }}"
+  when:
+    - (xcodes_rollback | default('')) | length > 0
+    - (xcodes_rollback_pin | default('')) | length > 0
 
 - name: "Rollback: find the retained .xip for the target version"
   ansible.builtin.find:
     paths: "{{ xcodes_archive_dir }}"
-    patterns: "Xcode-{{ xcodes_version }}*.xip"
+    patterns: "Xcode-{{ xcodes_rollback_target }}*.xip"
   register: xcodes_retained_xip
-  when: xcodes_rollback | default('') | length > 0
+  when: (xcodes_rollback_target | default('')) | length > 0
 
 - name: "Rollback: restore from the retained archive"
   ansible.builtin.command:
     cmd: >-
-      xcodes install {{ xcodes_version | quote }}
+      xcodes install {{ xcodes_rollback_target | quote }}
       --path {{ xcodes_retained_xip.files[0].path | quote }}
       --directory {{ xcodes_directory | quote }}
       --no-superuser
   register: xcodes_rollback_restore
   failed_when: false
   when:
-    - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_target | default('')) | length > 0
     - xcodes_retained_xip.matched | default(0) > 0
 
 - name: "Rollback: no archive — install fresh from Apple"
   ansible.builtin.command:
     cmd: >-
-      xcodes install {{ xcodes_version | quote }}
+      xcodes install {{ xcodes_rollback_target | quote }}
       --directory {{ xcodes_directory | quote }}
       --no-superuser
   register: xcodes_rollback_fresh
   failed_when: false
   when:
-    - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_target | default('')) | length > 0
     - xcodes_retained_xip.matched | default(0) == 0
 
 - name: "Rollback: report the fresh-download path loudly"
   ansible.builtin.debug:
     msg: >-
-      No archive for {{ xcodes_version }} in {{ xcodes_archive_dir }} —
-      reinstalling fresh from Apple (needs the Apple 2FA step if the
+      No archive for {{ xcodes_rollback_target }} in {{ xcodes_archive_dir }}
+      — reinstalling fresh from Apple (needs the Apple 2FA step if the
       keychain login is stale). Retain archives to avoid this.
   when:
-    - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_target | default('')) | length > 0
     - xcodes_retained_xip.matched | default(0) == 0
 
 - name: "Rollback: report the human-only fallback when the restore could not finish"
   ansible.builtin.fail:
     msg: >-
-      Rolling back to {{ xcodes_version }} could not finish
+      Rolling back to {{ xcodes_rollback_target }} could not finish
       (rc={{ (xcodes_rollback_restore.rc if xcodes_rollback_restore.rc is defined
-      else xcodes_rollback_fresh.rc) }}). When the cause is the Apple 2FA step,
-      run this once in your terminal, then re-run this topic:
-        xcodes install {{ xcodes_version }} --directory {{ xcodes_directory }}
+      else xcodes_rollback_fresh.rc) }}); the tool's stderr said:
+      {{ (xcodes_rollback_restore.stderr
+          if xcodes_rollback_restore.stderr is defined
+          else xcodes_rollback_fresh.stderr) | default('(none captured)') | trim }}.
+      When that shows the Apple 2FA step, run this once in your terminal,
+      then re-run this topic:
+        xcodes install {{ xcodes_rollback_target }} --directory {{ xcodes_directory }}
       (uses the saved keychain login; asks for the 2FA code).
   when:
-    - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_target | default('')) | length > 0
     - (xcodes_rollback_restore.rc | default(0) != 0)
       or (xcodes_rollback_fresh.rc | default(0) != 0)
 
 - name: "Rollback: select the restored version"
   ansible.builtin.command:
-    cmd: xcodes select {{ xcodes_version | quote }} --directory {{ xcodes_directory | quote }}
+    cmd: xcodes select {{ xcodes_rollback_target | quote }} --directory {{ xcodes_directory | quote }}
   register: xcodes_rollback_select
   changed_when: xcodes_rollback_select.rc == 0
   become: "{{ xcodes_select_uses_become | default(true) }}"
   when:
-    - xcodes_rollback | default('') | length > 0
+    - (xcodes_rollback_target | default('')) | length > 0
     - (xcodes_rollback_restore.rc | default(1) == 0)
       or (xcodes_rollback_fresh.rc | default(1) == 0)

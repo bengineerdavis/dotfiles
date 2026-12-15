@@ -42,7 +42,7 @@ Constraints:
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 Topic applies idempotently on this machine: a second run changes nothing
+- [ ] #1 Topic applies idempotently on this machine: a second run changes nothing (on a CLT-selected machine the select is skipped with a loud report instead — amended per review 195 finding 3)
 - [ ] #2 Machine fix recorded: Xcode 27.0 installed via xcodes, xcode-select points at it, brew config sees it, and the apps/homebrew upgrade task runs green
 - [ ] #3 Tests at the four agreed seams were seen to fail before they passed. Evidence form (amended per review 193 finding 3): scaffold seams (metadata, lifecycle routing) proven against the topic's absence (FileNotFoundError red runs recorded per commit); behavior seams (upgrade decisions, rollback choice) proven by fault injection through the fake's rc/state overrides
 - [ ] #4 Upgrade path proven by simulation against a fake xcodes: the previous pin's and the current pin's .xip both survive (exactly two), older archives are deleted, and the retained surface is reported loudly either way (amended per reviews 187/190)
