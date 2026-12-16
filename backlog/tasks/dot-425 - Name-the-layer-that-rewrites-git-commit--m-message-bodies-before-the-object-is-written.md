@@ -22,14 +22,14 @@ Ship:
 Constraints:
 
 - Verify against the tool surface before asserting what a hook does (AGENTS.md section Working alongside other sessions).
-- No history rewrite: the reworded message is already merged; this task diagnoses and guards, it does not edit merged history.
+- No history rewrite: the reworded message is already merged; this task diagnoses only, it does not edit merged history, and any guard is a separate decision.
 
 Author approved recording 2026-12-15 after the anomaly was surfaced in session.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The rewriting layer is named with a cited probe (config, help text, or a measured run), or every candidate layer - hooks, wrappers, harness - is eliminated with the probe that eliminated it.
+- [ ] #1 The rewriting layer is named with a cited probe (config, help text, or a measured run), or every candidate layer other than the agent harness is eliminated with the cited probe that eliminated it, leaving the harness as the sole remaining suspect.
 <!-- AC:END -->
 
 ## Implementation Notes
