@@ -152,6 +152,14 @@ def test_magic_vars_are_not_reported(tmp_path):
             "{{ ansible_run_tags }}",
             "{{ ansible_managed }}",
             "{{ ansible_python_interpreter }}",
+            "{{ ansible_play_name }}",
+            "{{ ansible_play_hosts_all }}",
+            "{{ ansible_play_batch }}",
+            "{{ ansible_limit }}",
+            "{{ ansible_forks }}",
+            "{{ ansible_host }}",
+            "{{ ansible_user }}",
+            "{{ ansible_ssh_port }}",
         ),
     )
 
@@ -182,6 +190,57 @@ def test_a_prose_mention_in_a_comment_is_not_reported(tmp_path):
 
     assert RULE_ID not in result.stdout, (
         f"the gate reported a prose comment.\nstdout:\n{result.stdout}"
+    )
+
+
+def test_a_quoted_hash_does_not_hide_a_fact_var(tmp_path):
+    """A `#` inside a quoted Jinja string is not a YAML comment.
+
+    Roborev finding on the first rule: splitting every line at the first `#`
+    truncated `"{{ '# ' ~ ansible_env.HOME }}"` before the variable, so the
+    gate silently missed it.
+    """
+    result = _lint(tmp_path, _play("{{ '# ' ~ ansible_env.HOME }}"))
+
+    assert RULE_ID in result.stdout, (
+        f"the gate missed a fact var after a quoted hash.\nstdout:\n{result.stdout}"
+    )
+
+
+def test_a_raw_when_expression_is_reported(tmp_path):
+    """`when:` is an expression without `{{ }}` braces, so it must be scanned."""
+    body = (
+        "---\n"
+        "- name: probe\n"
+        "  hosts: localhost\n"
+        "  gather_facts: false\n"
+        "  tasks:\n"
+        "    - name: guarded\n"
+        "      ansible.builtin.debug:\n"
+        "        msg: ok\n"
+        "      when: ansible_env.HOME == '/home/bdavis'\n"
+    )
+    result = _lint(tmp_path, body)
+
+    assert RULE_ID in result.stdout, (
+        f"the gate missed a bare fact in a when expression.\nstdout:\n{result.stdout}"
+    )
+
+
+def test_prose_naming_a_fact_var_is_not_reported(tmp_path):
+    """A quoted message that names the var is output, not an expression.
+
+    Roborev finding: matching raw file content flagged
+    `msg: "Replace ansible_env with ansible_facts"`. Only Jinja blocks and
+    expression fields are code.
+    """
+    result = _lint(
+        tmp_path,
+        _play("Replace ansible_env with ansible_facts before upgrading"),
+    )
+
+    assert RULE_ID not in result.stdout, (
+        f"the gate reported prose that names a fact var.\nstdout:\n{result.stdout}"
     )
 
 

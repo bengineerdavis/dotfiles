@@ -42,7 +42,18 @@ def write_registry(root: pathlib.Path, body: str) -> None:
     (root / "machines.yml").write_text(textwrap.dedent(body))
 
 
-def loader_play(registry_root: pathlib.Path) -> str:
+def loader_play(
+    registry_root: pathlib.Path,
+    *,
+    with_hostname: bool = True,
+    with_home: bool = True,
+) -> str:
+    facts = ""
+    if with_hostname:
+        facts += "      hostname: pop-os\n"
+    if with_home:
+        facts += f'      env:\n        HOME: "{registry_root}/home"\n'
+    facts_block = "    ansible_facts:\n" + facts if facts else "    ansible_facts: {}\n"
     return f"""\
 - hosts: localhost
   connection: local
@@ -54,13 +65,9 @@ def loader_play(registry_root: pathlib.Path) -> str:
     loreai_local_overlay_file: "{registry_root}/answers.yaml"
     # The loader reads ansible_facts, so the harness supplies them rather than
     # the deprecated top-level vars. gather_facts stays false: this exercises
-    # the loader alone, and registry-answers.yaml carries a named guard for the
-    # facts it needs.
-    ansible_facts:
-      hostname: pop-os
-      env:
-        HOME: "{registry_root}/home"
-  tasks:
+    # the loader alone, and registry-answers.yaml carries named guards for the
+    # facts it actually reads.
+{facts_block}  tasks:
     - ansible.builtin.import_tasks: "{TASKS}/registry-answers.yaml"
 """
 
@@ -153,6 +160,30 @@ SHARED_REGISTRY = """\
           inference: openrouter
           worker_model: openrouter/z-ai/glm-5.3-flash
 """
+
+
+def test_loader_does_not_require_home_when_the_overlay_path_is_explicit(
+    tmp_path,
+) -> None:
+    """Roborev job 956: the guard demanded env.HOME even with an explicit path.
+
+    The loader reads `env.HOME` only when `loreai_local_overlay_file` is
+    undefined; a facts-less harness supplying hostname and the overlay path
+    must pass without a HOME fact.
+    """
+    root = tmp_path / "registry-root"
+    result = run(tmp_path, loader_play(root, with_hostname=True, with_home=False))
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_loader_with_empty_facts_names_the_missing_fact(tmp_path) -> None:
+    """With no facts at all, the guard produces the named message."""
+    root = tmp_path / "registry-root"
+    result = run(tmp_path, loader_play(root, with_hostname=False, with_home=False))
+    assert result.returncode != 0
+    combined = result.stdout + result.stderr
+    assert "ansible_facts['hostname']" in combined, combined
+
 
 # ── Loader: absent registry = empty merge ────────────────────────────────────
 
