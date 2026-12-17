@@ -94,6 +94,12 @@ VAGRANT_MODULES="$(uv run --frozen --project "$REPO_ROOT" --group test-vm python
   'import molecule_plugins.vagrant.modules as m, os; print(os.path.dirname(m.__file__))')"
 export ANSIBLE_LIBRARY="$VAGRANT_MODULES"
 
+# Molecule writes its own ephemeral ansible.cfg and points ANSIBLE_CONFIG at
+# it, so the payload's ansible.cfg — with `inject_facts_as_vars = False` — is
+# bypassed. The setting's environment override keeps scenario runs on the
+# same side of the flip as update.sh (roborev job 957, measured 2026-12).
+export ANSIBLE_INJECT_FACT_VARS=False
+
 export MOLECULE_PROJECT_DIRECTORY="$DOTFILES"
 # Keep run state OUTSIDE the chezmoi source (DOT-303). It used to live in the
 # scenario dir, which put it inside chezmoi's source walk: a run killed during
