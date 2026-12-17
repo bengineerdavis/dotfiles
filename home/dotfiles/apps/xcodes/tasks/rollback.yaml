@@ -149,32 +149,14 @@
 # post-restore resolve check — no second identical subprocess call.
 # When no install ran (select-only or already-present), the probe's
 # pre-restore result is the resolve check: the target was seen installed.
-- name: "Rollback: fail when the restored pin does not resolve"
-  ansible.builtin.fail:
-    msg: >-
-      Rollback verification failed: {{ xcodes_rollback_target }} does not
-      resolve in {{ xcodes_directory }} after the restore (probe saw: {{
-      xcodes_rollback_installed.stdout_lines | default([]) | join('; ') |
-      default('(no versions listed)') }}). The --no-superuser install may
-      have skipped a step; run `xcodes installed --directory {{
-      xcodes_directory }}` to inspect, and re-run the rollback with
-      --no-superuser omitted (needs the macOS password) if the security
-      assessment was skipped.
-  # SELECT-ONLY path check (review 207 findings 1+2): when the target was
-  # already installed, no install ran, so the PRE-restore probe is the
-  # authoritative resolve evidence. On the install path this task skips —
-  # the post-restore probe below owns verification there (the pre-probe
-  # cannot see a version installed after it ran).
-  when:
-    - (xcodes_rollback_target | default('')) | length > 0
-    - xcodes_rollback_target_present
-    - xcodes_rollback_installed.stdout_lines | default([])
-      | select('match', '^' ~ xcodes_rollback_target ~ '[. ]')
-      | list | length == 0
-
 # Post-restore probe (review 207 finding 2, distinct timing): the
 # pre-restore probe cannot see a version installed after it ran, so the
-# restore path re-probes before declaring success.
+# restore path re-probes before declaring success. The select-only path
+# needs no separate check: its gate (xcodes_rollback_target_present) IS
+# the resolve evidence — presence was established by the pre-restore
+# probe, and no install ran whose steps could have been skipped
+# (review 208 finding 1: a complement pair of when-conditions is dead
+# code, not a verification).
 - name: "Rollback: re-probe after the restore"
   ansible.builtin.command:
     cmd: xcodes installed --directory {{ xcodes_directory | quote }}

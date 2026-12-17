@@ -59,10 +59,14 @@ Downloading a new Xcode needs Apple's 2FA code, and there is no terminal to
 type it into under Ansible (measured live 2026-12-14: the prompt fails twice
 with no TTY, then exits). The topic prints the exact command to run once in
 your terminal and stops. Your keychain login (saved by xcodes after the first
-successful auth) covers the Apple ID; only the 2FA code needs you. The next
-topic run finishes select and retention, then verifies the pin resolves
-(`xcodes installed` probe, loud failure if it does not — the --no-superuser
-tradeoff's safety net).
+successful auth) covers the Apple ID; only the 2FA code needs you.
+
+The --no-superuser safety net runs on the run that INSTALLS the pin: after a
+successful install the topic re-probes `xcodes installed` and fails loud if
+the pin does not resolve. On a 2FA-recovery re-run no install runs (the human
+command installed it), so the idempotence probe establishes presence and the
+select step reconciles the toolchain — no verify fires there because there is
+no --no-superuser step to verify.
 
 One 2FA code per version bump — never per run: rollback reinstalls from the
 retained `.xip` with no Apple contact at all.
