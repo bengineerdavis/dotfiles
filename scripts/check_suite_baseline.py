@@ -214,6 +214,21 @@ def _marker_problem(path: Path) -> str | None:
     return None
 
 
+def collection_error_files(root: ET.Element) -> set[str]:
+    """Files pytest could not collect: testcases with an EMPTY classname.
+
+    A real test always carries its module path in classname. A collection error
+    (syntax error, bad import) is reported as a testcase with classname="" and
+    the file in `file`; pytest exits 2 for it.
+    """
+    found: set[str] = set()
+    for case in root.iter("testcase"):
+        path = case.get("file")
+        if case.get("classname") == "" and path:
+            found.add(path)
+    return found
+
+
 def judge(root: ET.Element) -> tuple[set[str], frozenset[str]]:
     """Return (unexpected, expected_but_absent)."""
     outcomes = failed_ids(root)
@@ -259,15 +274,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--completion-marker",
         type=Path,
-        default=None,
+        required=True,
         help=(
-            "File written by tests/conftest.py when the session finishes. Its "
-            "absence means the run stopped early: `pytest.exit(returncode=0)` "
-            "writes a well-formed, partial report that looks like success, so "
-            "the count comparison in this file is the only way to tell."
+            "File written by the root conftest.py when the session finishes. "
+            "REQUIRED: its absence means the run stopped early — `pytest.exit("
+            "returncode=0)` writes a well-formed, partial report that looks "
+            "like success, so the count comparison is the only way to tell. An "
+            "optional flag would fail open on exactly the run it cannot judge."
         ),
     )
     args = parser.parse_args(argv)
+
+    try:
+        root = load_report(args.report)
+    except ReportError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    # A collection error exits pytest non-zero (2 for a syntax error) AND
+    # leaves an empty-classname testcase in the report. Name the file the
+    # maintainer must fix before the generic interrupted message sends them
+    # looking for a crashed runner.
+    collection_errors = collection_error_files(root)
+    if collection_errors and args.pytest_exit_code not in (0, 1):
+        print(
+            "error: these files could not be collected, so their tests never "
+            "ran:\n  " + "\n  ".join(sorted(collection_errors)) + "\n"
+            "A file that does not import is not a passing file; fix the error "
+            "shown in the pytest output.",
+            file=sys.stderr,
+        )
+        return 2
 
     if args.pytest_exit_code not in (0, 1):
         print(
@@ -279,19 +316,17 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    problem = _marker_problem(args.completion_marker)
+    if problem:
+        print(f"error: {problem}", file=sys.stderr)
+        return 2
+
     try:
-        root = load_report(args.report)
         ran = total_tests(root)
         unexpected, absent = judge(root)
     except ReportError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-
-    if args.completion_marker is not None:
-        problem = _marker_problem(args.completion_marker)
-        if problem:
-            print(f"error: {problem}", file=sys.stderr)
-            return 2
 
     if ran == 0:
         print(

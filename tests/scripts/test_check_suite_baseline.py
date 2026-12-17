@@ -15,6 +15,7 @@ runs are indistinguishable, so both are tested at the process level via main().
 from __future__ import annotations
 
 import importlib.util
+import os
 import pathlib
 import subprocess
 import sys
@@ -69,8 +70,23 @@ def _run_pytest(tmp_path: pathlib.Path, source: str) -> pathlib.Path:
 
 
 def _gate(report, exit_code: int = 1) -> int:
-    """Call main() the way CI does, with a recorded pytest exit status."""
-    return check.main([str(report), "--pytest-exit-code", str(exit_code)])
+    """Call main() the way CI does: exit status plus completion marker.
+
+    The marker is required, so every call must have one. Tests that exercise
+    the marker itself pass their own via `_gate_with_marker`.
+    """
+    marker = pathlib.Path(str(report) + ".complete")
+    if not marker.exists():
+        marker.write_text("collected=1\nreported=1\nexitstatus=0\n")
+    return check.main(
+        [
+            str(report),
+            "--pytest-exit-code",
+            str(exit_code),
+            "--completion-marker",
+            str(marker),
+        ]
+    )
 
 
 def _id_of(tmp_path: pathlib.Path, test_name: str) -> str:
@@ -606,7 +622,10 @@ def test_a_collection_error_names_the_file_not_the_junit_family(tmp_path, capsys
     broken = tmp_path / "test_broken.py"
     broken.write_text("def broken(:\n    pass\n")
     report = tmp_path / "r.xml"
-    subprocess.run(
+    # The REAL exit status: pytest exits 2 for a collection error, which is the
+    # path CI takes. Passing a made-up status 1 hid that the generic
+    # interrupted message overrode the file-specific one (job 1044).
+    result = subprocess.run(
         [
             sys.executable,
             "-m",
@@ -621,7 +640,159 @@ def test_a_collection_error_names_the_file_not_the_junit_family(tmp_path, capsys
         capture_output=True,
         check=False,
     )
-    assert check.main([str(report), "--pytest-exit-code", "1"]) == 2
+    assert result.returncode == 2, result.stdout.decode()
+    marker = tmp_path / "m.txt"
+    marker.write_text("collected=0\nreported=0\nexitstatus=2\n")
+    assert (
+        check.main(
+            [
+                str(report),
+                "--pytest-exit-code",
+                str(result.returncode),
+                "--completion-marker",
+                str(marker),
+            ]
+        )
+        == 2
+    )
     err = capsys.readouterr().err
     assert "could not be collected" in err
     assert "test_broken" in err
+
+
+def test_the_completion_marker_is_required_not_optional(tmp_path, capsys):
+    """Omitting the marker must fail, not read as 'probably fine' (job 1044).
+
+    The early-exit hole is only closed when the marker is present; an optional
+    flag lets a hand-run invocation approve a partially executed run.
+    """
+    report = _report_with(
+        tmp_path,
+        """
+        def test_ok():
+            assert True
+        """,
+    )
+    with pytest.raises(SystemExit) as exit_info:
+        check.main([str(report), "--pytest-exit-code", "0"])
+    assert exit_info.value.code == 2
+    assert "--completion-marker" in capsys.readouterr().err
+
+
+# ── The root conftest marker, run for real (job 1044) ──────────────────────
+
+
+@pytest.fixture
+def repo_scratch():
+    """A throwaway package under tests/ so the root conftest.py loads."""
+    import shutil as _shutil
+    import tempfile as _tempfile
+
+    path = pathlib.Path(_tempfile.mkdtemp(prefix="completion-", dir=REPO / "tests"))
+    yield path
+    _shutil.rmtree(path, ignore_errors=True)
+
+
+def _run_marker_case(repo_scratch, body, extra_args=()):
+    """Run real pytest on a fixture inside the repo and return its marker."""
+    (repo_scratch / "test_fixture.py").write_text(textwrap.dedent(body))
+    marker = repo_scratch / "completion.txt"
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            str(repo_scratch / "test_fixture.py"),
+            "-q",
+            *extra_args,
+        ],
+        cwd=REPO,
+        capture_output=True,
+        check=False,
+        env={**os.environ, "PYTEST_COMPLETION_MARKER": str(marker)},
+    )
+    assert marker.is_file(), "the root conftest wrote no marker"
+    values = {
+        key: int(value)
+        for key, _, value in (
+            line.partition("=") for line in marker.read_text().splitlines()
+        )
+    }
+    return values
+
+
+def test_conftest_marker_counts_a_complete_run(repo_scratch):
+    """The marker's counts come from the real hooks, not a hand-written file."""
+    values = _run_marker_case(
+        repo_scratch,
+        """
+        def test_a():
+            assert True
+
+        def test_b():
+            assert True
+        """,
+    )
+    assert values["collected"] == 2
+    assert values["reported"] == 2
+
+
+def test_conftest_marker_sees_an_early_exit_with_status_zero(repo_scratch):
+    """The defect the marker exists for, reproduced through the real hooks."""
+    values = _run_marker_case(
+        repo_scratch,
+        """
+        import pytest
+
+        def test_one():
+            assert True
+
+        def test_two():
+            pytest.exit("deliberate stop", returncode=0)
+
+        def test_three():
+            assert False, "would fail if run"
+        """,
+    )
+    assert values["collected"] == 3
+    assert values["reported"] == 1
+    assert values["reported"] < values["collected"]
+
+
+def test_conftest_marker_counts_setup_skips(repo_scratch):
+    """A skipped test ran (and reported); it must not look unexecuted."""
+    values = _run_marker_case(
+        repo_scratch,
+        """
+        import pytest
+
+        @pytest.mark.skip(reason="skipped on purpose")
+        def test_skipped():
+            assert False
+
+        def test_runs():
+            assert True
+        """,
+    )
+    assert values["collected"] == 2
+    assert values["reported"] == 2
+
+
+def test_conftest_marker_ignores_deselected_tests(repo_scratch):
+    """The collection hook is trylast, so -k filtering happens before counting."""
+    values = _run_marker_case(
+        repo_scratch,
+        """
+        def test_keep_one():
+            assert True
+
+        def test_keep_two():
+            assert True
+
+        def test_drop_me():
+            assert True
+        """,
+        extra_args=("-k", "keep"),
+    )
+    assert values["collected"] == 2
+    assert values["reported"] == 2
