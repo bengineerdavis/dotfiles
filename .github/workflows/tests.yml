@@ -114,8 +114,20 @@ jobs:
       # without it ansible-lint tries to install from Galaxy and the
       # syntax-check stage reports load failures that are network noise rather
       # than findings.
+      # `--with-executables-from ansible-core` is not optional: uv exposes only
+      # the requested package's entry points by default, so `ansible-galaxy`
+      # would be absent and the collection install below would fail.
       - name: Install ansible-lint for the payload gate
-        run: uv tool install "ansible-lint==26.11.0"
+        run: uv tool install --with-executables-from ansible-core "ansible-lint==26.11.0"
+
+      # `--offline` suppresses Galaxy installs, so the collections must already
+      # be here. Without this step `syntax-check` cannot resolve
+      # `community.general.homebrew_cask` and reports it as a fatal
+      # unknown-module — measured 2026-12-12 on this workflow's first real
+      # lint run. A developer machine never sees it, because mise's ansible
+      # bundle ships the collections.
+      - name: Install the pinned Ansible collections
+        run: ansible-galaxy collection install -r home/dotfiles/requirements.yml
 
       - name: Lint changed Ansible files
         run: |

@@ -6,7 +6,7 @@
 # parent-driven fleet run and a standalone `run-role.sh` run.
 #
 # THE KEY RULE (2026-11-04, correcting decision-1's original clause): a
-# machine key is its `ansible_hostname`, and only where that hostname passes
+# machine key is its `hostname` fact, and only where that hostname passes
 # spec.md § Data's string test — "could I have found or used this without
 # being part of a company?" A default OS hostname (pop-os) passes: anyone's
 # box could be called that. A hardware serial does not: it traces to one
@@ -29,7 +29,7 @@ provisioning:
       inference: openrouter
       worker_model: openrouter/z-ai/glm-5.3-flash
 machines:
-  # Keyed by ansible_hostname, per the key rule above.
+  # Keyed by the `hostname` fact, per the key rule above.
   pop-os:
     provisioning:
       # Inherits every shared answer above. An entry here documents that the
