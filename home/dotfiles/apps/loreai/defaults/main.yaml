@@ -26,7 +26,7 @@ loreai_release_tag: latest
 
 # Must be on PATH. files/zsh/path.zsh prepends it (self-guarding), and
 # ~/.local/bin is already on PATH via dot_zshrc on this fleet.
-loreai_install_dir: "{{ ansible_env.HOME }}/.local/bin"
+loreai_install_dir: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
 
 # ── Per-machine answers ──────────────────────────────────────────────────────
 # First install asks the operator (tasks/prompts.yaml, the FIRST thing
@@ -37,7 +37,7 @@ loreai_install_dir: "{{ ansible_env.HOME }}/.local/bin"
 # -e loreai_inference=openrouter|local|none (plus -e loreai_worker_model=
 # to override the model default), or the run fails fast before changing
 # anything.
-loreai_config_dir: "{{ ansible_env.HOME }}/.config/loreai"
+loreai_config_dir: "{{ ansible_facts['env']['HOME'] }}/.config/loreai"
 loreai_env_file: "{{ loreai_config_dir }}/env.zsh"
 
 # Machine tier for hosts whose hostname cannot be committed (spec.md § Data's
@@ -59,12 +59,12 @@ loreai_gateway_label: "ai.withlore.gateway"
 # install path or a machine-specific Homebrew prefix. Verified 2026-10-27:
 # this exact minimal PATH resolves the OpenRouter key and runs `op`.
 loreai_service_path: >-
-  {{ ansible_env.HOME }}/.local/bin:{{ ansible_env.HOME }}/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-loreai_logs_dir: "{{ ansible_env.HOME }}/.local/state/lore"
+  {{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['HOME'] }}/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+loreai_logs_dir: "{{ ansible_facts['env']['HOME'] }}/.local/state/lore"
 loreai_plist_path: >-
-  {{ ansible_env.HOME }}/Library/LaunchAgents/{{ loreai_gateway_label }}.plist
+  {{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/{{ loreai_gateway_label }}.plist
 loreai_unit_path: >-
-  {{ ansible_env.HOME }}/.config/systemd/user/lore-gateway.service
+  {{ ansible_facts['env']['HOME'] }}/.config/systemd/user/lore-gateway.service
 
 # Defaults for the prompts. Telemetry ON matches the author ruling of
 # 2026-10-21 (production builds send privacy-filtered operational telemetry
@@ -135,16 +135,16 @@ loreai_worker_model_local_candidates:
 # persistent routing config. Detection mirrors lore's own: a CLI on PATH;
 # codex also counts an existing ~/.codex/config.toml (Codex Desktop has no
 # CLI). opencode is NOT here — chezmoi owns opencode.jsonc on this fleet, so
-# its extension is the config fragment the chezmoi template merges
-# (files/opencode/lore-plugin.jsonc) plus the package installed by
-# tasks/agents/opencode.yaml.
+# its extension is the config fragment the chezmoi template merges from this
+# topic's contribs/opencode.config.json while the topic state is enabled,
+# plus the package installed by tasks/agents/opencode.yaml.
 loreai_setup_agents:
   - app: claude-code
     probe: claude
     writes: "~/.claude/settings.json (env.ANTHROPIC_BASE_URL + DISABLE_AUTO_COMPACT)"
   - app: codex
     probe: codex
-    config_fallback: "{{ ansible_env.HOME }}/.codex/config.toml"
+    config_fallback: "{{ ansible_facts['env']['HOME'] }}/.codex/config.toml"
     writes: "~/.codex/config.toml (lore_http provider + auto-compact off)"
   - app: pi
     probe: pi
@@ -153,8 +153,23 @@ loreai_setup_agents:
     probe: hermes
     writes: "~/.hermes/.env (OPENAI_BASE_URL + HERMES_INFERENCE_PROVIDER=custom)"
 
+# OpenCode integration artifacts. Measured on opencode v2.2.5 (2026-12-16):
+# `opencode plugin add @loreai/opencode` installs the package under
+# <cache>/opencode/npm/@loreai/opencode@latest/ and writes the legacy
+# opencode.json registration; `plugin remove` removes only that config entry
+# and leaves the package cache behind. The chezmoi opencode.jsonc is the
+# winning config and drops the topic's contribution when its state is absent.
+loreai_opencode_cache_root: >-
+  {{ ansible_facts['env'].get('XDG_CACHE_HOME') | default(ansible_facts['env']['HOME'] ~ '/.cache', true) }}
+loreai_opencode_plugin_cache: >-
+  {{ loreai_opencode_cache_root }}/opencode/npm/@loreai
+loreai_opencode_config_root: >-
+  {{ ansible_facts['env'].get('XDG_CONFIG_HOME') | default(ansible_facts['env']['HOME'] ~ '/.config', true) }}
+loreai_opencode_legacy_config: >-
+  {{ loreai_opencode_config_root }}/opencode/opencode.json
+
 # Runtime state remove.yaml preserves (the memory database is the whole
 # point of the tool; mirrors `lore uninstall`'s default of keeping data):
 loreai_preserved_dirs:
-  - "{{ ansible_env.HOME }}/.local/share/lore"   # lore.db, logs, gateway state
-  - "{{ ansible_env.HOME }}/.lore"               # release channel + update metadata
+  - "{{ ansible_facts['env']['HOME'] }}/.local/share/lore"   # lore.db, logs, gateway state
+  - "{{ ansible_facts['env']['HOME'] }}/.lore"               # release channel + update metadata

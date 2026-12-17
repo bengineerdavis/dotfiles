@@ -101,12 +101,13 @@ opencode is the exception because chezmoi owns its config here — and when
 both `opencode.json` and `.jsonc` exist the `.jsonc` wins, so
 `lore setup opencode`'s writes would be shadowed. The template
 (`dot_config/opencode/opencode.jsonc.tmpl`) deep-merges this topic's
-`files/opencode/lore-plugin.jsonc` behind a stat guard, ahead of the model
-overrides. It captures setup's plugin, gateway baseURL, and disabled
-auto-compaction. The fragment mirrors setup's complete provider set; it does
-not redirect Ollama, which setup does not declare. Review that set on each
-upgrade: `tests/loreai/test_opencode_setup_parity.py` runs the real command in
-an isolated HOME and fails when its complete output drifts from the fragment.
+`contribs/opencode.config.json` while the topic's combined state is enabled,
+ahead of the model overrides. It captures setup's plugin, gateway baseURL, and
+disabled auto-compaction. The fragment mirrors setup's complete provider set;
+it does not redirect Ollama, which setup does not declare. Review that set on
+each upgrade: `tests/loreai/test_opencode_setup_parity.py` runs the real
+command in an isolated HOME and fails when its complete output drifts from the
+fragment.
 
 Registration is not the whole story (measured 2026-10-27): the shared server's
 auto-install can wedge for hours, and the loader rejects pre-v2 plugin exports.
@@ -116,17 +117,22 @@ It reads the structured `/api/plugin` response: an active package row proves
 the loader accepted the module; a failed row names its rejection. Unknown,
 malformed, or unavailable responses never count as loading. A wedged install
 fails the run with the fix commands; an upstream loader rejection raises red
-without blocking the run. Removing the topic directory removes the key on
-the next `chezmoi apply`.
+without blocking the run. Setting the topic state absent makes the template
+skip this contribution on the next `chezmoi apply`.
 
 Ansible installs `@loreai/opencode` with `opencode plugin add` when the
-package is absent; it does not rely on OpenCode's auto-install. Removing the
-topic removes the package with `opencode plugin remove`; its config fragment
-disappears on the next `chezmoi apply` after the topic directory is removed.
+package is absent; it does not rely on OpenCode's auto-install. Teardown
+removes the registration with `opencode plugin remove`, deletes the package
+cache `~/.cache/opencode/npm/@loreai` that `plugin remove` leaves behind
+(measured opencode v2.2.5), drops an empty legacy `opencode.json`, and
+restarts a running opencode service that still reports the plugin. The
+deployed `opencode.jsonc` drops this contribution, including its gateway
+provider routes, when the topic state is absent and `chezmoi apply` runs
+against the disabled state.
 
 ## OpenCode routing and troubleshooting
 
-The provider block in `files/opencode/lore-plugin.jsonc` is the client-side
+The provider block in `contribs/opencode.config.json` is the client-side
 routing contract. It points `openai`, `openai-compatible`, and `openrouter` at
 the same local OpenAI-compatible gateway endpoint:
 
@@ -151,7 +157,7 @@ upstream. The `openrouter` provider therefore sends one extra header:
 X-Lore-Provider: openrouter
 ```
 
-The header is set in `files/opencode/lore-plugin.jsonc` and is the
+The header is set in `contribs/opencode.config.json` and is the
 maintainer-agreed interim workaround (DOT-242.1). It routes exactly those
 stripped requests back to OpenRouter. It is not a general routing control, and
 it does not restore plugin tools or per-project attribution. The V2 plugin port
@@ -394,7 +400,10 @@ agent. Provisioning never spends curator tokens on your behalf.
 
 `--tags remove` runs `lore setup undo <app>` per agent (restores only what
 setup changed), deletes the binary, the per-machine env file, and
-`~/.cache/lore`. It **preserves** `~/.local/share/lore` (the database) and
-`~/.lore` (channel/update metadata) — printed for manual review, the same
-default `lore uninstall` makes. The opencode plugin key disappears from the
-deployed config on the next `chezmoi apply` after the topic is removed.
+`~/.cache/lore`, and removes the opencode registration plus its package cache
+(restarting a running opencode service that still reports the plugin). It
+**preserves** `~/.local/share/lore` (the database) and `~/.lore`
+(channel/update metadata) — printed loudly with the `rm -rf` command, the same
+default `lore uninstall` makes. The contribution's plugin key and gateway
+routes disappear from the deployed config on the next `chezmoi apply` after
+the topic state is absent.
