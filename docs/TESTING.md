@@ -119,3 +119,62 @@ arbitrary generated code.
 Properties and fuzzing do not replace the mutation check above. Break the code
 and watch the property go red, the same as any other test.
 
+
+## The suite baseline and known failures
+
+`scripts/check_suite_baseline.py` carries the one baseline: `EXPECTED_FAILURES`,
+a set of exact node IDs that fail on a clean checkout. `AGENTS.md` § Known
+failures points here instead of keeping a second list.
+
+The gate reads the captured log from `.github/workflows/tests.yml`:
+
+- every `FAILED` or `ERROR` node ID not in `EXPECTED_FAILURES` fails the run;
+- an `EXPECTED_FAILURES` entry that did not fail is reported as stale —
+  nonfatal, deliberately: a baseline too generous is a lesser fault than a gate
+  nobody can run;
+- a log with no pytest summary line is unknown, not green;
+- `ERROR` outcomes are parsed too: a collection or fixture error does not appear
+  in the summary's "N failed" count.
+
+Entries carry the parser's truncation where a parametrize id contains spaces
+(`OUTCOME_LINE` captures `\S+`), so
+`test_rule_survives_redistillation[requires_map undefined skips removal]` is
+stored as `...test_rule_survives_redistillation[requires_map`. That truncated
+form is what CI compares against.
+
+Local-only failures must not enter the baseline: they would blind the gate on a
+machine where the cause is fixed. Measured 2026-11:
+
+- `claude_credentials` profile tests when the host lacks the PATH/zsh they pin.
+  The profile tests run the real shell fragment under bash; the fragment lives
+  under `files/zsh/` because zsh sources it, but it declares
+  `shellcheck shell=bash` and uses no zsh-only construct, so no zsh interpreter
+  is needed to test or run it. Shell scripts here are bash; CI does not install
+  zsh.
+- `pii_redactor` tests when a stale deployed `~/bin/pii-redactor` shadows repo
+  source — fix with `chezmoi apply ~/bin/pii-redactor`.
+- the `tests/guards` antigravity check (DOT-401).
+
+Keep the local loop cheap without adding `--ignore`: DOT-73 fixed the old
+clipped and restart_stale failures, and ignoring a directory would hide a real
+regression beside a known failure. Use the fast loop in `AGENTS.md` § Commands.
+
+Two environment traps, measured:
+
+- without `pyyaml`, `tests/policy` drops from 22 tests to 15 passed / 1 skipped,
+  and the skipped module is the one asserting the policy layers grant no
+  permissions — the check that matters most is the one that disappears quietest;
+- the `llm-ctx` half of `tests/policy/test_logging_guards.py` needs
+  `--with llm --with files-to-prompt` on top, because it imports the script and
+  the script declares those. Without them five tests SKIP quietly, and they are
+  the ones proving a policy guard relents. Run them deliberately when touching a
+  policy caller:
+
+```bash
+uv run --frozen --group test-llm pytest tests/policy -q
+```
+
+Without `pillow` it is louder but worse: `tests/ollama_evals` produces 53
+collection ERRORS instead of 52 passes, because its `conftest.py` imports the
+eval harness, which imports Pillow at module level. An error is not a skip —
+the suite aborts rather than running what it can.
