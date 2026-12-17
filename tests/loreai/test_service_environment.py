@@ -71,7 +71,7 @@ def test_env_file_routes_openai_protocol_to_openrouter():
 def test_service_path_uses_stable_mise_shims():
     defaults = yaml.safe_load((TOPIC / "defaults" / "main.yaml").read_text())
     rendered = JINJA.from_string(defaults["loreai_service_path"]).render(
-        ansible_env={"HOME": "/home/test"}
+        ansible_facts={"env": {"HOME": "/home/test"}}
     )
     assert rendered == (
         "/home/test/.local/bin:/home/test/.local/share/mise/shims:"
