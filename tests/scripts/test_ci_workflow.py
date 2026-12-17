@@ -41,6 +41,30 @@ def test_a_test_job_exists():
     )
 
 
+def test_workflow_dispatch_is_an_entry_point_for_the_branch_sync():
+    """The sync dispatches this workflow on an updated PR head.
+
+    update-branch runs under GITHUB_TOKEN, whose push starts no workflow
+    run. The sync calls workflow_dispatch — the documented exception —
+    and supplies `inputs.base`: a dispatched run has no pull_request
+    payload to read the base SHA from.
+    """
+    workflow = _workflow()
+    on_block = workflow.get("on", workflow.get(True))
+    dispatch = on_block.get("workflow_dispatch")
+    assert dispatch is not None, (
+        "the branch sync dispatches this workflow after updating a PR head; "
+        "without workflow_dispatch it cannot"
+    )
+    assert "base" in (dispatch.get("inputs") or {}), (
+        "a dispatched run has no pull_request payload to read the base SHA from"
+    )
+    runs = _runs(workflow["jobs"]["tests"])
+    assert runs.count("inputs.base") == 2, (
+        "both changed-file lint steps must diff against inputs.base"
+    )
+
+
 def test_the_suite_runs():
     job = _workflow()["jobs"]["tests"]
     assert "pytest tests tools" in _runs(job), (
@@ -162,22 +186,26 @@ def _suite_index(steps):
     )
 
 
-def test_real_zsh_tests_have_a_shell_before_the_suite_runs():
-    """The Ubuntu runner does not provide zsh by default."""
-    steps = _workflow()["jobs"]["tests"]["steps"]
-    suite_index = _suite_index(steps)
-    install_index = next(
-        (
-            index
-            for index, step in enumerate(steps)
-            if "apt-get install" in step.get("run", "")
-        ),
-        None,
-    )
+def test_ci_does_not_install_zsh():
+    """Shell scripts here are bash; CI must not provision zsh.
 
-    assert install_index is not None, "CI must install zsh for the real-shell tests"
-    assert install_index < suite_index
-    assert "zsh" in steps[install_index]["run"]
+    The Claude fragment is bash-authored and runs under bash, so
+    a zsh interpreter is not a test dependency. Installing one in
+    CI would make the suite depend on a shell this repository
+    does not write.
+    """
+    steps = _workflow()["jobs"]["tests"]["steps"]
+
+    offenders = [
+        step.get("name", "") + ": " + step.get("run", "")
+        for step in steps
+        if "zsh" in step.get("run", "")
+    ]
+
+    assert not offenders, (
+        "CI installs or invokes zsh, but every shell script here is bash: "
+        + "; ".join(offenders)
+    )
 
 
 CHEZMOI_SHA256 = "ae01c66b1a6dbf563667c63fbbd9986b3cfa3c98dd266ddee732f63e8af2e9d1"

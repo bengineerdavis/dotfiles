@@ -66,6 +66,10 @@ def test_lore_wrapper_fails_clearly_when_lore_is_absent(claude_environment, tmp_
     result = invoke(claude_environment, "claude-lore", "auth", "status")
 
     assert result.returncode != 0
-    assert "lore CLI is not installed on this machine" in (
-        result.stdout + result.stderr
-    )
+    # Require the message on its own stderr line. A host whose external
+    # `print` echoes the argument in a warning would otherwise satisfy a
+    # substring check while never emitting the wrapper's message.
+    assert any(
+        line.startswith("claude-lore: the lore CLI is not installed on this machine")
+        for line in result.stderr.splitlines()
+    ), result.stdout + result.stderr

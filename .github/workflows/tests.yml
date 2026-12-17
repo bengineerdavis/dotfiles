@@ -13,6 +13,15 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # The branch-sync adapter updates PR heads under github.token, whose push
+  # starts no workflow run. workflow_dispatch is the documented exception and
+  # does start one; it passes the base SHA update-branch merged in.
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base commit SHA to diff changed files against'
+        required: false
+        type: string
 
 # A superseded run tells nobody anything; cancel it and free the runner.
 concurrency:
@@ -71,7 +80,7 @@ jobs:
       - name: Lint changed files
         run: |
           set -euo pipefail
-          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          base="${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}"
           # A base that is not in the clone must fail loudly. `git diff` exiting
           # nonzero here reads as a lint failure, which sends the reader to the
           # wrong cause.
@@ -114,13 +123,25 @@ jobs:
       # without it ansible-lint tries to install from Galaxy and the
       # syntax-check stage reports load failures that are network noise rather
       # than findings.
+      # `--with-executables-from ansible-core` is not optional: uv exposes only
+      # the requested package's entry points by default, so `ansible-galaxy`
+      # would be absent and the collection install below would fail.
       - name: Install ansible-lint for the payload gate
-        run: uv tool install "ansible-lint==26.11.0"
+        run: uv tool install --with-executables-from ansible-core "ansible-lint==26.11.0"
+
+      # `--offline` suppresses Galaxy installs, so the collections must already
+      # be here. Without this step `syntax-check` cannot resolve
+      # `community.general.homebrew_cask` and reports it as a fatal
+      # unknown-module — measured 2026-12-12 on this workflow's first real
+      # lint run. A developer machine never sees it, because mise's ansible
+      # bundle ships the collections.
+      - name: Install the pinned Ansible collections
+        run: ansible-galaxy collection install -r home/dotfiles/requirements.yml
 
       - name: Lint changed Ansible files
         run: |
           set -euo pipefail
-          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          base="${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}"
           if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
             echo "::error::Base commit ${base} is not in this clone; cannot compute the changed-file list."
             exit 1
@@ -156,13 +177,6 @@ jobs:
       # same commit. Bump it with the mise entry, and keep the two in step.
       - name: Install gita for the gita role tests
         run: uv tool install "gita==0.16.8.2"
-
-      # The Claude credential tests execute the real shell fragment. Ubuntu
-      # runners do not provide zsh, so install it before invoking pytest.
-      - name: Install zsh for the real-shell tests
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes zsh
 
       # tests/merge_gates/test_real_managed.py runs bare `chezmoi managed`;
       # the profile-deployment test invokes `chezmoi -S PAYLOAD_ROOT managed`.

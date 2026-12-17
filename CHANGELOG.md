@@ -18,6 +18,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #217 — 2026-12-17
+
+### Fixed
+
+- The branch-sync workflow now dispatches the Tests workflow on the PR head it
+  updates. `update-branch` runs under `GITHUB_TOKEN`, so its push started no
+  workflow run: the PR kept the superseded head's check, and a PR could merge
+  with an unverified tree (a duplicated task id rode in that way on 2026-12-12).
+  After the update lands, the sync dispatches `tests.yml` with
+  `workflow_dispatch` — the documented exception — and passes main's base SHA
+  so the changed-file lint steps keep their diff base.
+
+  This is a local stopgap until `agentic-project-template` ships APT-59; DOT-434
+  tracks adoption.
+
+## PR #205 — 2026-12-17
+
+### Fixed
+
+- The Claude credential tests run their real-shell fragment under bash. The
+  fragment declares `shellcheck shell=bash` and uses no zsh-only construct, so
+  the previous harness — which required a zsh binary on PATH — failed on hosts
+  that have none. CI no longer installs zsh; shell scripts in this repository
+  are bash.
+
 ## PR #215 — 2026-12-15
 
 ### Changed

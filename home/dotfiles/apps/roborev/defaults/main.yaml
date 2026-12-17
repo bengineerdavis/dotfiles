@@ -1,7 +1,7 @@
 # apps/roborev/defaults/main.yaml
 #
 # Overridable per run with -e. Nothing here is machine-specific: every path
-# is resolved on the target (ansible_user_dir, facts), never written out.
+# is resolved on the target from facts, never written out.
 
 # The tap the binary installs from on macOS. Upstream's own tap; it tracks
 # roborev releases and publishes formula updates from the release checksums.
@@ -26,4 +26,4 @@ roborev_deb_sha256: ""
 
 # Where the fetched .deb is kept between download and install. User-owned:
 # the download needs no privilege, only the apt install does.
-roborev_deb_cache_dir: "{{ ansible_user_dir }}/.cache/roborev"
+roborev_deb_cache_dir: "{{ ansible_facts['user_dir'] }}/.cache/roborev"
