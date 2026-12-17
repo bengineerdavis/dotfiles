@@ -7,7 +7,7 @@
 # API keys belong to their provider's profile, never to every Claude process.
 # An explicitly exported CLAUDE_CONFIG_DIR wins for one-off/CI use.
 
-typeset -g CLAUDE_DIRECT_CONFIG_DIR="$HOME/.claude-direct"
+CLAUDE_DIRECT_CONFIG_DIR="$HOME/.claude-direct"
 export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$CLAUDE_DIRECT_CONFIG_DIR}"
 
 claude() {
