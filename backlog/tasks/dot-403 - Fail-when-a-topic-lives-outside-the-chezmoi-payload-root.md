@@ -1,13 +1,14 @@
 ---
 id: DOT-403
 title: Fail when a topic lives outside the chezmoi payload root
-status: To Do
+status: Done
 created_date: 2026-11-25 04:50
 orchestration:
   status_key: inprogress
   lease_owner: opencode
   lease_expires_at: '2026-12-09T18:40:28.545606Z'
   version: 1
+updated_date: 2026-12-17 15:56
 ---
 
 ## Description
@@ -40,11 +41,11 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A test asserts every `topic.yml` under the repository sits beneath the directory named by `.chezmoiroot`
-- [ ] #2 The failure message names the offending path and the resolved payload root
-- [ ] #3 The payload root is read from `.chezmoiroot`, never hardcoded
-- [ ] #4 The test asserts it found a non-empty set of topics, so a broken glob cannot read as success
-- [ ] #5 The test was seen to fail by moving one topic's `topic.yml` outside the root, with the mutation recorded in a `Mutation:` trailer
+- [x] #1 A test asserts every `topic.yml` under the repository sits beneath the directory named by `.chezmoiroot`
+- [x] #2 The failure message names the offending path and the resolved payload root
+- [x] #3 The payload root is read from `.chezmoiroot`, never hardcoded
+- [x] #4 The test asserts it found a non-empty set of topics, so a broken glob cannot read as success
+- [x] #5 The test was seen to fail by moving one topic's `topic.yml` outside the root, with the mutation recorded in a `Mutation:` trailer
 <!-- AC:END -->
 
 ## Implementation Notes
