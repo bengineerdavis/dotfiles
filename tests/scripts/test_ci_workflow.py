@@ -268,3 +268,53 @@ def test_the_install_step_provides_what_the_later_steps_run():
             "`uv tool run --from pyrefly==<pin>` "
             "so the CI command matches the local mise pin"
         )
+
+
+def test_the_ansible_lint_gate_provisions_its_inputs_before_linting():
+    """The ansible-lint gate installs its collections and pins its env.
+
+    Measured 2026-12-12: the gate's first real run failed with
+    syntax-check[unknown-module] for community.general.homebrew_cask
+    because --offline skips Galaxy installs, and ansible-galaxy was
+    absent until --with-executables-from ansible-core was added.
+    Roborev job 875: pinning ansible-lint alone lets ansible-core,
+    ansible-compat and yamllint float.
+    """
+    steps = _workflow()["jobs"]["tests"]["steps"]
+
+    def index_of(needle: str) -> int | None:
+        for i, step in enumerate(steps):
+            if needle in step.get("run", ""):
+                return i
+        return None
+
+    install_lint = index_of("ansible-lint==26.11.0")
+    install_collections = index_of(
+        "ansible-galaxy collection install -r home/dotfiles/requirements.yml"
+    )
+    lint = index_of("ansible-lint --offline")
+
+    assert install_lint is not None, "no ansible-lint install step"
+    assert install_collections is not None, (
+        "the gate never installs the requirements.yml collections; --offline "
+        "then reports collection modules as unknown-module"
+    )
+    assert lint is not None, "no ansible-lint run step"
+    assert install_lint < install_collections < lint, (
+        "install ansible-lint, then the collections, then lint"
+    )
+
+    install_run = steps[install_lint]["run"]
+    assert "--with-executables-from ansible-core" in install_run, (
+        "ansible-galaxy is not exposed without it"
+    )
+    assert "--constraints .github/ansible-lint-constraints.txt" in install_run, (
+        "ansible-lint alone floats ansible-core and ansible-compat"
+    )
+    assert "--python 3.14" in install_run, "the gate's interpreter must be pinned"
+
+    constraints = (REPO / ".github" / "ansible-lint-constraints.txt").read_text(
+        encoding="utf-8"
+    )
+    for name in ("ansible-lint==", "ansible-core==", "ansible-compat==", "yamllint=="):
+        assert name in constraints, f"constraints file does not pin {name}"

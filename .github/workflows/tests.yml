@@ -108,16 +108,19 @@ jobs:
       # Ansible lint, over the payload files this change touches.
       #
       # Same shape as the ruff step above and for the same reason: the tree
-      # carries 49 pre-existing findings after the convention skips in
-      # `home/dotfiles/.ansible-lint`, so a whole-tree gate would be red on
-      # arrival and teach everyone to ignore it.
+      # carries 49 pre-existing findings after the convention skips in the
+      # repo-root `.ansible-lint`, so a whole-tree gate would be red on arrival
+      # and teach everyone to ignore it.
       #
-      # The version is pinned hard. mise's `pipx:ansible` bundles ansible-lint
-      # through `--with ansible-lint` with no version of its own, so the local
-      # hook floats while this gate does not. That asymmetry is deliberate: a
+      # The version is pinned hard, and the whole resolved environment with
+      # it: `.github/ansible-lint-constraints.txt` pins ansible-core,
+      # ansible-compat, yamllint and the rest. Pinning ansible-lint alone still
+      # lets a new ansible-core change lint results for an unchanged commit
+      # (roborev job 875). `--python 3.14` pins the interpreter too. mise's
+      # `pipx:ansible` bundles ansible-lint with no version of its own, so the
+      # local hook floats while this gate does not — deliberate, because a
       # floating tool in a gate means a green commit and a red re-run of the
-      # same commit. When mise's bundle moves far enough that the two disagree,
-      # this pin is what makes the disagreement visible.
+      # same commit.
       #
       # `--offline` is deliberate: CI cannot reach this repo's collections, and
       # without it ansible-lint tries to install from Galaxy and the
@@ -127,7 +130,11 @@ jobs:
       # the requested package's entry points by default, so `ansible-galaxy`
       # would be absent and the collection install below would fail.
       - name: Install ansible-lint for the payload gate
-        run: uv tool install --with-executables-from ansible-core "ansible-lint==26.11.0"
+        run: |
+          uv tool install --python 3.14 \
+            --with-executables-from ansible-core \
+            --constraints .github/ansible-lint-constraints.txt \
+            "ansible-lint==26.11.0"
 
       # `--offline` suppresses Galaxy installs, so the collections must already
       # be here. Without this step `syntax-check` cannot resolve
