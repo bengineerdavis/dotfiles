@@ -4,8 +4,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 SCRIPT = Path(__file__).parents[2] / "scripts" / "sync-pr-branches.py"
 REPO = "owner/project"
+BRANCH_SYNC_WORKFLOW = (
+    Path(__file__).parents[2] / ".github" / "workflows" / "branch-sync.yml"
+)
 
 
 def run_pulse(
@@ -14,6 +19,9 @@ def run_pulse(
     pages: list[list[dict]] | None = None,
     settings: dict | None = None,
     failures: dict | None = None,
+    hold_heads: list[int] | None = None,
+    dispatch_failure: str | None = None,
+    env_extra: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     fixture = tmp_path / "fixture.json"
     fixture.write_text(
@@ -23,6 +31,8 @@ def run_pulse(
                 "settings": settings
                 or {"allow_update_branch": True, "default_branch": "main"},
                 "failures": failures or {},
+                "hold_heads": hold_heads or [],
+                "dispatch_failure": dispatch_failure or "",
                 "details": {
                     **{
                         f"repos/{REPO}/pulls/{item['number']}": item
@@ -55,6 +65,7 @@ def run_pulse(
         GH_REPOSITORY=REPO,
         BRANCH_SYNC_FIXTURE=str(fixture),
         PATH=f"{tmp_path}:{env['PATH']}",
+        **(env_extra or {}),
     )
     return subprocess.run(
         [sys.executable, str(SCRIPT)],
@@ -74,7 +85,7 @@ def pr(number: int, *, behind: int = 1, fork: bool = False, base: str = "main") 
             "sha": f"head-{number}",
             "repo": {"full_name": "someone/fork" if fork else REPO},
         },
-        "base": {"ref": base},
+        "base": {"ref": base, "sha": f"base-{number}"},
     }
 
 
@@ -92,7 +103,12 @@ def test_only_behind_same_repository_prs_get_expected_head_updates(
         {
             "endpoint": f"repos/{REPO}/pulls/1/update-branch",
             "expected_head_sha": "head-1",
-        }
+        },
+        {
+            "endpoint": f"repos/{REPO}/actions/workflows/tests.yml/dispatches",
+            "ref": "feature-1",
+            "base": "base-1",
+        },
     ]
 
 
@@ -109,6 +125,7 @@ def test_all_pages_are_processed(tmp_path: Path) -> None:
     calls = json.loads((tmp_path / "calls.json").read_text())
     assert [call["endpoint"] for call in calls] == [
         f"repos/{REPO}/pulls/101/update-branch",
+        f"repos/{REPO}/actions/workflows/tests.yml/dispatches",
     ]
 
 
@@ -147,4 +164,43 @@ def test_one_conflict_does_not_hide_other_updates_and_fails_the_run(
     assert [call["endpoint"] for call in calls] == [
         f"repos/{REPO}/pulls/1/update-branch",
         f"repos/{REPO}/pulls/2/update-branch",
+        f"repos/{REPO}/actions/workflows/tests.yml/dispatches",
     ]
+
+
+def test_update_that_never_lands_fails_without_dispatching(tmp_path: Path) -> None:
+    result = run_pulse(
+        tmp_path,
+        pages=[[pr(1)]],
+        hold_heads=[1],
+        env_extra={
+            "BRANCH_SYNC_POLL_ATTEMPTS": "2",
+            "BRANCH_SYNC_POLL_SECONDS": "0",
+        },
+    )
+
+    assert result.returncode != 0
+    assert "not observed" in result.stderr
+    calls = json.loads((tmp_path / "calls.json").read_text())
+    assert [call["endpoint"] for call in calls] == [
+        f"repos/{REPO}/pulls/1/update-branch",
+    ]
+
+
+def test_dispatch_failure_fails_the_run(tmp_path: Path) -> None:
+    result = run_pulse(
+        tmp_path,
+        pages=[[pr(1)]],
+        dispatch_failure="workflow access denied",
+    )
+
+    assert result.returncode != 0
+    assert "workflow access denied" in result.stderr
+
+
+def test_branch_sync_workflow_can_dispatch_tests() -> None:
+    """Dispatching Tests from the sync needs actions: write."""
+    workflow = yaml.safe_load(BRANCH_SYNC_WORKFLOW.read_text())
+    assert workflow["permissions"]["actions"] == "write", (
+        "the sync dispatches Tests after update-branch, which needs actions: write"
+    )
