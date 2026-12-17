@@ -101,7 +101,7 @@
     state: absent
   loop:
     - "{{ loreai_config_dir }}"
-    - "{{ ansible_env.HOME }}/.cache/lore"
+    - "{{ ansible_facts['env']['HOME'] }}/.cache/lore"
 
 - name: "loreai: name what is preserved, and the opencode note"
   ansible.builtin.debug:

@@ -114,7 +114,7 @@
       #   - Your edits may be ignored if they don’t match what the tasks expect.
       # -------------------------------------------------------------------
       preset: nerd-font-symbols   # Name of the Starship preset used.
-      last_updated: "{{ ansible_date_time.iso8601 }}"  # When starship.toml was generated.
+      last_updated: "{{ ansible_facts['date_time']['iso8601'] }}"  # When starship.toml was generated.
   when:
     - ansible_facts['system'] == "Darwin"
     - not repo_starship.stat.exists
