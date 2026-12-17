@@ -8,9 +8,11 @@ labels:
 - teardown
 priority: high
 orchestration:
-  status_key: todo
-  version: 4
-updated_date: 2026-10-30 15:10
+  status_key: inprogress
+  version: 5
+  lease_owner: opencode-dot-280-lifecycle
+  lease_expires_at: '2026-12-17T06:38:14.604484Z'
+updated_date: 2026-12-17 05:38
 ---
 
 ## Description
@@ -34,8 +36,8 @@ Author ruling 2026-10-29: drop whisperx for now on the Mac and Linux machine ins
 2026-10-30: committed agent/mise-remove-whisperx as 58442eb (four files: managed config, retirement lifecycle, real-Ansible temporary-stub tests, changelog). ruff, format, Pyrefly, documentation links, queue integrity and commit proportionality hooks passed. No live uninstall or chezmoi apply was run; the removal takes effect on each machine only after review, merge and the approved upgrade.
 2026-10-30: final full suite against the committed branch: 1216 passed, 6 skipped, 8 deselected in 289.08s; skillet validate passed. Final focused run: 3 passed. PR handoff at .worktrees/mise-remove-whisperx/.review-artifacts/pr-body.md. No live uninstall or apply performed.
 2026-12-15: criterion #1 landed via PR #214 (squash b539a35c). The prior implementation (agent/mise-remove-whisperx, 58442eb) was reaped with its branch after the DOT-286 30-day window, so the PR redid only the config-entry drop — the three config-parsing suites pass, nothing else touched. No live uninstall was performed; deployed configs keep the line until the next approved chezmoi apply. #2/#3 remain.
+2026-12-16: the Linux session (opencode-dot-280-lifecycle) has claimed this task and is landing agent/mise-remove-whisperx (criteria #2 and #3): comment corrections pushed to the branch, PR opened, merge and bookkeeping handled from this machine. The Mac session that authored the branch can close gracefully - no further pushes to the branch and no duplicate PR needed; coordination continues through this task record and the PR.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
@@ -102,5 +104,19 @@ from_status: inprogress
 to_status: todo
 ```
 Criterion #1 landed via PR #214 (squash b539a35c); releasing the lease — #2/#3 lifecycle uninstall remains queued
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-e78542494a2149ba9a4137f0c4cf8c99
+type: claim_task
+actor: opencode-dot-280-lifecycle
+timestamp: '2026-12-17T05:38:14.604536Z'
+result: succeeded
+task_id: DOT-280
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
