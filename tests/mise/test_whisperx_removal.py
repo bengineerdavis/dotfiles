@@ -18,6 +18,7 @@ import pytest
 from payload_seam import PAYLOAD_ROOT
 
 ROLE = PAYLOAD_ROOT / "dotfiles" / "apps" / "mise"
+DOTFILES = ROLE.parent.parent  # home/dotfiles: its ansible.cfg sets the roles path
 CONFIG = ROLE / "files" / "config.toml"
 ANSIBLE = shutil.which("ansible-playbook") or ""
 pytestmark = pytest.mark.skipif(not ANSIBLE, reason="ansible-playbook not on PATH")
@@ -110,3 +111,32 @@ def test_missing_whisperx_relents_without_a_change(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     assert remaining == original
     assert "changed=0" in result.stdout
+
+
+def test_upgrade_tag_selection_reaches_the_retire_tasks():
+    # The stub-backed tests above import remove.yaml directly, so they
+    # never exercise the role router: a tag regression that drops the
+    # retirement from --tags upgrade would stay green. The --list-tasks
+    # run below is static: it pins the selection without executing
+    # anything.
+    result = subprocess.run(
+        [
+            ANSIBLE,
+            "-i",
+            "localhost,",
+            str(ROLE / "playbook.yaml"),
+            "--tags",
+            "upgrade",
+            "--list-tasks",
+        ],
+        cwd=DOTFILES,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    listed = result.stdout
+    assert "Retire: check for topic-managed whisperx installs" in listed
+    assert "Retire: uninstall whisperx without touching shared ffmpeg" in listed
+    assert "uninstall ffmpeg" not in listed
