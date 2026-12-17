@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import subprocess
 
 import pytest
 
@@ -138,3 +139,89 @@ def test_the_escape_hatch_needs_a_reason(m):
         m.verdict(msg("word " * 300 + "\n\nProportionality:"), changed_lines=5)[0]
         is False
     )
+
+
+# ── measuring a real staged change ───────────────────────────────────────────
+#
+# The budget maths above is tested against a number passed in by hand. That is
+# how a real defect survived: `staged_lines()` read `git diff --cached
+# --numstat`, which reports a pure rename as "0 0", so a 607-line topic moved
+# wholesale was budgeted as a one-line fix. These tests stage actual changes in
+# a throwaway repository, so the seam that broke is the one under test.
+
+
+def _git(repo: pathlib.Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
+
+
+def _write(repo: pathlib.Path, name: str, lines: int) -> None:
+    (repo / name).write_text(
+        "".join(f"line {i}\n" for i in range(lines)), encoding="utf-8"
+    )
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """A throwaway repository, so `staged_lines()` reads a real index."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "test@example.com")
+    _git(tmp_path, "config", "user.name", "Test")
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+def test_staged_lines_counts_a_pure_rename_by_its_size(m, repo):
+    """Without the fix this reads 0 and the move earns a one-line budget."""
+    _write(repo, "big.txt", 607)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+
+    _git(repo, "mv", "big.txt", "moved.txt")
+
+    assert m.staged_lines() == 607
+
+
+def test_staged_lines_counts_a_rename_that_also_carries_an_edit(m, repo):
+    """The moved file, not the edit alone, sets the size. Counting both would
+    charge the whole file twice.
+    """
+    _write(repo, "big.txt", 100)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+
+    _git(repo, "mv", "big.txt", "moved.txt")
+    with (repo / "moved.txt").open("a", encoding="utf-8") as fh:
+        fh.write("one\ntwo\nthree\n")
+    _git(repo, "add", "-A")
+
+    assert m.staged_lines() == 103
+
+
+def test_staged_lines_counts_an_ordinary_edit_at_its_delta(m, repo):
+    """The rename treatment must not leak onto a normal edit: a five-line
+    change to a hundred-line file is five lines, not a hundred.
+    """
+    _write(repo, "plain.txt", 100)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+
+    with (repo / "plain.txt").open("a", encoding="utf-8") as fh:
+        fh.write("one\ntwo\nthree\nfour\nfive\n")
+    _git(repo, "add", "-A")
+
+    assert m.staged_lines() == 5
+
+
+def test_staged_lines_adds_a_rename_to_an_unrelated_edit(m, repo):
+    """The mixed shape a real commit has: one file moved, one edited."""
+    _write(repo, "big.txt", 100)
+    _write(repo, "other.txt", 50)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+
+    _git(repo, "mv", "big.txt", "moved.txt")
+    with (repo / "other.txt").open("a", encoding="utf-8") as fh:
+        fh.write("one\ntwo\nthree\nfour\nfive\n")
+    _git(repo, "add", "-A")
+
+    assert m.staged_lines() == 105
