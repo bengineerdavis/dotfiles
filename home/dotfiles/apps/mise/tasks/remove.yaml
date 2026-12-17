@@ -1,6 +1,8 @@
 # apps/mise/tasks/remove.yaml
-# Teardown for state this topic creates. Runs only under --tags remove
-# (main.yaml tags it [remove, never], so a normal provision run skips it).
+# Teardown for state this topic creates. main.yaml tags the import
+# [remove, never], so a normal provision run skips this file; a task may add
+# its own tags to opt into other runs - the whisperx retirement below also
+# fires under --tags upgrade.
 #
 # Doctrine: anything created in bootstrap/prerequisites/install/upgrade needs a
 # matching teardown here. See docs/TOPICS.md.
@@ -9,7 +11,7 @@
 # Two independent conditions must BOTH hold before ffmpeg is uninstalled:
 #
 #   1. mise_remove_ffmpeg is true. Off by default — several mise-managed tools
-#      (yt-dlp, whisperx, piper-tts) also use ffmpeg, so a shared codec
+#      (yt-dlp, piper-tts) also use ffmpeg, so a shared codec
 #      toolchain is the kind of thing a machine may want kept regardless.
 #   2. No OTHER topic declares ffmpeg in its topic_requires. requires_map is the
 #      reverse dependency index built by the parent playbook; consulting it is
@@ -19,6 +21,23 @@
 # apps/mise/playbook.yaml directly, skipping the parent's pre_tasks). Defaulting
 # it to {} makes the check fail SAFE: with no index to prove ffmpeg is
 # unshared, the removal is skipped rather than assumed harmless.
+# whisperx was retired from the managed toolset on 2026-10-29; PR #214 removed
+# the managed entry, so no install step can reintroduce it. These tasks fire
+# under --tags upgrade and --tags remove runs - tag selection decides when,
+# not this file's position in main.yaml (remove.yaml imports after
+# install.yaml).
+- name: "Retire: check for topic-managed whisperx installs"
+  ansible.builtin.command: mise ls --installed pipx:whisperx
+  register: mise_whisperx_installed
+  changed_when: false
+  failed_when: false
+  tags: [upgrade]
+
+- name: "Retire: uninstall whisperx without touching shared ffmpeg"
+  ansible.builtin.command: mise uninstall --all pipx:whisperx
+  when: mise_whisperx_installed.stdout | trim | length > 0
+  tags: [upgrade]
+
 - name: "Remove: find other topics that require ffmpeg"
   ansible.builtin.set_fact:
     mise_ffmpeg_consumers: >-
