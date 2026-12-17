@@ -50,12 +50,12 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A reference note states that mise resolves the home directory from the passwd entry, ignoring `HOME` and `XDG_*`
-- [ ] #2 The note cites the measured command that demonstrates it
-- [ ] #3 The note names the safe isolations — a scratch project with its own `mise.toml`, or a container — and says a fake home is not one
-- [ ] #4 The note records that an `os = [...]` scope survives `mise use` rewriting the entry
-- [ ] #5 The note links to `docs/PERMISSIONS.md` for the sandbox argument instead of restating it
-- [ ] #6 The doc it lands in is reachable from AGENTS.md § Conventions, per `tests/docs/test_conventions_referenced.py`
+- [x] #1 A reference note states that mise resolves the home directory from the passwd entry, ignoring `HOME` and `XDG_*`
+- [x] #2 The note cites the measured command that demonstrates it
+- [x] #3 The note names the safe isolations — a scratch project with its own `mise.toml`, or a container — and says a fake home is not one
+- [x] #4 The note records that an `os = [...]` scope survives `mise use` rewriting the entry
+- [x] #5 The note links to `docs/PERMISSIONS.md` for the sandbox argument instead of restating it
+- [x] #6 The doc it lands in is reachable from AGENTS.md § Conventions, per `tests/docs/test_conventions_referenced.py`
 <!-- AC:END -->
 
 ## Implementation Notes
