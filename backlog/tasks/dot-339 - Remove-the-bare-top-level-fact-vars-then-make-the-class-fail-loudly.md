@@ -1,7 +1,7 @@
 ---
 id: DOT-339
 title: Remove the bare top-level fact vars, then make the class fail loudly
-status: To Do
+status: Done
 created_date: 2026-11-10 04:56
 labels:
 - ansible
@@ -73,11 +73,11 @@ Measured 2026-11-09: with `inject_facts_as_vars = False`, bare
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No template expression under home/dotfiles/ reads a bare injected fact var: a scan for ansible_env, ansible_hostname, ansible_date_time and ansible_user_dir in .yaml, .yml and .j2 files returns no expression hits.
-- [ ] #2 home/dotfiles/ansible.cfg sets inject_facts_as_vars = False, and that setting lands in its own commit so it can be reverted alone.
-- [ ] #3 Magic vars named in the Constraints still work after the flip: a run exercising ansible_check_mode, ansible_run_tags and ansible_python_interpreter reaches them without an undefined-variable error.
-- [ ] #4 Every facts-less code path that read ansible_env has a defined-guard, so a run without gather_facts produces a named message instead of an undefined-variable traceback.
-- [ ] #5 The five prose mentions name the ansible_facts form, so no comment teaches the deprecated one.
+- [x] #1 No template expression under home/dotfiles/ reads a bare injected fact var: a scan for ansible_env, ansible_hostname, ansible_date_time and ansible_user_dir in .yaml, .yml and .j2 files returns no expression hits. Tree-wide ansible-lint: 49 findings, 0 injected-fact (was 85 with 36).
+- [x] #2 home/dotfiles/ansible.cfg sets inject_facts_as_vars = False, and that setting lands in its own commit so it can be reverted alone. Commit 87f6c671 on PR #211.
+- [x] #3 Magic vars named in the Constraints still work after the flip: probed against the deployed ~/dotfiles/ansible.cfg with --check, ansible_check_mode=True and ansible_run_tags=["all"] resolve; ansible_managed and ansible_python_interpreter resolve when set (they are not facts and were never injected).
+- [x] #4 Every facts-less code path that read ansible_env has a defined-guard: registry-answers.yaml opens with an assert naming ansible_facts['env']['HOME'] and ansible_facts['hostname'], verified with ansible_facts: {} to surface the message.
+- [x] #5 The five prose mentions name the ansible_facts form, so no comment teaches the deprecated one.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -117,6 +117,27 @@ documentation, and changing an unrelated scan here would muddy the diff.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
+Merged as PR #211 (`190833e33`) and applied locally on 2026-12-17.
+
+42 references across 19 files migrated; tree-wide ansible-lint went 85 -> 49
+findings with all 36 injected-fact findings gone. The flip lands as its own
+commit (87f6c671). Deployed state verified with the deployed
+`~/dotfiles/ansible.cfg`: a migrated default resolves, a bare `ansible_env`
+fails with "'ansible_env' is undefined", and no DEPRECATION WARNING is emitted.
+
+Also found and fixed while landing: the CI lint step's first real run needed
+the pinned collections installed and `ansible-galaxy` exposed from ansible-core;
+and the prek hook's path stripping was reconciled with main's dash fix (leading
+`./`, first-arg-only strip, no-args tree lint).
+
+Follow-up: DOT-407 (runtime deprecation check per topic).
+
+**Local-state finding (2026-12-17):** the deployed `~/dotfiles` carries 363
+unmanaged files from the pre-roles layout, 48 of them stale `main.yml` files
+shadowing the source `main.yaml` for 16 topics. Pre-existing, not introduced
+here; only `apps/starship/tasks/main.yml` still contains a deprecated fact
+(`ansible_date_time`, gated on Darwin). Cleanup is unowned.
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 
