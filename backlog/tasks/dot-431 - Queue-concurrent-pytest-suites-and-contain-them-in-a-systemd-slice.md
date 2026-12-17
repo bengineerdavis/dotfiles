@@ -4,10 +4,9 @@ title: Queue concurrent pytest suites and contain them in a systemd slice
 status: To Do
 created_date: 2026-12-17 02:51
 orchestration:
-  status_key: inprogress
-  lease_owner: opencode
-  lease_expires_at: '2026-12-17T03:51:22.151747Z'
-  version: 1
+  status_key: todo
+  version: 2
+updated_date: 2026-12-17 02:58
 ---
 
 ## Description
@@ -59,9 +58,8 @@ the retro.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Paused 2026-12-17 for the loreai/opencode topic-removal + VM policy work. WIP uncommitted in .worktrees/backlog-DOT-431: pyproject (pytest-busy/psystemd-slice), uv.lock, busy='always', nested-test opt-out, guard test, docs, changelog fragment, AGENTS comment. Focused tests pass (5 passed); remaining: mutation proofs, full suite, commit, PR.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
@@ -88,5 +86,18 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 fresh worktree .worktrees/backlog-DOT-431; author approved the pytest-busy + pytest-systemd-slice decision 2026-12-16
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-8cdab71fb0bc4e3e923b24102111bf80
+type: release_task
+actor: opencode
+timestamp: '2026-12-17T02:58:29.335950Z'
+result: succeeded
+task_id: DOT-431
+from_status: inprogress
+to_status: todo
+```
+paused for loreai/opencode topic-disable + VM environment work; WIP uncommitted in .worktrees/backlog-DOT-431
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
