@@ -4,6 +4,7 @@ title: Split the Ansible interface into package management (update) and app inst
   and config (setup)
 status: To Do
 created_date: 2026-12-09 16:42
+updated_date: 2026-12-17 05:32
 ---
 
 ## Description
@@ -37,9 +38,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-16 interview, nine decisions settled but held as PROVISIONAL pending research: (1) keep install/upgrade tag names, define semantics; install = create+configure, upgrade = refresh-only; (2) upgrade never creates missing state, reports it; (3) the [install, upgrade] double-tag carve-out complies via fact-gated presence checks (probe once into a fact, gate each task, report absents); (4) four failure classes — optional-client absent skip+report, declined-by-flag skip+report, missing dependency owned elsewhere abort, real error abort; (5) entry points unchanged (update.sh upgrade-only, provision converge, run-role verbs stand); (6) no topic.yml schema field now, structure test instead; (7) mise tools are package management; (8) the uniform six-file layout becomes a documented, test-enforced contract; (9) the probe/classify/report mechanism promotes from dotagents into roles/guards/. Evidence-base ruling from the author: the decision record must cite community-trusted repositories measured at source, NOT style guides (Computacenter, Red Hat CoP excluded from evidence). Research file: ~/.cache/tmp/opencode/research-ansible-repo-evidence.md (repo census); earlier scratch ~/.cache/tmp/opencode/research-ansible-lifecycle-conventions.md stays as background only. DECISION RECORD AND FOLLOW-ON MIGRATION TASKS DEFERRED — the author keeps the current interface for now and returns via the backlog; ADRs to be recorded when the research lands.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
