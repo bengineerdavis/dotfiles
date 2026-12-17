@@ -41,6 +41,30 @@ def test_a_test_job_exists():
     )
 
 
+def test_workflow_dispatch_is_an_entry_point_for_the_branch_sync():
+    """The sync dispatches this workflow on an updated PR head.
+
+    update-branch runs under GITHUB_TOKEN, whose push starts no workflow
+    run. The sync calls workflow_dispatch — the documented exception —
+    and supplies `inputs.base`: a dispatched run has no pull_request
+    payload to read the base SHA from.
+    """
+    workflow = _workflow()
+    on_block = workflow.get("on", workflow.get(True))
+    dispatch = on_block.get("workflow_dispatch")
+    assert dispatch is not None, (
+        "the branch sync dispatches this workflow after updating a PR head; "
+        "without workflow_dispatch it cannot"
+    )
+    assert "base" in (dispatch.get("inputs") or {}), (
+        "a dispatched run has no pull_request payload to read the base SHA from"
+    )
+    runs = _runs(workflow["jobs"]["tests"])
+    assert runs.count("inputs.base") == 2, (
+        "both changed-file lint steps must diff against inputs.base"
+    )
+
+
 def test_the_suite_runs():
     job = _workflow()["jobs"]["tests"]
     assert "pytest tests tools" in _runs(job), (
