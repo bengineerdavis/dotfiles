@@ -1,5 +1,5 @@
 ---
-id: DOT-435
+id: DOT-438
 title: Remove the stale unmanaged ~/dotfiles files that shadow 16 topics' role entries
 status: To Do
 created_date: 2026-12-17 05:35
