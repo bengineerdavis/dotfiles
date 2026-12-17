@@ -2,13 +2,14 @@
 id: DOT-432
 title: Make loreai disable clean for opencode, document topic test classes, and add
   VM environment previews
-status: To Do
+status: In Progress
 created_date: 2026-12-17 02:58
 orchestration:
   status_key: inprogress
   lease_owner: opencode
   lease_expires_at: '2026-12-17T03:59:03.832393Z'
   version: 1
+updated_date: 2026-12-17 05:48
 ---
 
 ## Description
@@ -77,9 +78,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+**Implementation (2026-12-17)** — branch backlog-DOT-432, PR #218. MVP landed: remove.yaml cleans opencode registration/package cache/empty legacy opencode.json, restarts a stale opencode service and verifies it dropped the plugin, fails on real plugin-removal errors, prints preserved Lore paths loudly with rm -rf, and skips lore stop/undo once the binary is gone. Host tests run the real remove.yaml with Python fixture CLIs; both Lima scenarios (loreai alone and loreai+opencode with pinned opencode v2.5.1) passed full molecule test lifecycles. decision-8 + spec/TOPICS/GLOSSARY aligned; follow-ups DOT-435/436/437 queued. Full suite running; PR awaits review.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
