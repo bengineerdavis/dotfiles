@@ -13,6 +13,15 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # The branch-sync adapter updates PR heads under github.token, whose push
+  # starts no workflow run. workflow_dispatch is the documented exception and
+  # does start one; it passes the base SHA update-branch merged in.
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base commit SHA to diff changed files against'
+        required: false
+        type: string
 
 # A superseded run tells nobody anything; cancel it and free the runner.
 concurrency:
@@ -71,7 +80,7 @@ jobs:
       - name: Lint changed files
         run: |
           set -euo pipefail
-          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          base="${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}"
           # A base that is not in the clone must fail loudly. `git diff` exiting
           # nonzero here reads as a lint failure, which sends the reader to the
           # wrong cause.
@@ -132,7 +141,7 @@ jobs:
       - name: Lint changed Ansible files
         run: |
           set -euo pipefail
-          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          base="${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}"
           if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
             echo "::error::Base commit ${base} is not in this clone; cannot compute the changed-file list."
             exit 1
