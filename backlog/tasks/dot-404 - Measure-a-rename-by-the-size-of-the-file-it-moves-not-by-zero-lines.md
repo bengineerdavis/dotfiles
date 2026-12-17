@@ -1,13 +1,14 @@
 ---
 id: DOT-404
 title: Measure a rename by the size of the file it moves, not by zero lines
-status: To Do
+status: Done
 created_date: 2026-11-25 04:50
 orchestration:
   status_key: inprogress
   lease_owner: opencode
   lease_expires_at: '2026-12-09T18:41:30.339354Z'
   version: 1
+updated_date: 2026-12-17 16:06
 ---
 
 ## Description
@@ -46,11 +47,11 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `staged_lines()` counts a renamed file by its size rather than contributing zero
-- [ ] #2 A test stages a real `git mv` in a throwaway repository and asserts the measured line count, rather than passing a number in
-- [ ] #3 A mixed case is covered: one rename plus one edited file budgets as the sum of both
-- [ ] #4 The budget curve and the `Proportionality:` escape are unchanged
-- [ ] #5 The test was seen to fail against the current `--numstat` implementation, with the mutation recorded in a `Mutation:` trailer
+- [x] #1 `staged_lines()` counts a renamed file by its size rather than contributing zero
+- [x] #2 A test stages a real `git mv` in a throwaway repository and asserts the measured line count, rather than passing a number in
+- [x] #3 A mixed case is covered: one rename plus one edited file budgets as the sum of both
+- [x] #4 The budget curve and the `Proportionality:` escape are unchanged
+- [x] #5 The test was seen to fail against the current `--numstat` implementation, with the mutation recorded in a `Mutation:` trailer
 <!-- AC:END -->
 
 ## Implementation Notes
