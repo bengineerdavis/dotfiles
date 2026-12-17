@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Quick pre-commit roborev review of only the staged change.
+
+roborev review --dirty reads the live worktree and appends every untracked
+file (git ls-files --others --exclude-standard), which is not part of this
+commit. Build a detached worktree at HEAD, apply the staged diff there, and
+review that. Skips a host without roborev, an empty staged diff, and an
+unborn HEAD.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# prek sets these for the hook; inherited into a linked worktree they would
+# target the outer checkout's index/tree.
+GIT_ENV_STRIP = ("GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX")
+
+
+def clean_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in GIT_ENV_STRIP}
+
+
+def git(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        env=clean_env(),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def main() -> int:
+    if shutil.which("roborev") is None:
+        return 0
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        return 0
+    if git("rev-parse", "--verify", "--quiet", "HEAD").returncode:
+        return 0
+    tmp = Path(tempfile.mkdtemp(prefix="roborev-commit-"))
+    worktree = tmp / "wt"
+    try:
+        if git("worktree", "add", "--detach", str(worktree), "HEAD").returncode:
+            return 0
+        diff = subprocess.run(
+            ["git", "diff", "--cached", "--binary"],
+            env=clean_env(),
+            capture_output=True,
+            check=False,
+        )
+        if diff.returncode:
+            print("roborev commit gate: git diff --cached failed", file=sys.stderr)
+            return 1
+        applied = subprocess.run(
+            ["git", "-C", str(worktree), "apply", "--index", "-"],
+            input=diff.stdout,
+            env=clean_env(),
+            capture_output=True,
+            check=False,
+        )
+        if applied.returncode:
+            print(applied.stderr.decode("utf-8", "replace").strip(), file=sys.stderr)
+            return 1
+        return subprocess.run(
+            [
+                "roborev",
+                "review",
+                "--dirty",
+                "--wait",
+                "--reasoning",
+                "low",
+                "--min-severity",
+                "high",
+                "--quiet",
+            ],
+            cwd=worktree,
+            env=clean_env(),
+            check=False,
+        ).returncode
+    finally:
+        if worktree.exists():
+            git("worktree", "remove", "--force", str(worktree))
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
