@@ -241,6 +241,12 @@ Before removing an orphan, confirm it is yours: check its mtime against the time
 of your apply, and check `chezmoi managed` — an unmanaged file was created by
 something else and is not yours to delete.
 
+To list everything in `~/dotfiles` that chezmoi does not manage, and the
+`.yml` files that shadow a source `.yaml` (Ansible loads `.yml` before
+`.yaml`), run `scripts/check-deployed-drift.py` — read-only, report only.
+Measured 2026-12-17: 238 unmanaged files, 48 shadows across 16 topics
+(DOT-438).
+
 Measured 2026-11-19: an agent ran `chezmoi apply ~/dotfiles/apps/opencode` from
 a worktree, deploying a branch-only template into the shared tree. Restoring the
 three tracked files from `main` took one command; the orphaned template's

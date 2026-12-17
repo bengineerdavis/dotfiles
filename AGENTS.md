@@ -750,14 +750,9 @@ almost nothing — the `binned_module` fixture skips without `typer`/`questionar
 
 ### Known failures
 
-**This table is stale post-DOT-73 (PR #114): both suites below now pass.**
-The table and `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` move
-together — DOT-314 owns that update as part of `agent/retro-ci-guard`'s rebase.
-Until then, read the table as the pre-#114 baseline, not current behaviour.
-
-Two suites failed on a clean checkout before DOT-73, for reasons outside the
-code. Expect this shape in older baselines, and do not spend a session proving
-they are not yours:
+The enforced list is `EXPECTED_FAILURES` in `scripts/check_suite_baseline.py`
+and the baseline refresh is DOT-314. The suites behind it, and why they can
+fail on a clean checkout:
 
 | Suite                 | Count | Why                                                                                                                                                                                            |
 | --------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -771,11 +766,6 @@ sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
 construct, so no zsh interpreter is needed to test or run it. Shell scripts in
 this repository are bash; CI does not provision zsh.
 
-A full run on the reference host read **12 failed, 1093 passed, 20 skipped**
-pre-#114; measured 2026-11-08 post-#114, the same host reads **zero failed**
-from these suites (1426 passed, 20 skipped) once the `.molecule` scratch trap
-(DOT-310) is cleared. Tracked in DOT-73 (Done) and DOT-314 (baseline refresh).
-
 Two ways to keep this cheap, in order of preference:
 
 ```bash
@@ -786,13 +776,11 @@ uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist workste
 
 `--ignore` is a deliberate choice for a fast loop and a bad habit for a merge
 gate: it would hide a real regression in those two directories. For a merge
-gate, run the full suite and judge the failure list — **until DOT-314 refreshes
-the baseline, an empty failure list is green** (both tabled suites now pass),
-any FAILED or ERROR node outside the table is a regression, and
-expected-but-absent table entries are nonfatal (the baseline script's own
-ruling — a baseline that is too generous is a lesser fault than a gate nobody
-can run). A change is green when the failure LIST matches, not when the count
-does.
+gate, run the full suite and judge the failure list: any FAILED or ERROR node
+outside `EXPECTED_FAILURES` is a regression, and expected-but-absent entries
+are nonfatal (the baseline script's own ruling — a baseline that is too
+generous is a lesser fault than a gate nobody can run). A change is green when
+the failure LIST matches, not when the count does.
 
 **CI applies that rule mechanically.** `.github/workflows/tests.yml` runs the
 full suite on every pull request and every push to `main`, then feeds the
