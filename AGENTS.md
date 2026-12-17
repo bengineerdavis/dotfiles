@@ -735,90 +735,16 @@ almost nothing — the `binned_module` fixture skips without `typer`/`questionar
 
 ### Known failures
 
-**This table is stale post-DOT-73 (PR #114): both suites below now pass.**
-The table and `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` move
-together — DOT-314 owns that update as part of `agent/retro-ci-guard`'s rebase.
-Until then, read the table as the pre-#114 baseline, not current behaviour.
+`scripts/check_suite_baseline.py` `EXPECTED_FAILURES` is the single source for
+the node IDs CI tolerates on a clean checkout. There is no copy of that list in
+this file. CI feeds the captured log to the script: an unexpected `FAILED` or
+`ERROR` rejects the run, an expected-but-absent entry is reported nonfatal, and
+a log with no pytest summary is an unknown result, not a pass. Entries are
+exact node IDs (the parser stops an id at its first space), never directories.
 
-Two suites failed on a clean checkout before DOT-73, for reasons outside the
-code. Expect this shape in older baselines, and do not spend a session proving
-they are not yours:
-
-| Suite                 | Count | Why                                                                                                                                                                                            |
-| --------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/clipped`       | ~10   | Drives the real clipboard through subprocesses; needs a live `wl-copy`/`wl-paste` and a TTY.                                                                                                   |
-| `tests/restart_stale` | 2     | Exercises launchd/systemd role behaviour that the test host does not have.                                                                                                                     |
-| `tests/docs`          | 2     | Only `test_lore_md_rules_survive.py` — trunk red after the 2026-11 `.lore.md` re-distillation rewrites; verified on pristine origin/main 2026-11-19. Owning task refreshes or fixes the guard. |
-
-The `claude_credentials` profile tests run the real shell fragment under bash.
-The fragment is deployed under `files/zsh/` because a zsh interactive session
-sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
-construct, so no zsh interpreter is needed to test or run it. Shell scripts in
-this repository are bash; CI does not provision zsh.
-
-A full run on the reference host read **12 failed, 1093 passed, 20 skipped**
-pre-#114; measured 2026-11-08 post-#114, the same host reads **zero failed**
-from these suites (1426 passed, 20 skipped) once the `.molecule` scratch trap
-(DOT-310) is cleared. Tracked in DOT-73 (Done) and DOT-314 (baseline refresh).
-
-Two ways to keep this cheap, in order of preference:
-
-```bash
-# Preferred: run the suites that can actually pass, in parallel.
-uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal \
-  --ignore=tests/clipped --ignore=tests/restart_stale
-```
-
-`--ignore` is a deliberate choice for a fast loop and a bad habit for a merge
-gate: it would hide a real regression in those two directories. For a merge
-gate, run the full suite and judge the failure list — **until DOT-314 refreshes
-the baseline, an empty failure list is green** (both tabled suites now pass),
-any FAILED or ERROR node outside the table is a regression, and
-expected-but-absent table entries are nonfatal (the baseline script's own
-ruling — a baseline that is too generous is a lesser fault than a gate nobody
-can run). A change is green when the failure LIST matches, not when the count
-does.
-
-**CI applies that rule mechanically.** `.github/workflows/tests.yml` runs the
-full suite on every pull request and every push to `main`, then feeds the
-captured log to `scripts/check_suite_baseline.py`. That script compares the
-failure node IDs against the table above and fails on anything outside it, so a
-count that stays at 12 while one suite is fixed and another regresses is caught.
-It also refuses to pass when the log holds no pytest summary — a run that died
-before reporting has an unknown result, not a green one.
-
-The baseline is a list of exact node IDs, never of directories. An earlier
-version matched `tests/clipped/` as a prefix, so a brand-new regression beside a
-known clipboard failure passed silently — the same silent-pass shape the script
-exists to prevent. `ERROR` outcomes are parsed too: a collection or fixture error
-does not appear in the summary's failed count, so a run reporting "1 passed, 1
-error" was green under a failures-only check.
-
-The workflow lints only the files a change touches. A whole-tree `ruff check`
-reports pre-existing debt the hooks never see, and a gate that is red on arrival
-teaches everyone to ignore it.
-
-Without `pyyaml`, `tests/policy` drops from 22 tests to 15 passed / 1 skipped, and
-the skipped module is the one asserting the policy layers grant no permissions —
-so the check that matters most is the one that disappears quietest.
-
-The `llm-ctx` half of `tests/policy/test_logging_guards.py` needs `--with llm --with files-to-prompt` on top, because it imports the script and the script
-declares those. Without them those five tests SKIP — quietly, and they are the
-ones proving a policy guard relents. They are left out of the command above
-because those two pull 34 transitive packages onto every run, which is a real
-cost against a suite already too slow to run per change. Run them deliberately
-when touching a policy caller:
-
-```bash
-uv run --frozen --group test-llm pytest tests/policy -q
-```
-
-Without `pillow` it is louder but worse: `tests/ollama_evals` produces 53 collection
-ERRORS instead of 52 passes, because its `conftest.py` imports the eval harness,
-which imports Pillow at module level. An error is not a skip — the suite aborts
-rather than running what it can. That the documented command omitted `pillow` for
-as long as it did is the argument for running the command as written now and then,
-rather than the one in your shell history.
+A change is green when the failure list matches, not when the count does. The
+environment traps, the fast-loop advice and the baseline's history live in
+`docs/TESTING.md` — read it before treating a failure as pre-existing.
 
 ## Commits
 
