@@ -93,10 +93,26 @@ def node_id(case: ET.Element) -> str:
     path = case.get("file")
     name = case.get("name")
     classname = case.get("classname")
-    if not path or not name or not classname:
+    if not path or not name:
         raise ReportError(
-            "a testcase has no file/name/classname attribute, so it cannot be "
-            "identified. Run pytest with -o junit_family=xunit1."
+            "a testcase has no file/name attribute, so it cannot be identified. "
+            "Run pytest with -o junit_family=xunit1."
+        )
+    if classname is None:
+        raise ReportError(
+            "a testcase has no classname attribute, so it cannot be identified. "
+            "Run pytest with -o junit_family=xunit1."
+        )
+    if classname == "":
+        # An EMPTY classname is how pytest reports a collection error — a real
+        # test always carries its module path there. Measured with 9.1.1: a
+        # syntax error produced classname="" with name="test_broken". Blaming
+        # the junit family sent maintainers to the wrong cause, because the
+        # workflow already used that family.
+        raise ReportError(
+            f"{path} could not be collected, so its tests never ran. Fix the "
+            "collection error in the pytest output above; a file that does not "
+            "import is not a passing file."
         )
     module = path.removesuffix(".py").replace("/", ".")
     if classname == module:
@@ -163,6 +179,41 @@ def failure_events(root: ET.Element) -> int:
     )
 
 
+def _marker_problem(path: Path) -> str | None:
+    """Explain why the completion marker does not prove a finished run.
+
+    `pytest_sessionfinish` fires on `pytest.exit()` too and records
+    exitstatus=0, so the marker is only evidence when collected equals
+    reported — a session that stopped early collected more items than it
+    reported outcomes for (measured 2026-12-02: 3 collected, 1 reported).
+    """
+    if not path.is_file():
+        return (
+            f"{path} does not exist, so the session never finished. An early stop "
+            "writes a well-formed, partial report, and the tests that never ran "
+            "are absent from it — a regression among them would go unseen."
+        )
+    values: dict[str, int] = {}
+    for line in path.read_text().splitlines():
+        key, _, raw = line.partition("=")
+        if key and raw.strip().lstrip("-").isdigit():
+            values[key.strip()] = int(raw.strip())
+    collected = values.get("collected")
+    reported = values.get("reported")
+    if collected is None or reported is None:
+        return (
+            f"{path} is not a completion marker: it needs collected= and "
+            f"reported= lines. Contents were {path.read_text()!r}."
+        )
+    if reported < collected:
+        return (
+            f"the session stopped early: it collected {collected} tests and "
+            f"reported outcomes for {reported}. The rest never ran, so their "
+            "result is unknown rather than passing."
+        )
+    return None
+
+
 def judge(root: ET.Element) -> tuple[set[str], frozenset[str]]:
     """Return (unexpected, expected_but_absent)."""
     outcomes = failed_ids(root)
@@ -205,6 +256,17 @@ def main(argv: list[str] | None = None) -> int:
             "open exactly when someone runs it by hand."
         ),
     )
+    parser.add_argument(
+        "--completion-marker",
+        type=Path,
+        default=None,
+        help=(
+            "File written by tests/conftest.py when the session finishes. Its "
+            "absence means the run stopped early: `pytest.exit(returncode=0)` "
+            "writes a well-formed, partial report that looks like success, so "
+            "the count comparison in this file is the only way to tell."
+        ),
+    )
     args = parser.parse_args(argv)
 
     if args.pytest_exit_code not in (0, 1):
@@ -224,6 +286,12 @@ def main(argv: list[str] | None = None) -> int:
     except ReportError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+
+    if args.completion_marker is not None:
+        problem = _marker_problem(args.completion_marker)
+        if problem:
+            print(f"error: {problem}", file=sys.stderr)
+            return 2
 
     if ran == 0:
         print(

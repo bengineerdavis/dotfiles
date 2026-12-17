@@ -520,3 +520,108 @@ def test_a_report_whose_tallies_exceed_its_detail_is_not_green(tmp_path, capsys)
     )
     assert _gate(report) == 2
     assert "carries 1" in capsys.readouterr().err
+
+
+# ── Completion marker (job 889) ───────────────────────────────────────────
+
+
+def test_an_early_exit_with_status_zero_is_rejected_by_the_marker(
+    tmp_path, monkeypatch, capsys
+):
+    """`pytest.exit(returncode=0)` writes a report that looks like success.
+
+    The XML is structurally identical to a clean run of the one test that
+    executed — same shape, zero failures, every later test absent. Only the
+    counted-versus-reported comparison separates them.
+    """
+    monkeypatch.setattr(check, "EXPECTED_FAILURES", frozenset())
+    report = _report_with(
+        tmp_path,
+        """
+        import pytest
+
+        def test_one():
+            assert True
+
+        def test_two():
+            pytest.exit("deliberate stop", returncode=0)
+
+        def test_three():
+            assert False, "would fail if run"
+        """,
+    )
+    marker = tmp_path / "completion.txt"
+    marker.write_text("collected=3\nreported=1\nexitstatus=0\n")
+    argv = [str(report), "--pytest-exit-code", "0", "--completion-marker", str(marker)]
+    assert check.main(argv) == 2
+    assert "stopped early" in capsys.readouterr().err
+
+
+def test_a_complete_run_satisfies_its_marker(tmp_path, monkeypatch, capsys):
+    """Collected == reported is what proves every item ran."""
+    monkeypatch.setattr(check, "EXPECTED_FAILURES", frozenset())
+    report = _report_with(
+        tmp_path,
+        """
+        def test_ok():
+            assert True
+        """,
+    )
+    marker = tmp_path / "completion.txt"
+    marker.write_text("collected=1\nreported=1\nexitstatus=0\n")
+    argv = [str(report), "--pytest-exit-code", "0", "--completion-marker", str(marker)]
+    assert check.main(argv) == 0
+
+
+def test_a_missing_marker_is_rejected(tmp_path, monkeypatch, capsys):
+    """A session that crashed wrote no marker, so nothing proves it finished."""
+    monkeypatch.setattr(check, "EXPECTED_FAILURES", frozenset())
+    report = _report_with(
+        tmp_path,
+        """
+        def test_ok():
+            assert True
+        """,
+    )
+    argv = [
+        str(report),
+        "--pytest-exit-code",
+        "0",
+        "--completion-marker",
+        str(tmp_path / "absent.txt"),
+    ]
+    assert check.main(argv) == 2
+    assert "never finished" in capsys.readouterr().err
+
+
+# ── Collection errors (job 889) ───────────────────────────────────────────
+
+
+def test_a_collection_error_names_the_file_not_the_junit_family(tmp_path, capsys):
+    """A syntax error is a testcase with an empty classname.
+
+    Blaming `junit_family=xunit1` sent maintainers to the wrong cause when the
+    workflow already used that family.
+    """
+    broken = tmp_path / "test_broken.py"
+    broken.write_text("def broken(:\n    pass\n")
+    report = tmp_path / "r.xml"
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            str(broken),
+            "--junitxml",
+            str(report),
+            "-o",
+            "junit_family=xunit1",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        check=False,
+    )
+    assert check.main([str(report), "--pytest-exit-code", "1"]) == 2
+    err = capsys.readouterr().err
+    assert "could not be collected" in err
+    assert "test_broken" in err

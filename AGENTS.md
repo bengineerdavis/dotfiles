@@ -770,30 +770,33 @@ pre-#114; post-#114 those suites read zero failed (1426 passed, 20 skipped) once
 the `.molecule` scratch trap (DOT-310) cleared. DOT-73 fixed them; DOT-314 is the
 refresh that removed their entries.
 
-Two ways to keep this cheap, in order of preference:
+Keep the fast loop whole — no `--ignore`:
 
 ```bash
-# Preferred: run the suites that can actually pass, in parallel.
-uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal \
-  --ignore=tests/clipped --ignore=tests/restart_stale
+# Tests spread across CPUs. No --ignore: every suite runs, because every suite
+# is now expected to pass.
+uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal
 ```
 
-`--ignore` is a deliberate choice for a fast loop and a bad habit for a merge
-gate: it would hide a real regression in those two directories. For a merge
-gate, run the full suite and judge the failure list — **until DOT-314 refreshes
-the baseline, an empty failure list is green** (both tabled suites now pass),
-any FAILED or ERROR node outside the table is a regression, and
-expected-but-absent table entries are nonfatal (the baseline script's own
-ruling — a baseline that is too generous is a lesser fault than a gate nobody
-can run). A change is green when the failure LIST matches, not when the count
-does.
+An earlier version of this section recommended `--ignore=tests/clipped
+--ignore=tests/restart_stale`. Those entries were removed on 2026-11-26 because
+both suites pass, so skipping them would silently drop 82 passing tests — the
+coverage the refresh exists to restore. If a suite fails on this machine, read
+the table above and fix the cause; do not add an `--ignore`.
+
+**A change is green when the failure LIST matches, not when the count does.**
+An empty failure list is green. Otherwise every failure must match a baseline
+entry, and any other node ID is a regression. Expected-but-absent entries are
+nonfatal (the baseline script's own ruling — a baseline too generous is a lesser
+fault than a gate nobody can run).
 
 **CI applies that rule mechanically.** `.github/workflows/tests.yml` runs the
 full suite on every pull request and every push to `main`, writes a JUnit XML
-report, and passes that report *plus pytest's recorded exit status* to
-`scripts/check_suite_baseline.py`. The script compares the failure node IDs
-against the table above and fails on anything outside it, so a count that stays
-at 12 while one suite is fixed and another regresses is caught.
+report, and passes that report, pytest's recorded exit status, and the
+completion marker to `scripts/check_suite_baseline.py`. The script compares the
+failure node IDs against the table above and fails on anything outside it, so a
+count that holds steady while one suite is fixed and another regresses is
+caught.
 
 It refuses to judge a run it cannot trust, and each refusal has a reason:
 
@@ -802,6 +805,10 @@ It refuses to judge a run it cannot trust, and each refusal has a reason:
 - **Zero test cases** — a selection that matched nothing proves nothing.
 - **A status other than 0 or 1** — pytest was interrupted, and tests after the
   interruption are absent from the report entirely.
+- **A missing completion marker, or one whose reported count is below its
+  collected count** — `pytest.exit(returncode=0)` stops the session with a
+  success status and a well-formed partial report, so the counts are the only
+  evidence that every collected test actually ran.
 - **Tallies that exceed the failure detail** — the report claims failures it
   does not list.
 

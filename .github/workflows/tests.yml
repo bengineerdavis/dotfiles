@@ -143,6 +143,7 @@ jobs:
       - name: Tests
         run: |
           set +e
+          PYTEST_COMPLETION_MARKER="$RUNNER_TEMP/pytest.complete" \
           uv run --frozen pytest tests tools -q \
             --junitxml "$RUNNER_TEMP/pytest.xml" \
             -o junit_family=xunit1 2>&1 | tee "$RUNNER_TEMP/pytest.log"
@@ -159,7 +160,8 @@ jobs:
         run: |
           uv run --frozen python scripts/check_suite_baseline.py \
             "$RUNNER_TEMP/pytest.xml" \
-            --pytest-exit-code "$(cat "$RUNNER_TEMP/pytest.status")"
+            --pytest-exit-code "$(cat "$RUNNER_TEMP/pytest.status")" \
+            --completion-marker "$RUNNER_TEMP/pytest.complete"
 
       # Attach the full log either way. A red job whose output is gone sends the
       # next person back to a laptop to reproduce a failure CI already saw.

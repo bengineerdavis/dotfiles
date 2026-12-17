@@ -112,3 +112,16 @@ def test_a_lost_log_fails_the_step(tmp_path):
     assert result.returncode == 1
     assert "could not write" in result.stdout
     assert not (tmp_path / "pytest.status").exists()
+
+
+def test_the_comparison_step_passes_the_completion_marker():
+    """The gate needs it: an early exit with status 0 looks complete."""
+    body = _step_script("Compare failures against the known-failure baseline")
+    assert "--completion-marker" in body
+    assert "pytest.complete" in body
+
+
+def test_the_tests_step_asks_for_the_marker():
+    """conftest.py writes it only when the variable is set."""
+    body = _step_script("Tests")
+    assert "PYTEST_COMPLETION_MARKER" in body
