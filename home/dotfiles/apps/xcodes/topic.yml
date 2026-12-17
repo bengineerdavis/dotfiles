@@ -7,9 +7,13 @@ topic_name: xcodes
 topic_provides: [xcode]
 
 # The xcodes binary is mise-managed (aqua:XcodesOrg/xcodes, pinned in
-# apps/mise files/config.toml). aria2 speeds the download but is optional
-# to xcodes itself, so it is guarded in prerequisites, not required here.
-topic_requires: [mise]
+# apps/mise files/config.toml). The topic is Darwin-only, so the house
+# caution against topic_requires: [homebrew] (dual-OS topics become
+# unschedulable on Linux) does not apply — and the edge is real:
+# prerequisites.yaml installs aria2 through community.general.homebrew.
+# Declaring it lets the provides/requires map and the shared-dep teardown
+# guard see the channel (review 206 finding 4).
+topic_requires: [mise, homebrew]
 
 # xcodes manages macOS Xcode only; there is no Linux story.
 topic_os: [Darwin]

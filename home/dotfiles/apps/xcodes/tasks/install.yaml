@@ -123,6 +123,17 @@
     - xcodes_learned_previous_pin | regex_search('^[0-9]+([.][0-9]+)*$') is not none
 
 # The download+install block runs only when the pin is missing.
+- name: "Install: create the archive directory if missing"
+  ansible.builtin.file:
+    path: "{{ xcodes_archive_dir }}"
+    state: directory
+    mode: "0755"
+  # Removes the xcodes-creates-it assumption (review 206 finding 2):
+  # whether `xcodes download --directory` mkdirs its target was never
+  # probed against the pinned binary; the fresh-provision failure it
+  # would cause is obscure. Symmetric with the state-dir creation.
+  when: not xcodes_pin_present
+
 - name: "Install: find any already-downloaded .xip for the pinned version"
   ansible.builtin.find:
     paths: "{{ xcodes_archive_dir }}"

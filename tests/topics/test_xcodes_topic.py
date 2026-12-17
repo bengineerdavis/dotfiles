@@ -215,7 +215,10 @@ def test_xcodes_topic_metadata_is_exact():
     assert metadata == {
         "topic_name": "xcodes",
         "topic_provides": ["xcode"],
-        "topic_requires": ["mise"],
+        # homebrew declared: Darwin-only topic (the dual-OS caution does
+        # not apply) and prerequisites.yaml installs aria2 through brew —
+        # the dependency map must see the channel (review 206 finding 4).
+        "topic_requires": ["mise", "homebrew"],
         "topic_os": ["Darwin"],
         "topic_tier": "runtime-manager",
     }

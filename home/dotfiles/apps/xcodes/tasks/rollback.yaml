@@ -45,6 +45,13 @@
     - xcodes_rollback | default('') == 'retained'
     - (xcodes_rollback_pin | default('')) | length > 0
 
+- name: "Rollback: create the archive directory if missing"
+  ansible.builtin.file:
+    path: "{{ xcodes_archive_dir }}"
+    state: directory
+    mode: "0755"
+  when: (xcodes_rollback_target | default('')) | length > 0
+
 - name: "Rollback: find the retained .xip for the target version"
   ansible.builtin.find:
     paths: "{{ xcodes_archive_dir }}"
@@ -104,6 +111,45 @@
     - (xcodes_rollback_target | default('')) | length > 0
     - (xcodes_rollback_restore.rc | default(0) != 0)
       or (xcodes_rollback_fresh.rc | default(0) != 0)
+
+- name: "Rollback: probe whether the target is already installed"
+  ansible.builtin.command:
+    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
+  register: xcodes_rollback_installed
+  changed_when: false
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - (xcodes_rollback_restore.rc | default(1) == 0)
+      or (xcodes_rollback_fresh.rc | default(1) == 0)
+
+- name: "Rollback: verify the restored pin resolves"
+  ansible.builtin.command:
+    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
+  register: xcodes_rollback_verify
+  changed_when: false
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - (xcodes_rollback_restore.rc | default(1) == 0)
+      or (xcodes_rollback_fresh.rc | default(1) == 0)
+
+- name: "Rollback: fail when the restored pin does not resolve"
+  ansible.builtin.fail:
+    msg: >-
+      Rollback verification failed: {{ xcodes_rollback_target }} does not
+      resolve in {{ xcodes_directory }} after the restore (probe saw: {{
+      xcodes_rollback_installed.stdout_lines | default([]) | join('; ') |
+      default('(no versions listed)') }}). The --no-superuser install may
+      have skipped a step; run `xcodes installed --directory {{
+      xcodes_directory }}` to inspect, and re-run the rollback with
+      --no-superuser omitted (needs the macOS password) if the security
+      assessment was skipped.
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - (xcodes_rollback_restore.rc | default(1) == 0)
+      or (xcodes_rollback_fresh.rc | default(1) == 0)
+    - xcodes_rollback_installed.stdout_lines | default([])
+      | select('match', '^' ~ xcodes_rollback_target ~ '[. ]')
+      | list | length == 0
 
 - name: "Rollback: read the selected toolchain path"
   ansible.builtin.command:
