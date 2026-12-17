@@ -17,7 +17,7 @@ gita_code_root: "{{ ansible_facts['env']['HOME'] }}/code"
 # evidence redge-cli's catalogue work consumes later (SPEC.md R1/R2), and it
 # never leaves the machine (spec.md § Data).
 #
-# Resolved from $HOME, not ansible_user_dir: the tests sandbox HOME to a tmp
+# Resolved from $HOME, not the `user_dir` fact: the tests sandbox HOME to a tmp
 # path, and user_dir ignores it, so a capture path keyed on user_dir let a
 # pytest run write live state at ~/.local/state (measured 2026-11-17: the
 # sandbox's tree.yaml overwrote the real capture). $HOME follows the sandbox.

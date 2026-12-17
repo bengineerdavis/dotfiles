@@ -59,3 +59,17 @@ def test_direct_wrapper_does_not_change_lore_environment(claude_environment):
 
     assert "ANTHROPIC_BASE_URL=http://127.0.0.1:3207" in result.stdout
     assert "ANTHROPIC_API_KEY_present=set" in result.stdout
+
+
+def test_lore_wrapper_fails_clearly_when_lore_is_absent(claude_environment, tmp_path):
+    (tmp_path / "lore").unlink()
+    result = invoke(claude_environment, "claude-lore", "auth", "status")
+
+    assert result.returncode != 0
+    # Require the message on its own stderr line. A host whose external
+    # `print` echoes the argument in a warning would otherwise satisfy a
+    # substring check while never emitting the wrapper's message.
+    assert any(
+        line.startswith("claude-lore: the lore CLI is not installed on this machine")
+        for line in result.stderr.splitlines()
+    ), result.stdout + result.stderr

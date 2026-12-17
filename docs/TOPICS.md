@@ -67,7 +67,7 @@ with the following tags:
 | `prerequisites` | `prerequisites.yaml`             | core deps before topics install              |
 | `upgrade`       | `upgrade.yaml`                   | refresh installed state                      |
 | `install`       | `install.yaml`                   | install the topic                            |
-| `remove`        | `remove.yaml`                    | explicit uninstall; tagged `never` — runs **only** with `--tags remove` |
+| `remove`        | `remove.yaml`                    | explicit uninstall; tagged `never` — runs **only** with `--tags remove`, plus committed-absent convergence on normal runs (DOT-242.2) |
 | `provision`     | bootstrap + prerequisites + upgrade + install | full fresh-machine setup        |
 
 `--tags upgrade` against the parent playbook runs every topic's upgrade step
@@ -76,10 +76,15 @@ in tier order. Running a single topic's standalone playbook with
 
 The `remove` import is tagged `[remove, never]`. Ansible's `never` tag means a
 task is skipped by every invocation *except* one that explicitly requests it,
-so `remove` runs only under `--tags remove`. This makes bare runs safe: a
-plain `ansible-playbook apps/<topic>/playbook.yaml` (no tags) runs `provision`
-and never tears the topic down. Uninstalling is always a deliberate
-`--tags remove`; new topics inherit this from `template_dir`.
+so `remove` runs only under `--tags remove`. This makes standalone topic runs
+safe: a plain `ansible-playbook apps/<topic>/playbook.yaml` (no tags) runs
+`provision` and never tears the topic down. Uninstalling is always a
+deliberate `--tags remove`; new topics inherit this from `template_dir`.
+
+One convergence exception, DOT-242.2: on PARENT playbook runs, a topic
+whose state is `absent` has its `remove.yaml` converge on normal runs —
+that is how a disable survives updates. The topic's own standalone
+playbook is untouched by this; see § Committed intent and convergence.
 
 ### Name inner loop vars in lifecycle task files
 
@@ -91,6 +96,69 @@ parent's `item`, and Ansible warns on every run. The collision is invisible to
 per-file review because the parent loop lives in another file. Give every inner
 loop in a task file reachable from the parent playbook its own `loop_var`
 (e.g. `retired_src`), and treat a bare `loop:` that reuses `item` as a finding.
+
+## Per-machine topic enablement
+
+A topic can be disabled on one machine while staying in the repository. The
+state is machine-local — `$XDG_STATE_HOME/dotfiles/topics.json`, defaulting to
+`~/.local/state/dotfiles/topics.json` — and never committed. A topic missing
+from its `disabled` list is enabled, so an absent file means every topic runs.
+
+`run-role.sh <topic> remove` (or `disable`) records the topic disabled before
+tearing it down. `install`, `provision`, `enable`, and a bare
+`run-role.sh <topic>` record it enabled. `upgrade` leaves the state alone: a
+refresh must not resurrect a topic that was deliberately removed. The parent
+playbook's `--tags remove` sweep also leaves state alone; only an explicit
+single-topic invocation changes the machine's choice.
+
+The parent playbook reads the file and excludes disabled topics from
+`topics_in_run` and `provides_map_run`. A topic that requires a disabled
+provider's dependency therefore fails with `TOPIC_NOT_RUN` — the truthful
+state, and the message names the remedy. Under `--tags remove`, disabled
+topics still run: their `remove.yaml` is idempotent and can clean remnants
+from a failed teardown.
+
+### Committed intent and convergence (DOT-242.2)
+
+`machines.yml` carries the committed tier: `topics.state.<topic>` with
+`latest` (the default — everything installs and upgrades) or `absent`
+(skipped and converged to removed), plus a per-host tier under
+`machines.<hostname>.topics.state`. When the machine-local file exists it
+wins per topic: a topic it lists is absent even against committed
+`latest`, and a topic it omits is enabled even against committed
+`absent`. Every disagreement is reported at render and run time.
+
+Absent topics converge: on every normal run their `remove.yaml` runs
+after the tiers — teardown tooling may depend on the managers the tiers
+install — so a removal survives any number of updates. Guarded
+teardowns stay guarded — a `remove.yaml` that prompts (as ollama's does)
+prompts, and expensive state is preserved unless the operator confirms.
+
+Re-enabling a topic that is `absent` in `machines.yml` is a one-word
+change only when the machine's local file does not also list it. The
+runbook:
+
+1. set `topics.state.<topic>: latest` in `machines.yml` (or remove the
+   entry), commit, and pull on the target machine;
+2. run `topic-state enable <topic>` (or `run-role.sh <topic> enable`) to
+   clear the local override;
+3. the next `chezmoi apply` re-merges the topic's contributions, and the
+   next update installs it.
+
+The state is also the gate for runtime config a topic injects through chezmoi.
+`dot_config/opencode/opencode.jsonc.tmpl` includes the loreai fragment only
+when `loreai` is not disabled, so a removed topic cannot re-add its provider
+routes on the next apply. The topic source stays in the payload either way:
+`enable` needs the playbook, tasks, and files to install it again.
+
+Malformed state fails loud: the playbook names the file and the fix, and
+`topic-state` exits 3 rather than merging an empty list. A disabled name with
+no `apps/<name>/topic.yml` reports every run instead of reading as a working
+disable.
+
+The toggle commands live beside the play: `~/dotfiles/topic-state disable
+<topic>` and `~/dotfiles/topic-state enable <topic>`, or through
+`run-role.sh`.
 
 ## Dependency resolution
 

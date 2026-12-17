@@ -1,13 +1,13 @@
 ---
 id: DOT-287
 title: Make Lore plugin state truthful in OpenCode and the loreai topic
-status: To Do
+status: Done
 created_date: 2026-10-30 15:05
 labels:
 - loreai
 - opencode
 priority: high
-updated_date: 2026-11-01 16:49
+updated_date: 2026-12-13 16:23
 ---
 
 ## Description
@@ -28,8 +28,8 @@ Author report 2026-10-30: the OpenCode UI no longer shows Lore as a plugin even 
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 2026-11-01 local baseline, read-only: deployed opencode.jsonc has compaction.auto=false and no Lore plugin entry; /api/plugin has no active @loreai/opencode row. The exact current session was absent from `lore data list sessions --project /Users/ben.davis/.local/share/chezmoi --limit 250 --json` (15 rows). Gateway health is ok, version 0.40.0, local ONNX embeddings available, worker.ok=true and degradedSessions=0; .lore.md is refreshed. Therefore gateway memory/distillation activity exists but does not prove this session is recorded or that Lore performs its visible context reduction. Do not describe the interactive token decrease as Lore plugin compaction. Author priority: first make local OpenCode usable with as much Lore functionality as the supported V2 integration provides; otherwise retain the working gateway and state limitations explicitly. Review DOT-282's isolated fork/VM evidence before any live integration.
+Parked 2026-12-13: loreai is absent on this machine (machines.yml topics.state plus the machine-local state; DOT-242.2 / PR #212). Reopen if the topic is re-enabled.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->

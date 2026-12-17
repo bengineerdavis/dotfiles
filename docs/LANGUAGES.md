@@ -10,14 +10,31 @@ projects is explicit rather than by memory. Python detail lives in
 | Directory | Languages |
 |---|---|
 | `home/bin/` (chezmoi source; deploys to `~/bin`) | bash; Python, both stdlib and PEP 723 (`#!/usr/bin/env -S uv run --script`) |
-| `scripts/` | bash (`run-bats.sh`), Python (`check_commit_proportionality.py`), zsh (`chezmoi_symlink_config.zsh`) |
+| `scripts/` | bash (`run-bats.sh`), Python (`check_commit_proportionality.py`), and a zsh-sourced function (`chezmoi_symlink_config.zsh`), not a script |
 | `tools/skill-trust/` | Python (uv tool project) |
 | `tests/` | Python (pytest) and bash (bats) |
 | `home/dotfiles/apps/*/tasks/`, `home/dotfiles/playbook.yaml` | YAML + Jinja2 (Ansible) |
-| `home/dot_config/` | zsh, and chezmoi `*.tmpl` templates (Go template syntax) |
+| `home/dot_config/` | zsh configuration sourced by the interactive shell, and chezmoi `*.tmpl` templates (Go template syntax) |
 
 The bash-versus-Python choice is `AGENTS.md` § Languages; the Python toolchain
 is `docs/PYTHON.md`.
+
+### Shell scripts are bash
+
+Every shell script here is bash. This holds whatever the file is called and
+wherever it deploys: `.zsh` marks who sources a file, not which interpreter
+runs it. A file under `files/zsh/` is sourced by the author's interactive zsh,
+but tests and non-interactive callers run it under bash, so it uses bash
+syntax.
+
+A genuine zsh-only construct is allowed only with an inline
+`# shellcheck disable=...` naming the check and a comment giving the reason,
+so the deviation is visible at the line that needs it. DOT-248 owns the full
+enforcement, including shellharden.
+
+This is why the Claude profile tests run the real fragment under bash: the
+fragment is bash-authored, and requiring a zsh binary made the suite fail on
+hosts that have none.
 
 ## Reusable profiles
 
@@ -30,8 +47,17 @@ open.
 |---|---|---|---|---|---|
 | Python | ruff (enforced on commit) | ruff (enforced on commit) | pyrefly 1.3.2 (enforced on commit) | pytest + hypothesis; xdoctest (queued) | pyrefly + ruff (wired in the repo `opencode.jsonc`) |
 | bash | — | shellcheck | — | bats | bash-language-server (TBD) |
-| zsh | — | shellcheck (bash standard, interim) | — | — | — |
-| YAML / Ansible | — | — | — | molecule (queued) | yaml-ls (TBD) |
+| zsh | — | shellcheck (bash syntax; see above) | — | — | — |
+| YAML / Ansible | ansible-lint `--fix` (not wired) | ansible-lint 26.11.0 (enforced on commit and in CI) | — | molecule (queued) | yaml-ls (TBD) |
+
+Ansible detail: the linter reads `.ansible-lint` at the repo root and loads one
+custom rule from `.ansible-lint-rules/`. Both live outside the payload, so no
+ignore rule is needed and nothing reaches a target machine's `~/dotfiles`. The
+linter must be *run* from `home/dotfiles`, though: that is the Ansible project
+root, and running from the repo root resolves `role: apps/<topic>` imports
+against the wrong directory. Both the hook and the CI step change into it. The
+gate runs on changed files only; a whole-tree run reports pre-existing debt the
+change did not cause.
 
 Notes:
 

@@ -7,6 +7,9 @@ labels:
 - planned
 priority: high
 updated_date: 2026-11-05 02:00
+orchestration:
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -45,6 +48,10 @@ never chezmoi ownership of `~/.codex/config.toml` itself.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Parked 2026-12-10: the premise is gone — lore is removed from the machine
+setup (DOT-242) and codex's gateway routing is undone. Revive if lore
+returns; the measured findings below stay valid for that revival.
+
 Measured 2026-11-05 with `codex-cli 0.161.0`.
 
 Working:
@@ -86,3 +93,34 @@ inspection.
 <!-- DOD:BEGIN -->
 - [ ] #1 `codex exec` returns model text through the gateway on this machine, and `git status` shows no change to `~/.codex/config.toml` ownership.
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-26b5f32725384839b8fb777ca57344bb
+type: claim_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:15:35.314917Z'
+result: succeeded
+task_id: DOT-104
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+park premise-gone task
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-d5cb1d54da1348fc92fa731ba4fc43d1
+type: release_task
+actor: opencode-dec10
+timestamp: '2026-12-10T16:16:32.757137Z'
+result: succeeded
+task_id: DOT-104
+from_status: inprogress
+to_status: todo
+```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->

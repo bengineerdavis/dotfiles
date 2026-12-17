@@ -22,7 +22,9 @@ So the two properties:
 
 from __future__ import annotations
 
+import os
 import pathlib
+import subprocess
 
 import yaml
 
@@ -187,6 +189,221 @@ def _loop_body(runs: str, marker: str) -> str:
     return runs[loop_start : runs.index("done <", loop_start)]
 
 
+def _seed_repo(root: pathlib.Path, fragments: dict[str, str]) -> None:
+    """A real git repo with CHANGELOG.md and fragments, all committed.
+
+    A bare `origin` is included: the collector ends by pushing to main.
+    Without a remote every run enters the retry path and reports a
+    failed push for a collection that in fact succeeded.
+    """
+    (root / "changelog.d").mkdir(parents=True)
+    (root / "CHANGELOG.md").write_text(
+        "# Changelog\n\nIntro prose.\n\n<!-- scriv-insert-here -->\n",
+        encoding="utf-8",
+    )
+    (root / "changelog.d" / "scriv.ini").write_text(
+        (REPO / "changelog.d" / "scriv.ini").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    for name, body in fragments.items():
+        (root / "changelog.d" / name).write_text(body, encoding="utf-8")
+    git = ["git", "-C", str(root)]
+    subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run(
+        [
+            *git,
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "seed",
+        ],
+        check=True,
+    )
+    origin = root.parent / "origin.git"
+    subprocess.run(["git", "init", "--bare", "-q", str(origin)], check=True)
+    subprocess.run([*git, "remote", "add", "origin", str(origin)], check=True)
+    subprocess.run([*git, "push", "-q", "origin", "main"], check=True)
+
+
+def _run_collector(
+    root: pathlib.Path, pr_number: str, pr_files: list[str]
+) -> subprocess.CompletedProcess[str]:
+    """Execute the collect script against `root`, as the job does.
+
+    The script is run, not grepped. The 2026-12-02 sweep found 13
+    fragments already in CHANGELOG.md and still tracked on main,
+    because nothing exercised the `mv`-then-`git rm` interaction —
+    every assertion was a shape check, so the suite was green while the
+    deletion never landed.
+
+    Only `gh` is stubbed. `uv` and `scriv` are real: scriv deletes the
+    scratch copy itself, which is exactly why the repo path must survive
+    for `git rm`, so a scriv stub would re-blind the test to that
+    interaction. `pr_files` is the PR's own file list, which may name a
+    fragment that a previous collection already deleted.
+    """
+    bin_dir = root.parent / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    names = " ".join(pr_files)
+    (bin_dir / "gh").write_text(
+        f"""#!/bin/sh
+printf '%s\\n' {names}
+""",
+        encoding="utf-8",
+    )
+    (bin_dir / "gh").chmod(0o755)
+
+    env = os.environ.copy()
+    # Keep the caller's PATH so the real uv (and its scriv download)
+    # resolves; only `gh` is shadowed.
+    env["PATH"] = f"{bin_dir}:{os.environ['PATH']}"
+    env["GH_TOKEN"] = "test"
+    env["GITHUB_REPOSITORY"] = "owner/repo"
+    env["PR_NUMBER"] = pr_number
+    env["GITHUB_WORKSPACE"] = str(root)
+    return subprocess.run(
+        ["bash", "--noprofile", "--norc", "-c", _runs()],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+
+
+def test_the_collector_deletes_each_fragment_it_collects(tmp_path):
+    """The real bug, run: the entry lands AND the fragment goes.
+
+    `mv -- "$fragment" "$work/fragments/"` emptied the repo path, so the
+    later `git rm` guard found nothing and no deletion ever reached the
+    commit. Thirteen fragments already present in CHANGELOG.md were
+    still tracked on main when measured 2026-12-02.
+
+    Asserting the loop's shape cannot catch this — `mv` and `cp` both
+    satisfy a `continue` check. Only running the script shows whether
+    the deletion is in the commit.
+    """
+    root = tmp_path / "repo"
+    _seed_repo(
+        root,
+        {"20261201_120000_test_entry.md": "### Added\n\n- A synthetic entry.\n"},
+    )
+
+    result = _run_collector(root, "999", ["changelog.d/20261201_120000_test_entry.md"])
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "already collected" not in result.stdout, (
+        "the seeded fragment was reported as already collected before it was; "
+        "the PR-files fixture is wrong and this test would pass vacuously"
+    )
+
+    tracked = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "changelog.d"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert "changelog.d/20261201_120000_test_entry.md" not in tracked, (
+        "the collector collected the fragment but left it tracked in the "
+        "commit; this is the orphan defect"
+    )
+
+    entry = subprocess.run(
+        ["git", "-C", str(root), "show", "HEAD:CHANGELOG.md"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "A synthetic entry." in entry, (
+        "the changelog entry did not land in the collection commit"
+    )
+    assert "PR #999" in entry, "the collection commit does not name the PR"
+
+    # One commit does both: the entry and the deletion together, never a
+    # collect commit that strands its fragment for a later sweep.
+    stat = subprocess.run(
+        ["git", "-C", str(root), "show", "--stat", "--name-only", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "CHANGELOG.md" in stat, "the collection commit did not touch CHANGELOG.md"
+    assert "20261201_120000_test_entry.md" in stat, (
+        "the deletion is not in the same commit as the entry"
+    )
+
+
+def test_the_guard_holds_after_the_replay_on_a_partial_collection(tmp_path):
+    """Two fragments, one collected: collect the rest, delete only it.
+
+    A per-fragment skip, not an abort. The untouched fragment must
+    survive on disk and never enter the commit.
+    """
+    root = tmp_path / "repo"
+    _seed_repo(
+        root,
+        {
+            "20261201_120000_present.md": "### Added\n\n- Still to collect.\n",
+            "20261201_110000_gone.md": "### Added\n\n- Collected earlier.\n",
+        },
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "rm",
+            "-q",
+            "changelog.d/20261201_110000_gone.md",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "a previous run collected this one",
+        ],
+        check=True,
+    )
+
+    result = _run_collector(
+        root,
+        "998",
+        [
+            "changelog.d/20261201_120000_present.md",
+            "changelog.d/20261201_110000_gone.md",
+        ],
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "already collected: changelog.d/20261201_110000_gone.md" in result.stdout, (
+        "the already-collected fragment was not skipped per fragment"
+    )
+
+    tracked = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "changelog.d"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert "changelog.d/20261201_120000_present.md" not in tracked, (
+        "the fragment that remained was collected but left tracked"
+    )
+    assert "changelog.d/20261201_110000_gone.md" not in tracked
+
+
 def test_a_repeated_collection_is_a_no_op():
     """A second manual re-run must not fail on a deleted fragment.
 
@@ -200,7 +417,7 @@ def test_a_repeated_collection_is_a_no_op():
     appears in the nothing-left-to-move block below the loop, so a
     grep for it stays green against the unfixed loop.
     """
-    body = _loop_body(_runs(), 'mv -- "$fragment"')
+    body = _loop_body(_runs(), 'echo "already collected: ${fragment}"')
 
     assert "! -f" in body, (
         "the fragment loop assumes every fragment still exists; a re-run after "
@@ -219,8 +436,9 @@ def test_a_fully_collected_rerun_exits_clean():
     report a rejected push for a collection it never had to make.
     """
     runs = _runs()
-    body = _loop_body(runs, 'mv -- "$fragment"')
-    after_loop = runs[runs.index("done <", runs.index('mv -- "$fragment"')) :]
+    marker = 'echo "already collected: ${fragment}"'
+    body = _loop_body(runs, marker)
+    after_loop = runs[runs.index("done <", runs.index(marker)) :]
 
     assert "already collected" in body, (
         "a re-run with nothing left to collect must say so inside the loop"
@@ -239,7 +457,7 @@ def test_a_partially_collected_pr_still_collects_the_rest():
     collected.
     """
     runs = _runs()
-    body = _loop_body(runs, 'mv -- "$fragment"')
+    body = _loop_body(runs, 'echo "already collected: ${fragment}"')
 
     assert "continue" in body, (
         "a missing fragment must not abort the loop; a partially-collected PR "

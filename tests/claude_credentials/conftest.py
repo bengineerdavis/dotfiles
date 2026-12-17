@@ -31,6 +31,12 @@ def claude_environment(tmp_path):
         "done\n"
     )
     binary.chmod(0o755)
+    # claude-lore refuses when the gateway CLI is absent (topic
+    # loreai disabled); a fake `lore` keeps the profile tests on the
+    # enabled path.
+    lore = tmp_path / "lore"
+    lore.write_text("#!/bin/sh\nexit 0\n")
+    lore.chmod(0o755)
     (tmp_path / ".localrc").write_text(
         "export ANTHROPIC_API_KEY=stale-anthropic-key\n"
         "export ANTHROPIC_AUTH_TOKEN=stale-auth-token\n"

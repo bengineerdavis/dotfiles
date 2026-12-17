@@ -9,7 +9,7 @@ orchestration:
   lease_owner: dotagents-optional-clients
   lease_expires_at: '2026-11-10T07:04:22.697723Z'
   version: 1
-updated_date: 2026-11-24 06:43
+updated_date: 2026-12-10 04:40
 ---
 
 ## Description
@@ -35,10 +35,10 @@ Decision 2026-11-09: absence is gated on the binary, not on OAuth or API credent
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A machine without claude or codex completes apps/dotagents install with the skill set in place and a report naming the skipped clients
-- [ ] #2 The fail-message helper renders stderr when present, stdout when stderr is empty, and msg when both are empty (unit-tested against a command-not-found result)
-- [ ] #3 A client present but failing for a real reason still fails the run; a mutation removing the failure makes the test fail
-- [ ] #4 An installed client with its wiring flag off is reported as declined, not as absent
+- [x] #1 A machine without claude or codex completes apps/dotagents install with the skill set in place and a report naming the skipped clients
+- [x] #2 The fail-message helper renders stderr when present, stdout when stderr is empty, and msg when both are empty (unit-tested against a command-not-found result)
+- [x] #3 A client present but failing for a real reason still fails the run; a mutation removing the failure makes the test fail
+- [x] #4 An installed client with its wiring flag off is reported as declined, not as absent
 <!-- AC:END -->
 
 ## Implementation Notes
