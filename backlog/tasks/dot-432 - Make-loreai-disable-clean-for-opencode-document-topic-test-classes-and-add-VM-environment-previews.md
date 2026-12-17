@@ -4,6 +4,11 @@ title: Make loreai disable clean for opencode, document topic test classes, and 
   VM environment previews
 status: To Do
 created_date: 2026-12-17 02:58
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode
+  lease_expires_at: '2026-12-17T03:59:03.832393Z'
+  version: 1
 ---
 
 ## Description
@@ -84,3 +89,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-cd8b5853ac9440f79f5496d47cb5cd3e
+type: claim_task
+actor: opencode
+timestamp: '2026-12-17T02:59:03.832445Z'
+result: succeeded
+task_id: DOT-432
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+fresh worktree .worktrees/backlog-DOT-432; author approved loreai/opencode removal policy + VM environment tests 2026-12-16
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
