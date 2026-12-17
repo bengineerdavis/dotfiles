@@ -1,5 +1,7 @@
 # managed by agentic-project-template
 # GitHub adapter: clean merges only; no PR code, rebases, or force-pushes.
+# Local stopgap (DOT-434, template fix APT-59): after an update lands, dispatch
+# Tests on the updated head — a github.token push starts no workflow run.
 name: Synchronize pull request branches
 
 on:
@@ -20,6 +22,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Dispatch the Tests workflow on each updated head: update-branch runs
+  # under github.token, so its push starts no run of its own.
+  actions: write
 
 concurrency:
   group: branch-sync-${{ github.repository }}
