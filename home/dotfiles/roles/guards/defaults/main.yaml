@@ -72,7 +72,12 @@ guard_skill_trust_cmd: skill-trust
 # literal so the guard can be exercised against a scripted inventory offline —
 # the alternative is a test that reaches the network and can only ever assert
 # against whatever this machine happens to have installed.
-guard_dotagents_list_cmd: "npx -y @sentry/dotagents@latest --user list --json"
+# The pinned binary from apps/mise/files/config.toml [tools], resolved through
+# the mise shims the audit task's PATH already carries — the pin owns which
+# version runs, and no task surface picks a version of its own (DOT-410). An
+# inventory built by a different version than the one that installed the state
+# is an audit judging a different world.
+guard_dotagents_list_cmd: "dotagents --user list --json"
 
 # Where the guard writes the composed trust rules each run. A stable path, so
 # `skill-trust resolve` (interactive: approve/vendor/deny each finding once)
