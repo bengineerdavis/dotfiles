@@ -3,6 +3,11 @@ id: DOT-431
 title: Queue concurrent pytest suites and contain them in a systemd slice
 status: To Do
 created_date: 2026-12-17 02:51
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode
+  lease_expires_at: '2026-12-17T03:51:22.151747Z'
+  version: 1
 ---
 
 ## Description
@@ -66,3 +71,22 @@ the retro.
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-6291e60e689c4abba9585714f29e016e
+type: claim_task
+actor: opencode
+timestamp: '2026-12-17T02:51:22.151803Z'
+result: succeeded
+task_id: DOT-431
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+fresh worktree .worktrees/backlog-DOT-431; author approved the pytest-busy + pytest-systemd-slice decision 2026-12-16
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
