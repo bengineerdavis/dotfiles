@@ -38,12 +38,23 @@ Two things that look like bugs and are not:
 and the rest) compile with this toolchain, so they need a linker: `gcc` on
 Debian, Xcode Command Line Tools on macOS. Nothing in this topic installs those.
 
+## Shell activation, not shims
+
+The shell loads mise via `files/zsh/init.zsh`: `eval "$(mise activate zsh)"`.
+This is deliberate — activation resolves tools per-directory and keeps `PATH`
+deduplicated, while the shims directory is a fallback for non-interactive
+contexts only. Do not add `~/.local/share/mise/shims` to PATH in shell config;
+the one that did (an mpm PATH hack in `dot_zshrc.tmpl`, removed 2026-11-21)
+prepended a binary path instead of a directory and never worked as intended.
+
+Shim references in *other* topics' Ansible tasks (env PATH entries for
+non-interactive command runs) are correct usage — they scope PATH for a single
+command's environment, not the shell.
+
 ## Links
 
 - [project website](https://mise.jdx.dev/)
 - [project git repository](https://github.com/jdx/mise)
 - [homebrew package](https://formulae.brew.sh/formula/mise)
-
-
 
 See more in https://github.com/holman/dotfiles
