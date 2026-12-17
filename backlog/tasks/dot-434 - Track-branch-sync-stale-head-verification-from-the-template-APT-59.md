@@ -3,13 +3,13 @@ id: DOT-434
 title: Track branch-sync stale-head verification from the template (APT-59)
 status: To Do
 created_date: 2026-12-17 04:24
-updated_date: 2026-12-17 04:45
+updated_date: 2026-12-17 05:00
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Why: the branch-sync workflow merged main into PR #203's branch with `github.token` on 2026-12-12, producing head `256ddc6da` that no CI run covers; the PR's green check belonged to the superseded commit `12441547b`. The duplicate DOT-406 the sync carried into the branch merged with it, and `tests/backlog` went red on main (`Duplicate task id DOT-406`) until `759388ffa` renumbered it to DOT-418.
+Why: the branch-sync workflow merged main into PR #203's branch with `github.token` on 2026-12-12, producing head `256ddc6da` whose synchronize run sat in approval-required state with no job executed (run `48994547750`, created 15:57:36Z, concluded failure at merge 01:56:31Z); the PR's green check belonged to the superseded commit `12441547b`. The duplicate DOT-406 the sync carried into the branch merged with it, and `tests/backlog` went red on main (`Duplicate task id DOT-406`) until `759388ffa` renumbered it to DOT-418.
 
 The fix is owned by `bengineerdavis/agentic-project-template` in APT-59. This record carries the dotfiles evidence and the pointer.
 
