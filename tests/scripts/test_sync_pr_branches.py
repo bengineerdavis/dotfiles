@@ -21,6 +21,7 @@ def run_pulse(
     failures: dict | None = None,
     hold_heads: list[int] | None = None,
     dispatch_failure: str | None = None,
+    runs: list[dict] | None = None,
     env_extra: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     fixture = tmp_path / "fixture.json"
@@ -33,6 +34,7 @@ def run_pulse(
                 "failures": failures or {},
                 "hold_heads": hold_heads or [],
                 "dispatch_failure": dispatch_failure or "",
+                "runs": runs or [],
                 "details": {
                     **{
                         f"repos/{REPO}/pulls/{item['number']}": item
@@ -95,6 +97,7 @@ def test_only_behind_same_repository_prs_get_expected_head_updates(
     result = run_pulse(
         tmp_path,
         pages=[[pr(1), pr(2, behind=0), pr(3, fork=True)]],
+        runs=[{"head_sha": "head-2", "event": "pull_request", "conclusion": "success"}],
     )
 
     assert result.returncode == 0, result.stderr
@@ -118,6 +121,14 @@ def test_all_pages_are_processed(tmp_path: Path) -> None:
         pages=[
             [pr(number, behind=0) for number in range(1, 101)],
             [pr(101)],
+        ],
+        runs=[
+            {
+                "head_sha": f"head-{number}",
+                "event": "pull_request",
+                "conclusion": "success",
+            }
+            for number in range(1, 101)
         ],
     )
 
@@ -204,3 +215,83 @@ def test_branch_sync_workflow_can_dispatch_tests() -> None:
     assert workflow["permissions"]["actions"] == "write", (
         "the sync dispatches Tests after update-branch, which needs actions: write"
     )
+
+
+def test_retry_dispatches_an_up_to_date_head_without_a_tests_result(
+    tmp_path: Path,
+) -> None:
+    """A failed dispatch leaves behind_by 0; the next pulse retries."""
+    result = run_pulse(
+        tmp_path,
+        pages=[[pr(1, behind=0)]],
+        runs=[
+            {
+                "head_sha": "head-1",
+                "event": "pull_request",
+                "conclusion": "action_required",
+            }
+        ],
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "up to date; tests dispatched" in result.stdout
+    calls = json.loads((tmp_path / "calls.json").read_text())
+    assert calls == [
+        {
+            "endpoint": f"repos/{REPO}/actions/workflows/tests.yml/dispatches",
+            "ref": "feature-1",
+            "base": "base-1",
+        }
+    ]
+
+
+def test_up_to_date_head_with_a_dispatched_run_is_left_alone(tmp_path: Path) -> None:
+    result = run_pulse(
+        tmp_path,
+        pages=[[pr(1, behind=0)]],
+        runs=[{"head_sha": "head-1", "event": "workflow_dispatch"}],
+    )
+
+    assert result.returncode == 0
+    assert "up to date" in result.stdout
+    assert not (tmp_path / "calls.json").exists()
+
+
+def test_up_to_date_head_with_a_real_pull_request_run_is_left_alone(
+    tmp_path: Path,
+) -> None:
+    result = run_pulse(
+        tmp_path,
+        pages=[[pr(1, behind=0)]],
+        runs=[{"head_sha": "head-1", "event": "pull_request", "conclusion": "success"}],
+    )
+
+    assert result.returncode == 0
+    assert "up to date" in result.stdout
+    assert not (tmp_path / "calls.json").exists()
+
+
+def test_a_failed_dispatch_is_retried_on_the_next_pulse(tmp_path: Path) -> None:
+    first = run_pulse(tmp_path, pages=[[pr(1)]], dispatch_failure="transient")
+    assert first.returncode != 0
+
+    retried = pr(1, behind=0)
+    retried["head"]["sha"] = "updated-head-1"
+    second = run_pulse(
+        tmp_path,
+        pages=[[retried]],
+        runs=[
+            {
+                "head_sha": "updated-head-1",
+                "event": "pull_request",
+                "conclusion": "action_required",
+            }
+        ],
+    )
+    assert second.returncode == 0, second.stderr
+    calls = json.loads((tmp_path / "calls.json").read_text())
+    assert [call["endpoint"] for call in calls] == [
+        f"repos/{REPO}/pulls/1/update-branch",
+        f"repos/{REPO}/actions/workflows/tests.yml/dispatches",
+        f"repos/{REPO}/actions/workflows/tests.yml/dispatches",
+    ]
