@@ -318,3 +318,26 @@ def test_the_ansible_lint_gate_provisions_its_inputs_before_linting():
     )
     for name in ("ansible-lint==", "ansible-core==", "ansible-compat==", "yamllint=="):
         assert name in constraints, f"constraints file does not pin {name}"
+
+def test_the_suite_logs_skip_details_for_the_baseline():
+    runs = _runs(_workflow()["jobs"]["tests"])
+    assert "-rfEs" in runs, (
+        "the skip baseline needs -rs SKIPPED lines, and -r without fE drops "
+        "the FAILED lines the failure baseline reads"
+    )
+
+
+def test_main_push_runs_are_not_cancelled():
+    """Queue commits on main land faster than the suite can finish."""
+    cancel = _workflow()["concurrency"]["cancel-in-progress"]
+    assert isinstance(cancel, str), "main push runs must not be cancelled"
+    assert "github.event_name != 'push'" in cancel
+
+
+def test_macos_shell_job_runs_the_profile_and_sudo_guard_tests():
+    """Stock macOS ships Bash 3.2; Ubuntu's Bash 5 cannot catch that."""
+    job = _workflow()["jobs"]["shell-macos"]
+    assert job["runs-on"] == "macos-latest"
+    runs = _runs(job)
+    assert "tests/claude_credentials/test_profiles.py" in runs
+    assert "tests/zsh" in runs

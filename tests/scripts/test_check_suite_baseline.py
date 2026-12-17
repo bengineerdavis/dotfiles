@@ -31,9 +31,22 @@ _spec.loader.exec_module(check)
 KNOWN = sorted(check.EXPECTED_FAILURES)
 
 
-def _report(failed: list[str], total: int = 13) -> str:
+def _skip_lines() -> list[str]:
+    return [
+        f"SKIPPED [{count}] {path}:1: reason"
+        for path, count in sorted(check.EXPECTED_SKIPS.items())
+    ]
+
+
+def _report(failed: list[str], total: int = 13, skips: list[str] | None = None) -> str:
     lines = [f"FAILED {nodeid} - AssertionError: x" for nodeid in failed]
-    lines.append(f"{total} failed, 1206 passed, 21 skipped in 646.24s")
+    skip_lines = _skip_lines() if skips is None else skips
+    skip_count = sum(int(line.split("[", 1)[1].split("]", 1)[0]) for line in skip_lines)
+    lines.extend(skip_lines)
+    summary = f"{total} failed, 1206 passed"
+    if skip_count:
+        summary += f", {skip_count} skipped"
+    lines.append(f"{summary} in 646.24s")
     return "\n".join(lines) + "\n"
 
 
@@ -100,3 +113,28 @@ def test_a_regression_exits_one(tmp_path, capsys):
     )
     assert check.main([str(report)]) == 1
     assert "tests/things/test_thing.py::test_x" in capsys.readouterr().err
+
+
+def test_a_new_skip_outside_the_baseline_is_reported(tmp_path, capsys):
+    skips = _skip_lines() + ["SKIPPED [1] tests/zsh/test_new.py:9: no tool"]
+    report = tmp_path / "r.txt"
+    report.write_text(_report(KNOWN, skips=skips))
+    assert check.main([str(report)]) == 1
+    err = capsys.readouterr().err
+    assert "tests/zsh/test_new.py" in err
+    assert "coverage" in err
+
+
+def test_a_missing_skip_is_noted_but_not_fatal(tmp_path, capsys):
+    skips = _skip_lines()[1:]
+    report = tmp_path / "r.txt"
+    report.write_text(_report(KNOWN, skips=skips))
+    assert check.main([str(report)]) == 0
+    assert "EXPECTED_SKIPS" in capsys.readouterr().err
+
+
+def test_skipped_summary_without_skip_details_is_an_error(tmp_path, capsys):
+    report = tmp_path / "r.txt"
+    report.write_text("10 passed, 2 skipped in 1.0s\n")
+    assert check.main([str(report)]) == 2
+    assert "-rs" in capsys.readouterr().err
