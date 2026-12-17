@@ -76,12 +76,12 @@ Notes:
   See `docs/PYTHON.md`.
 - **`.zsh` marks how a file is used, not a different language.** These files are
   zsh lifecycle fragments sourced into the shell config; the extension says where
-  the file fits, not that it needs its own toolchain. The bash standard is the
-  interim profile: the pre-commit shellcheck hook runs on every `types: [shell]`
-  file, and identify tags `.zsh` as `shell`, so fragments are already linted as
-  shell. Trusting that output on zsh is the author's working position, pending
-  the queued zsh-tooling research (`TASKS.md`), which owns whether the bash
-  standard is kept, adapted, or replaced.
+  the file fits, not that it needs its own toolchain. Bash syntax is the settled
+  requirement (see § Shell scripts are bash): the pre-commit shellcheck hook runs
+  on every `types: [shell]` file, and identify tags `.zsh` as `shell`, so
+  fragments are already linted as shell. DOT-248 owns the remaining enforcement
+  work, including installing shellharden and applying it across `.zsh` and `.sh`
+  files.
 - **This table is a tracking doc, not config.** Promoting a row into global or
   per-project config is a per-entry decision made when a tool is actually wired.
   Python's LSP row is the one wired so far (this repo); the global home for a
