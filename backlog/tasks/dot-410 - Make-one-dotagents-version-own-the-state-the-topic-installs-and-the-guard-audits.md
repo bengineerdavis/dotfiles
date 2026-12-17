@@ -3,6 +3,12 @@ id: DOT-410
 title: Make one dotagents version own the state the topic installs and the guard audits
 status: To Do
 created_date: 2026-12-10 04:40
+orchestration:
+  status_key: inprogress
+  lease_owner: dot-410-version-owner
+  lease_expires_at: '2026-12-17T16:42:38.184224Z'
+  version: 1
+updated_date: 2026-12-17 15:59
 ---
 
 ## Description
@@ -30,9 +36,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Implemented on branch dot-410-version, PR #225. Four surfaces found (the task named three; update.sh line 42 is the fourth) — guard_dotagents_list_cmd, mise tasks dau/dau-sync, update.sh skill-trust pre-flight — now all run the pinned binary by name through the mise shims they already carry; the pin is the only version source. New drift test tests/topics/test_dotagents_version_owner.py (4 tests). Mutations seen to fail: @latest restored in update.sh (3 tests), pin=latest (1 test). Deliberately left out: the pre-existing guard-wiring relocation failure — filed as DOT-439. DOT-414 generalizes after this lands (pip-constraints shape: pin controls which version, not whether).
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
@@ -42,3 +47,21 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-3058bde188014123bfe588aac6dec5d3
+type: claim_task
+actor: dot-410-version-owner
+timestamp: '2026-12-17T15:42:38.184286Z'
+result: succeeded
+task_id: DOT-410
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
