@@ -48,7 +48,12 @@
     msg: >-
       Xcode {{ xcodes_version }} is now the selected toolchain
       (was {{ xcodes_learned_previous_version | default('unknown') }}).
-  when: xcodes_selected_pin | default('') != xcodes_version | string
+  # Fires only when the select actually ran and succeeded — never on the
+  # CLT-skip path, where the CLT report is the true statement (review 196
+  # finding 2: the unguarded report claimed a switch that did not happen).
+  when:
+    - xcodes_select.rc is defined
+    - xcodes_select.rc == 0
 
 # Retained version: TWO archives survive an upgrade — the previous
 # pin's .xip (this cycle's rollback surface) and the current pin's

@@ -34,20 +34,26 @@ def _tasks(path: pathlib.Path) -> list[dict]:
 
 
 def _run_remove(
-    tmp_path, extra: dict, *, replacement_module: str | None = None
+    tmp_path, extra: dict, *, task_file: pathlib.Path | None = None
 ) -> subprocess.CompletedProcess:
     assert ANSIBLE is not None, "ansible-playbook must be on PATH to run remove.yaml"
-    remove_tasks = _tasks(ROLE / "tasks" / "remove.yaml")
-    task_file = ROLE / "tasks" / "remove.yaml"
-    if replacement_module:
-        task_file = tmp_path / "remove-tasks.yaml"
-        for task in remove_tasks:
-            if "ansible.builtin.command" in task:
-                task[replacement_module] = {
-                    "msg": "remove-xcodes-proof: the guard relented"
-                }
-                del task["ansible.builtin.command"]
-        task_file.write_text(yaml.safe_dump(remove_tasks, sort_keys=False))
+    task_file = task_file or (ROLE / "tasks" / "remove.yaml")
+    # A fake xcode-select on PATH: the refusal/relent decision parses the
+    # REAL xcode-select -p otherwise, so the test's outcome would depend on
+    # the live machine's selection state instead of the seeded extra vars.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    fake_sel = bin_dir / "xcode-select"
+    selected = extra.pop("fake_selected_version", None)
+    fake_sel.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "-p" ]; then\n'
+        f'  echo "{selected and f"/Fake/Applications/Xcode-{selected}.0.app/Contents/Developer" or "/Library/Developer/CommandLineTools"}"\n'
+        "  exit 0\n"
+        "fi\n"
+        "exit 64\n"
+    )
+    fake_sel.chmod(0o755)
     harness = tmp_path / "remove.yaml"
     harness.write_text(
         yaml.safe_dump(
@@ -59,6 +65,17 @@ def _run_remove(
                     "vars": {
                         "role_path": str(ROLE),
                         "ansible_facts": {"os_family": "Darwin"},
+                        "xcodes_directory": "/Fake/Applications",
+                        "xcodes_archive_dir": "/Fake/Archives/xcode",
+                        "xcodes_state_file": (
+                            str(
+                                tmp_path
+                                / ".local"
+                                / "state"
+                                / "xcodes"
+                                / "previous-version"
+                            )
+                        ),
                     },
                     "vars_files": [
                         str(ROLE / "defaults" / "main.yaml"),
@@ -86,6 +103,7 @@ def _run_remove(
         "ANSIBLE_BECOME": "false",
         "ANSIBLE_NOCOLOR": "1",
         "ANSIBLE_LOCALHOST_WARNING": "false",
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
     }
     return subprocess.run(
         [
@@ -118,12 +136,30 @@ def test_remove_declines_without_opt_in(tmp_path):
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
 def test_remove_relents_only_with_opt_in(tmp_path):
     """With the opt-in the guard opens — proven by a fail-if-called marker,
-    never by touching the live machine.
+    never by touching the live machine. The swap targets ONLY the uninstall
+    task: swapping the xcode-select -p probe too would abort the play
+    before the guard is ever reached, proving nothing (review 196
+    finding 4).
     """
+    remove_tasks = _tasks(ROLE / "tasks" / "remove.yaml")
+    swapped = 0
+    for task in remove_tasks:
+        cmd = task.get("ansible.builtin.command", {}).get("cmd") or ""
+        if "xcodes uninstall" in cmd:
+            del task["ansible.builtin.command"]
+            task["ansible.builtin.fail"] = {
+                "msg": "remove-xcodes-proof: the guard relented"
+            }
+            swapped += 1
+    assert swapped == 1, f"expected exactly one uninstall task, swapped {swapped}"
+    task_file = tmp_path / "remove-tasks.yaml"
+    task_file.write_text(yaml.safe_dump(remove_tasks, sort_keys=False))
+    # Selected 26.4 while pinning 27.0: the relent precondition. The fake
+    # xcode-select answers from this seeded value, not the live machine.
     result = _run_remove(
         tmp_path,
-        {"xcodes_remove_package": True},
-        replacement_module="ansible.builtin.fail",
+        {"xcodes_remove_package": True, "fake_selected_version": "26.4"},
+        task_file=task_file,
     )
     assert result.returncode != 0, "the guarded uninstall did not relent"
     assert "remove-xcodes-proof" in result.stdout + result.stderr

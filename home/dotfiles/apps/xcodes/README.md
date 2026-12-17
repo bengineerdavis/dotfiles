@@ -1,20 +1,27 @@
 # apps/xcodes — pinned Xcode, selected, with a two-archive rollback surface
 
 The topic installs the Xcode version pinned in `xcodes_version`
-(defaults/main.yaml), selects it, and keeps exactly one previous version
-recoverable. Apple's 2FA step is the one part no automation can do.
+(defaults/main.yaml), selects it, and keeps two `.xip` archives recoverable:
+the previous pin's (this cycle's rollback surface) and the current pin's
+(next cycle's). Apple's 2FA step is the one part no automation can do.
 
 ## What each phase does
 
-| Phase         | Does                                                                                                                                                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| prerequisites | Installs aria2 (3–5× faster downloads; xcodes falls back to URLSession without it)                                                                                                                                   |
-| install       | No-op when the pin is present; otherwise downloads the pin's `.xip` into `xcodes_archive_dir` (skipping the download when the archive dir already holds it), installs from it with `--no-superuser`, then selects it |
-| upgrade       | Runs the install path, then retains exactly one previous version: the previously-selected pin's `.xip` stays, older archives are deleted                                                                             |
-| remove        | Opt-in twice over: `-e xcodes_remove_package=true` **and** the pin must not be the selected toolchain                                                                                                                |
-| rollback      | Opt-in: `--tags rollback -e xcodes_rollback=retained -e xcodes_version=<old-pin>` — reinstalls from the retained `.xip` when one exists, fresh from Apple when it does not                                           |
+| Phase         | Does                                                                                                                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| prerequisites | Installs aria2 (3–5× faster downloads; xcodes falls back to URLSession without it)                                                                                                                                                                                                      |
+| install       | No-op when the pin is present; otherwise downloads the pin's `.xip` into `xcodes_archive_dir` (skipping the download when the archive dir already holds it), installs from it with `--no-superuser`, then selects it                                                                    |
+| upgrade       | Runs the install path, then retains two archives: the previous pin's `.xip` (this cycle's rollback) and the current pin's (next cycle's); only older archives are deleted, and only after the retained one was found                                                                    |
+| remove        | Opt-in twice over: `-e xcodes_remove_package=true` **and** the pin must not be the selected toolchain                                                                                                                                                                                   |
+| rollback      | Opt-in: `--tags rollback -e xcodes_rollback=retained -e xcodes_rollback_pin=<old-pin>` — reinstalls from the retained `.xip` when one exists, fresh from Apple when it does not. The pin has its own var: `xcodes_version` always resolves from defaults, so its presence is not intent |
 
 ## Run order: this topic before the homebrew upgrade
+
+> **Serialization:** the topic assumes serialized runs — the fleet's
+> `update.sh` path is serial; concurrent topic runs (e.g. an upgrade
+> interleaved with a rollback from another session) are not supported and
+> could race the rotation's find-and-delete against another run's
+> `install --path`.
 
 Until DOT-346 (preflight) lands, the fleet upgrade runs the homebrew topic
 before this one. A stale Xcode then fails Homebrew's toolchain check before
@@ -81,3 +88,9 @@ retained `.xip` with no Apple contact at all.
   ~12–15 GB in `xcodes_directory` until explicitly removed (the remove
   phase, opt-in per pin). Repeated upgrades grow disk usage; prune old
   `.app`s you no longer want, or ask for an opt-in prune as a follow-up.
+- **Never-delete guarantee and rotation are different scopes.** The
+  never-delete promise covers the previous pin's `.xip`, the current
+  pin's `.xip`, and the state file — those are the rollback surface and
+  are never deleted. Rotation deletes ONLY archives matching neither
+  pin's glob, and only after the retained archive was found (a lookup
+  miss can never delete). See decision-8 for the teardown exception.
