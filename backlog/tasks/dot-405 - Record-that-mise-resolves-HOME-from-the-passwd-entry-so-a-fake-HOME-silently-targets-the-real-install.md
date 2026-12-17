@@ -2,13 +2,14 @@
 id: DOT-405
 title: Record that mise resolves HOME from the passwd entry, so a fake HOME silently
   targets the real install
-status: To Do
+status: Done
 created_date: 2026-11-25 04:51
 orchestration:
   status_key: inprogress
   lease_owner: opencode
   lease_expires_at: '2026-12-09T18:43:19.544430Z'
   version: 1
+updated_date: 2026-12-17 16:07
 ---
 
 ## Description
