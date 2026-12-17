@@ -1,9 +1,8 @@
 """The sudo guard refuses user-scoped tools; the rest passes.
 
-`dot_functions` is sourced by both shells, so the guard is tested
-through zsh here: `sudo` is a shell function, not a binary, and the
-only way to prove it captures the call is to run it in a shell that
-sourced the file.
+`dot_functions` is bash, so the guard is tested under bash here:
+`sudo` is a shell function, not a binary, and the only way to prove
+it captures the call is to run it in a shell that sourced the file.
 
 Both directions matter. A guard that refuses every sudo looks like one
 that works when only the refusal is tested, so the passthrough cases
@@ -13,7 +12,6 @@ are as load-bearing as the refusals.
 from __future__ import annotations
 
 import pathlib
-import shutil
 import subprocess
 
 # pyrefly: ignore [missing-import]
@@ -21,10 +19,6 @@ from payload_seam import PAYLOAD_ROOT
 import pytest
 
 FUNCTIONS = PAYLOAD_ROOT / "dot_functions"
-
-pytestmark = pytest.mark.skipif(
-    shutil.which("zsh") is None, reason="zsh is not installed"
-)
 
 
 def _source_and_run(script: str, fake_sudo: pathlib.Path | None = None):
@@ -35,7 +29,13 @@ def _source_and_run(script: str, fake_sudo: pathlib.Path | None = None):
             "PATH": f"{fake_sudo.parent}:{__import__('os').environ['PATH']}",
         }
     return subprocess.run(
-        ["zsh", "-c", f"source {str(FUNCTIONS)!r}; {script}"],
+        [
+            "bash",
+            "--noprofile",
+            "--norc",
+            "-c",
+            f"source {str(FUNCTIONS)!r}; {script}",
+        ],
         capture_output=True,
         text=True,
         env=env,
