@@ -62,7 +62,9 @@ release the lease. Two duties frame it:
   `main` writes task files that no longer exist under their old names, and
   the loader shadows the duplicate silently. Pull before the first
   `backlog-py` write of a session; the `queue-integrity` commit hook
-  catches what slips through.
+  catches what slips through. Creating while behind also draws a task id
+  another session already took (DOT-435, 2026-12-17) — branch-aware id
+  allocation is tracked by DOT-328.
 
 A worker that needs to understand the whole architecture to execute its line
 is a sign the line was cut wrong — cut smaller until one naive worker can

@@ -1,0 +1,42 @@
+# Complete resolved environment for the CI ansible-lint gate.
+#
+# `uv tool install ansible-lint==26.11.0` alone floats its transitive
+# dependencies: ansible-core, ansible-compat and yamllint all resolve fresh on
+# every runner, so a new release changes lint results for an unchanged commit —
+# the green-commit/red-rerun failure the workflow's pin comment says it
+# prevents (roborev job 875).
+#
+# Generated 2026-12-17 from `uv tool install --python 3.14
+# --with-executables-from ansible-core ansible-lint==26.11.0` into a fresh
+# tool dir. To regenerate, bump the ansible-lint pin in
+# .github/workflows/tests.yml, install into a throwaway UV_TOOL_DIR, and
+# rewrite this file from the installed *.dist-info versions.
+ansible-compat==26.11.1
+ansible-core==2.22.1
+ansible-lint==26.11.0
+attrs==26.1.0
+black==26.12.0
+bracex==3.3
+cffi==2.1.1
+click==8.5.1
+cryptography==51.0.1
+distro==1.9.0
+filelock==4.6.1
+jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+markupsafe==3.0.4
+mypy-extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+platformdirs==4.15.1
+pycparser==3.12
+pytokens==0.4.1
+pyyaml==6.0.5
+referencing==0.37.0
+resolvelib==1.2.1
+rpds-py==2026.9.1
+ruamel-yaml==0.19.1
+subprocess-tee==0.4.2
+wcmatch==13.0.1
+yamllint==1.38.0
