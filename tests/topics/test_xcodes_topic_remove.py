@@ -156,3 +156,28 @@ def test_remove_triple_pin_relents_when_not_selected(tmp_path, fake_xcodes):
     assert result.returncode == 0, result.stdout + result.stderr
     calls = fake_xcodes["calls"]()
     assert any(c and c[0] == "uninstall" for c in calls), calls
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_remove_fails_closed_on_an_unparseable_selection(tmp_path, fake_xcodes):
+    """Review 207 finding 3: an App-Store-style /Applications/Xcode.app has
+    no Xcode-<version> segment, so the parse yields garbage. The guard must
+    FAIL CLOSED — refuse the uninstall loudly — instead of counting the
+    unparseable selection as 'not the pin'."""
+    fake_xcodes["state"].write_text(
+        json.dumps({"installed": ["27.0"], "selected": "27.0"})
+    )
+    bin_dir = tmp_path / "bin"
+    (bin_dir / "xcode-select").write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "-p" ]; then echo /Applications/Xcode.app/Contents/Developer; exit 0; fi\n'
+        "exit 64\n"
+    )
+    (bin_dir / "xcode-select").chmod(0o755)
+    result = _run_remove(tmp_path, fake_xcodes, {"xcodes_remove_package": True})
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "does not parse as an Xcode-<version> layout" in out, out
+    calls = fake_xcodes["calls"]()
+    assert not any(c and c[0] == "uninstall" for c in calls), calls
+

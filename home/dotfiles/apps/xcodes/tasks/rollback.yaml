@@ -59,6 +59,34 @@
   register: xcodes_retained_xip
   when: (xcodes_rollback_target | default('')) | length > 0
 
+# Pre-restore probe (review 207 finding 1): the README's .app-lifecycle
+# section says superseded installs are kept, so target-already-installed
+# is the plausible common rollback case. When the target already resolves,
+# skip both install branches and go straight to select + the loud report.
+- name: "Rollback: probe whether the target is already installed"
+  ansible.builtin.command:
+    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
+  register: xcodes_rollback_installed
+  changed_when: false
+  when: (xcodes_rollback_target | default('')) | length > 0
+
+- name: "Rollback: resolve whether an install is needed"
+  ansible.builtin.set_fact:
+    xcodes_rollback_target_present: >-
+      {{ xcodes_rollback_installed.stdout_lines | default([])
+         | select('match', '^' ~ (xcodes_rollback_target | default('')) ~ '[. ]')
+         | list | length > 0 }}
+
+- name: "Rollback: report the select-only path loudly"
+  ansible.builtin.debug:
+    msg: >-
+      {{ xcodes_rollback_target }} is already installed in {{
+      xcodes_directory }} — skipping the install step (no archive fetch, no
+      Apple contact) and going straight to selection.
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - xcodes_rollback_target_present
+
 - name: "Rollback: restore from the retained archive"
   ansible.builtin.command:
     cmd: >-
@@ -70,6 +98,7 @@
   failed_when: false
   when:
     - (xcodes_rollback_target | default('')) | length > 0
+    - not xcodes_rollback_target_present
     - xcodes_retained_xip.matched | default(0) > 0
 
 - name: "Rollback: no archive — install fresh from Apple"
@@ -82,6 +111,7 @@
   failed_when: false
   when:
     - (xcodes_rollback_target | default('')) | length > 0
+    - not xcodes_rollback_target_present
     - xcodes_retained_xip.matched | default(0) == 0
 
 - name: "Rollback: report the fresh-download path loudly"
@@ -92,6 +122,7 @@
       keychain login is stale). Retain archives to avoid this.
   when:
     - (xcodes_rollback_target | default('')) | length > 0
+    - not xcodes_rollback_target_present
     - xcodes_retained_xip.matched | default(0) == 0
 
 - name: "Rollback: report the human-only fallback when the restore could not finish"
@@ -109,29 +140,15 @@
       (uses the saved keychain login; asks for the 2FA code).
   when:
     - (xcodes_rollback_target | default('')) | length > 0
+    - not xcodes_rollback_target_present
     - (xcodes_rollback_restore.rc | default(0) != 0)
       or (xcodes_rollback_fresh.rc | default(0) != 0)
 
-- name: "Rollback: probe whether the target is already installed"
-  ansible.builtin.command:
-    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
-  register: xcodes_rollback_installed
-  changed_when: false
-  when:
-    - (xcodes_rollback_target | default('')) | length > 0
-    - (xcodes_rollback_restore.rc | default(1) == 0)
-      or (xcodes_rollback_fresh.rc | default(1) == 0)
-
-- name: "Rollback: verify the restored pin resolves"
-  ansible.builtin.command:
-    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
-  register: xcodes_rollback_verify
-  changed_when: false
-  when:
-    - (xcodes_rollback_target | default('')) | length > 0
-    - (xcodes_rollback_restore.rc | default(1) == 0)
-      or (xcodes_rollback_fresh.rc | default(1) == 0)
-
+# One probe, two duties (review 207 finding 2): the pre-restore probe's
+# register feeds BOTH the already-installed path decision and the
+# post-restore resolve check — no second identical subprocess call.
+# When no install ran (select-only or already-present), the probe's
+# pre-restore result is the resolve check: the target was seen installed.
 - name: "Rollback: fail when the restored pin does not resolve"
   ansible.builtin.fail:
     msg: >-
@@ -143,11 +160,49 @@
       xcodes_directory }}` to inspect, and re-run the rollback with
       --no-superuser omitted (needs the macOS password) if the security
       assessment was skipped.
+  # SELECT-ONLY path check (review 207 findings 1+2): when the target was
+  # already installed, no install ran, so the PRE-restore probe is the
+  # authoritative resolve evidence. On the install path this task skips —
+  # the post-restore probe below owns verification there (the pre-probe
+  # cannot see a version installed after it ran).
   when:
     - (xcodes_rollback_target | default('')) | length > 0
+    - xcodes_rollback_target_present
+    - xcodes_rollback_installed.stdout_lines | default([])
+      | select('match', '^' ~ xcodes_rollback_target ~ '[. ]')
+      | list | length == 0
+
+# Post-restore probe (review 207 finding 2, distinct timing): the
+# pre-restore probe cannot see a version installed after it ran, so the
+# restore path re-probes before declaring success.
+- name: "Rollback: re-probe after the restore"
+  ansible.builtin.command:
+    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
+  register: xcodes_rollback_verify
+  changed_when: false
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - not xcodes_rollback_target_present
     - (xcodes_rollback_restore.rc | default(1) == 0)
       or (xcodes_rollback_fresh.rc | default(1) == 0)
-    - xcodes_rollback_installed.stdout_lines | default([])
+
+- name: "Rollback: fail when the post-restore probe does not resolve"
+  ansible.builtin.fail:
+    msg: >-
+      Rollback verification failed: {{ xcodes_rollback_target }} does not
+      resolve in {{ xcodes_directory }} after the restore (probe saw: {{
+      xcodes_rollback_verify.stdout_lines | default([]) | join('; ') |
+      default('(no versions listed)') }}). The --no-superuser install may
+      have skipped a step; run `xcodes installed --directory {{
+      xcodes_directory }}` to inspect, and re-run the rollback with
+      --no-superuser omitted (needs the macOS password) if the security
+      assessment was skipped.
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - not xcodes_rollback_target_present
+    - (xcodes_rollback_restore.rc | default(1) == 0)
+      or (xcodes_rollback_fresh.rc | default(1) == 0)
+    - xcodes_rollback_verify.stdout_lines | default([])
       | select('match', '^' ~ xcodes_rollback_target ~ '[. ]')
       | list | length == 0
 
@@ -167,11 +222,14 @@
   become: "{{ xcodes_select_uses_become | default(true) }}"
   # Same CLT guard as upgrade.yaml's select (review 205 finding 3): a
   # rollback must not silently sudo over the CLT selection the upgrade
-  # path deliberately declines to touch.
+  # path deliberately declines to touch. Gates include the select-only
+  # path (target already installed — no install ran) so a restore and an
+  # already-installed rollback both end selected (review 207 finding 1).
   when:
     - (xcodes_rollback_target | default('')) | length > 0
     - (xcodes_rollback_restore.rc | default(1) == 0)
       or (xcodes_rollback_fresh.rc | default(1) == 0)
+      or xcodes_rollback_target_present
     - xcodes_rollback_selected_path.stdout | default('')
       is not search('CommandLineTools')
 
@@ -189,5 +247,6 @@
     - (xcodes_rollback_target | default('')) | length > 0
     - (xcodes_rollback_restore.rc | default(1) == 0)
       or (xcodes_rollback_fresh.rc | default(1) == 0)
+      or xcodes_rollback_target_present
     - xcodes_rollback_selected_path.stdout | default('')
       is search('CommandLineTools')

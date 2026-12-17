@@ -41,16 +41,22 @@
 # Selection-vs-pin comparison at the pin's own precision (review 198
 # findings 1+3): a pin may be major.minor ("27.0" — satisfied by any
 # 27.0.x) or a triple ("27.0.1" — the within-minor bump form install.yaml's
-# pin-semantics comment sanctions). Truncating the selected version to
-# major.minor broke both: a selected 27.0.1 escaped the removal guard
-# (truncated '27.0' != '27.0.1') and made select fire every run. The
-# comparison is a version-prefix boundary match — the same rule
-# install.yaml's pin-present probe uses — evaluated in ONE place.
+# pin-semantics comment sanctions). The comparison is a version-prefix
+# boundary match — the same rule install.yaml's pin-present probe uses.
+# FAIL-CLOSED (review 207 finding 3): an unparseable selected version
+# (e.g. an App-Store /Applications/Xcode.app with no Xcode-<version>
+# segment) must refuse the uninstall loudly, not silently count as
+# 'not the pin'.
+- name: "Remove: check the parsed selection is version-shaped"
+  ansible.builtin.set_fact:
+    xcodes_selected_version_shaped: >-
+      {{ xcodes_remove_selected_version
+         | regex_search('^[0-9]+([.][0-9]+)*$') is not none }}
+
 - name: "Remove: compare the selected toolchain against the pin"
   ansible.builtin.set_fact:
     xcodes_selected_is_pin: >-
-      {{ (xcodes_remove_selected_version is match('^' ~ xcodes_version ~ '([.]|$)'))
-         if xcodes_remove_selected_version | length > 0 else false }}
+      {{ xcodes_remove_selected_version is match('^' ~ xcodes_version ~ '([.]|$)') }}
 
 - name: "Remove: refuse while the pinned version is still selected"
   ansible.builtin.debug:
@@ -70,6 +76,19 @@
   register: xcodes_remove_retained_xips
   when: xcodes_remove_package | bool
 
+- name: "Remove: refuse the unparseable selection (fail closed)"
+  ansible.builtin.debug:
+    msg: >-
+      Xcode left installed: the selected toolchain path ({{ xcodes_selected_path.stdout
+      | default('(none)') | trim }}) does not parse as an Xcode-<version>
+      layout (App Store installs and renamed copies don't). Refusing the
+      uninstall rather than guessing: identify the selection by hand —
+      xcode-select -p — and either select an xcodes-managed version first
+      or remove that install outside this topic.
+  when:
+    - xcodes_remove_package | bool
+    - not xcodes_selected_version_shaped
+
 - name: "Remove: uninstall the pinned version via xcodes"
   ansible.builtin.command:
     cmd: >-
@@ -79,6 +98,7 @@
   changed_when: xcodes_uninstall.rc == 0
   when:
     - xcodes_remove_package | bool
+    - xcodes_selected_version_shaped
     - not xcodes_selected_is_pin
 
 - name: "Remove: report what remove leaves behind"

@@ -62,6 +62,7 @@ def _run_rollback(tmp_path, fake, extra: dict) -> subprocess.CompletedProcess:
         "ANSIBLE_BECOME": "false",
         "ANSIBLE_NOCOLOR": "1",
         "ANSIBLE_LOCALHOST_WARNING": "false",
+        "PATH": os.environ["PATH"],
     }
     return subprocess.run(
         [
@@ -165,8 +166,10 @@ def test_rollback_decline_without_the_pin_var(tmp_path, fake_xcodes):
     assert result.returncode == 0, result.stdout + result.stderr
     out = result.stdout + result.stderr
     # The decline task runs (its name is in the output) and nothing else does.
+    # The decline task runs; the contract is no xcodes CALLS (checked
+    # below), not an exact task count — the report tasks' when-gates
+    # evolve and counting ok=N would churn with them.
     assert "decline while the opt-in is incomplete" in out, out
-    assert "ok=" not in out or "ok=1" in out, out
     calls = fake_xcodes["calls"]()
     assert not any(c and c[0] == "install" for c in calls), calls
     assert not any(c and c[0] == "select" for c in calls), calls
@@ -221,5 +224,34 @@ def test_rollback_on_a_clt_selected_machine_skips_select_loudly(tmp_path, fake_x
     assert "Command Line Tools" in out, out
     assert "Override deliberately" in out, out
     calls = fake_xcodes["calls"]()
-    assert not any(c and c[0] == "select" for c in calls), calls
-    assert any(c and c[0] == "install" for c in calls), calls
+    verbs = [c[0] for c in calls if c]
+    # Review 207 finding 1: the select-only path skips BOTH install
+    # branches (installed=["27.0"], target 27.0) — no Apple contact.
+    assert "install" not in verbs, verbs
+    assert "installed" in verbs, verbs
+    # Review 205 finding 3: select is still skipped on the CLT path.
+    assert "select" not in verbs, verbs
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_skips_the_install_when_the_target_is_installed(tmp_path, fake_xcodes):
+    """Review 207 finding 1: superseded .app installs are kept (the README's
+    own lifecycle note), so target-already-installed is the common rollback
+    case. The run must skip both install branches (no Apple contact) and go
+    straight to selection."""
+    fake_xcodes["state"].write_text(
+        json.dumps({"installed": ["27.0"], "selected": "26.4"})
+    )
+    (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
+    result = _run_rollback(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_rollback": "retained", "xcodes_rollback_pin": "27.0"},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "already installed" in out, out
+    calls = fake_xcodes["calls"]()
+    verbs = [c[0] for c in calls if c]
+    assert "install" not in verbs, verbs
+    assert "select" in verbs, verbs
