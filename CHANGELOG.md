@@ -18,6 +18,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #205 — 2026-12-17
+
+### Fixed
+
+- The Claude credential tests run their real-shell fragment under bash. The
+  fragment declares `shellcheck shell=bash` and uses no zsh-only construct, so
+  the previous harness — which required a zsh binary on PATH — failed on hosts
+  that have none. CI no longer installs zsh; shell scripts in this repository
+  are bash.
+
 ## PR #215 — 2026-12-15
 
 ### Changed
