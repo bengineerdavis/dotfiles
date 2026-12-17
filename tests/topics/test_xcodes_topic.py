@@ -198,6 +198,36 @@ def test_rollback_is_wired_into_the_router_with_an_opt_in_tag():
     assert imports.get("rollback.yaml") == ["rollback", "never"], imports
 
 
+def test_xcodes_topic_metadata_is_exact():
+    """The topic's identity and capability edges, asserted exactly — the
+    git-topic metadata pattern (review 197 finding 2: AC #3 names the
+    metadata seam but no test read topic.yml).
+    """
+    metadata = yaml.safe_load((ROLE / "topic.yml").read_text())
+    assert metadata == {
+        "topic_name": "xcodes",
+        "topic_provides": ["xcode"],
+        "topic_requires": ["mise"],
+        "topic_os": ["Darwin"],
+        "topic_tier": "runtime-manager",
+    }
+
+
+def test_mise_entry_is_pinned_and_sole_owner():
+    """AC #5's evidence (review 197 finding 2): the mise config carries the
+    pinned aqua:XcodesOrg/xcodes entry, exactly once — the topic owns the
+    binary's install channel.
+    """
+    config = (DOTFILES / "apps" / "mise" / "files" / "config.toml").read_text()
+    pin_lines = [
+        line
+        for line in config.splitlines()
+        if '"aqua:XcodesOrg/xcodes"' in line and "=" in line
+    ]
+    assert len(pin_lines) == 1, pin_lines
+    assert "2.1.0" in pin_lines[0], pin_lines
+
+
 def test_remove_refuses_to_delete_the_selected_toolchain(tmp_path):
     """Removing the selected Xcode recreates the Homebrew no-toolchain
     incident (roborev review 186, finding 4): the uninstall must be gated on

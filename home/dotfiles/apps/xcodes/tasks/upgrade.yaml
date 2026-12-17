@@ -33,15 +33,45 @@
     msg: >-
       xcode-select points at the Command Line Tools
       ({{ xcodes_selected_path.stdout | default('') | trim }}), not an
-      Xcode. The pinned Xcode {{ xcodes_version }} is installed but NOT
-      selected: Homebrew prefers the CLT when both exist, so the stale-
-      toolchain failure this topic prevents cannot occur while CLT stays
-      selected — but Xcode-only features (simulators, some SDKs) need the
-      Xcode selected. Override deliberately with:
+      Xcode. The pinned Xcode {{ xcodes_version }} is
+      {{ 'installed but NOT selected' if xcodes_pin_present | default(false)
+          else 'being installed now but will NOT be selected' }}:
+      Homebrew prefers the CLT when both exist, so the stale-toolchain
+      failure this topic prevents cannot occur while CLT stays selected —
+      but Xcode-only features (simulators, some SDKs) need the Xcode
+      selected. Override deliberately with:
       xcodes select {{ xcodes_version }}.
+  # No pin-present gate (review 197 finding 4): the FIRST install on a
+  # CLT-selected machine is exactly the run that needs this report —
+  # pin_present is computed from the pre-install probe and is false on
+  # that run, so gating on it silenced the one case worth reporting.
   when:
     - xcodes_selected_path.stdout | default('') is search('CommandLineTools')
-    - xcodes_pin_present | default(false)
+
+- name: "Upgrade: verify the pin resolves after install"
+  ansible.builtin.command:
+    cmd: xcodes installed --directory {{ xcodes_directory | quote }}
+  register: xcodes_verify_list
+  changed_when: false
+  tags: [install, upgrade, provision]
+  when: not xcodes_pin_present
+
+- name: "Upgrade: fail when the installed pin does not resolve"
+  ansible.builtin.fail:
+    msg: >-
+      Post-install verification failed: {{ xcodes_version }} does not
+      resolve in {{ xcodes_directory }} after the install step (probe saw:
+      {{ xcodes_verify_list.stdout_lines | default([]) | join('; ') |
+      default('(no versions listed)') }}). The --no-superuser install may
+      have skipped a step; run `xcodes installed --directory {{
+      xcodes_directory }}` to inspect, and re-run the topic with
+      --no-superuser omitted (needs the macOS password) if the security
+      assessment was skipped.
+  tags: [install, upgrade, provision]
+  when:
+    - not xcodes_pin_present
+    - xcodes_verify_list.stdout_lines | default([])
+      | select('match', '^' ~ xcodes_version ~ '[. ]') | list | length == 0
 
 - name: "Upgrade: report the selection switch loudly"
   ansible.builtin.debug:

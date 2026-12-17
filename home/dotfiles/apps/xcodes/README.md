@@ -29,13 +29,15 @@ this topic ever runs. Run this topic's upgrade first — and because the
 select step needs sudo, use the playbook form with `-K` directly:
 
 ```sh
-ansible-playbook home/dotfiles/apps/xcodes/playbook.yaml -K
-bash home/dotfiles/executable_run-role.sh homebrew upgrade
+cd ~/dotfiles && ansible-playbook apps/xcodes/playbook.yaml -K
+bash ~/dotfiles/executable_run-role.sh homebrew upgrade
 ```
 
-(`executable_run-role.sh xcodes` works too when you have a cached sudo
+The playbook must be invoked from `~/dotfiles` (role paths resolve
+relative to it; sibling topics document the same form). An
+`executable_run-role.sh xcodes` run works when you have a cached sudo
 timestamp; without one it stops at the select step with
-`sudo: a password is required`.)
+`sudo: a password is required`.
 
 ## The sudo password for select
 
@@ -43,7 +45,7 @@ timestamp; without one it stops at the select step with
 The standalone playbook needs the password on the command line:
 
 ```sh
-ansible-playbook home/dotfiles/apps/xcodes/playbook.yaml -K
+cd ~/dotfiles && ansible-playbook apps/xcodes/playbook.yaml -K
 ```
 
 `executable_run-role.sh` does not pass `-K` yet; the fleet `update.sh` passes
@@ -58,7 +60,9 @@ type it into under Ansible (measured live 2026-12-14: the prompt fails twice
 with no TTY, then exits). The topic prints the exact command to run once in
 your terminal and stops. Your keychain login (saved by xcodes after the first
 successful auth) covers the Apple ID; only the 2FA code needs you. The next
-topic run finishes select, retention and verification.
+topic run finishes select and retention, then verifies the pin resolves
+(`xcodes installed` probe, loud failure if it does not — the --no-superuser
+tradeoff's safety net).
 
 One 2FA code per version bump — never per run: rollback reinstalls from the
 retained `.xip` with no Apple contact at all.

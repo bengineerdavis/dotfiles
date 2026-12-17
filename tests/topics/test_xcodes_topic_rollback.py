@@ -118,12 +118,17 @@ def test_rollback_without_an_archive_reports_and_installs_fresh(tmp_path, fake_x
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
 def test_rollback_refuses_without_an_explicit_choice(tmp_path, fake_xcodes):
-    """Rollback is a deliberate act: without xcodes_rollback the topic
-    declines and reports, like removal's opt-in guard.
+    """Rollback is a deliberate act: a bare --tags rollback with no vars
+    must still PRINT the decline (review 197 finding 3 — silence at rc 0
+    is a defect) and call nothing.
     """
     result = _run_rollback(tmp_path, fake_xcodes, {})
     assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "decline without an explicit target pin" in out, out
+    assert "xcodes_rollback_pin" in out, out
     calls = fake_xcodes["calls"]()
     verbs = [c[0] for c in calls if c]
     assert "install" not in verbs, verbs

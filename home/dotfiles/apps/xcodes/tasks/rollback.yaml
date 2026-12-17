@@ -22,9 +22,11 @@
       xcodes_rollback would silently install the DEFAULT pin, re-selecting
       the very version the rollback was meant to escape (review 195
       finding 1). Name the version to return to.
-  when:
-    - (xcodes_rollback | default('')) | length > 0
-    - (xcodes_rollback_pin | default('')) | length == 0
+  # Fires whenever rollback.yaml runs without the pin var — including a
+  # bare --tags rollback with NO vars set, which would otherwise skip
+  # everything at rc 0 in silence (review 197 finding 3; the recorded
+  # contract: silence is a defect, not idempotence).
+  when: (xcodes_rollback_pin | default('')) | length == 0
 
 - name: "Rollback: resolve the target version"
   ansible.builtin.set_fact:
