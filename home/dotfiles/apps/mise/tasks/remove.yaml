@@ -1,6 +1,8 @@
 # apps/mise/tasks/remove.yaml
-# Teardown for state this topic creates. Runs only under --tags remove
-# (main.yaml tags it [remove, never], so a normal provision run skips it).
+# Teardown for state this topic creates. main.yaml tags the import
+# [remove, never], so a normal provision run skips this file; a task may add
+# its own tags to opt into other runs - the whisperx retirement below also
+# fires under --tags upgrade.
 #
 # Doctrine: anything created in bootstrap/prerequisites/install/upgrade needs a
 # matching teardown here. See docs/TOPICS.md.
