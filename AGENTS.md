@@ -558,6 +558,12 @@ ladder (above) answers *who may self-merge this class of change at all*; the
 gate list here answers *what must pass*, and that answer is a function of
 what changed, not who changed it or which class it was filed under.
 
+Before merging, bind the CI evidence to the head you are merging:
+`scripts/check-pr-head-ci.py <pr>` exits 0 only when the PR's current
+`headRefOid` has a completed successful Tests run or a successful
+`branch-sync/tests` commit status. Advisory, like
+`scripts/check_merge_gates.py`.
+
 A full-suite pass only proves this change didn't break anything — it says
 nothing about whether the trunk was already broken. That is a separate,
 periodic job (nightly or on a cadence), not a per-merge one; the follow-on
@@ -682,10 +688,10 @@ was retired with it). When you need a hook's config, flags, or file selection, r
 and will silently misreport the suite. A stale assertion about hooks is how
 "the ruff hook checks X" gets reported as fact from a file that is gone.
 
-### Three commands that fail in a way that looks like a broken repo
+### Commands that fail in a way that looks like a broken repo
 
-Each was measured on 2026-11-09 and each cost a session real time. The failure
-is never the thing you assume; check these before diagnosing further.
+Each was measured and each cost a session real time. The failure is never the
+thing you assume; check these before diagnosing further.
 
 **`gh pr create` with a slashed branch name.** `--head agent/template-research`
 fails with *"No commits between main and agent/template-research"* even when the
@@ -706,6 +712,15 @@ deletes nothing appears to delete everything added since the merge-base. Use
 before asserting that a merge would remove something. Measured the same day: a
 false "this merge deletes six files" alarm, from the two-dot form, on a branch
 that deleted nothing.
+
+**`gh run list --commit` needs the full SHA.** A short SHA is accepted and
+matches nothing: `gh run list --commit 256ddc6da` returns `[]`, while the full
+40-character SHA returns the run. `[]` reads as "no run exists" rather than "I
+passed the wrong SHA". Get the SHA from `gh pr view <pr> --json headRefOid` or
+`git rev-parse`; never type an abbreviation. Measured 2026-12-17: a short SHA
+hid run `48994547750` on `256ddc6da`, and "no run" was recorded in DOT-434 and
+APT-59 before the full SHA was tried. Use `scripts/check-pr-head-ci.py <pr>` to
+avoid the lookup entirely.
 
 ```bash
 # Fast loop — the default for iteration. Tests spread across CPUs. Measured on
