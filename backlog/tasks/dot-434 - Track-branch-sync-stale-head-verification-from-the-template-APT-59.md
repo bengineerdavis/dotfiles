@@ -3,6 +3,7 @@ id: DOT-434
 title: Track branch-sync stale-head verification from the template (APT-59)
 status: To Do
 created_date: 2026-12-17 04:24
+updated_date: 2026-12-17 04:45
 ---
 
 ## Description
@@ -19,7 +20,7 @@ Ship:
 
 Constraints:
 
-- Both branch-sync files are managed by agentic-project-template; do not hand-edit them before the template ships the fix.
+- Both branch-sync files are managed by agentic-project-template; a local stopgap was patched in PR #217 under author direction 2026-12-17, and APT-59 replaces it.
 - PR #203 merged on 2026-12-12; leave it and DOT-418 untouched.
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -32,7 +33,7 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Local stopgap, author direction 2026-12-17: PR #217 (branch `dot-434-sync-verify`, commit `3990bdee`). `scripts/sync-pr-branches.py` waits for the updated head after `update-branch` and dispatches `tests.yml` via `workflow_dispatch` with `inputs.base`; `tests.yml` accepts `workflow_dispatch`; `branch-sync.yml` gains `actions: write`. Both workflow files stay template-managed; APT-59 supersedes this patch when it ships.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
