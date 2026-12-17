@@ -3,7 +3,7 @@ id: DOT-434
 title: Track branch-sync stale-head verification from the template (APT-59)
 status: To Do
 created_date: 2026-12-17 04:24
-updated_date: 2026-12-17 05:00
+updated_date: 2026-12-17 05:25
 ---
 
 ## Description
@@ -34,6 +34,7 @@ Constraints:
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Local stopgap, author direction 2026-12-17: PR #217 (branch `dot-434-sync-verify`, commit `3990bdee`). `scripts/sync-pr-branches.py` waits for the updated head after `update-branch` and dispatches `tests.yml` via `workflow_dispatch` with `inputs.base`; `tests.yml` accepts `workflow_dispatch`; `branch-sync.yml` gains `actions: write`. Both workflow files stay template-managed; APT-59 supersedes this patch when it ships.
+Live check after merge `c74f876af` (2026-12-17): the first patched sync run dispatched Tests for 9 behind PRs; #216's dispatched run completed success on its updated head `41b7dc8e`. Observation for APT-59: the workflow_dispatch check run executes but does not populate the PR `statusCheckRollup` (gh pr checks still reports none on #216, #209, #208, #207), so the head is verified but the PR check list stays empty.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
