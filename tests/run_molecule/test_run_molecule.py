@@ -153,6 +153,15 @@ def test_collections_are_installed_first(scenario_repo: pathlib.Path):
     assert "molecule" in molecule
 
 
+def test_fact_injection_is_disabled_for_molecule_runs(scenario_repo: pathlib.Path):
+    """Molecule's own ansible.cfg bypasses the flip; the env pins it."""
+    result = run_wrapper(scenario_repo, "faketopic", "converge")
+    assert result.returncode == 0, result.stderr
+    (record,) = molecule_records(scenario_repo)
+    (value,) = record["env-aifv"]
+    assert value == "False"
+
+
 def test_ansible_library_is_exported(scenario_repo: pathlib.Path):
     """ANSIBLE_LIBRARY is the probe stdout: the driver module dir."""
     result = run_wrapper(scenario_repo, "faketopic", "converge")
