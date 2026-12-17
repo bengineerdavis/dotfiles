@@ -136,3 +136,19 @@ def test_recovery_rerun_selects_the_installed_pin(tmp_path, fake_xcodes):
     assert any(c and c[0] == "select" for c in calls), calls
     state = json.loads(fake_xcodes["state"].read_text())
     assert state.get("selected") == "27.0", state
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_triple_pin_selected_is_idempotent(tmp_path, fake_xcodes):
+    """Review 198 finding 3: with a triple-form pin (27.0.1) installed AND
+    selected, a second run must end changed=0 with NO select call — the
+    truncation made the gate always-true and fired sudo select every run."""
+    fake_xcodes["state"].write_text(
+        json.dumps({"installed": ["27.0.1"], "selected": "27.0.1"})
+    )
+    result = _run_phase(tmp_path, fake_xcodes, "upgrade", "27.0.1", {})
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = fake_xcodes["calls"]()
+    verbs = [c[0] for c in calls if c]
+    assert "select" not in verbs, verbs
+    assert "changed=0" in result.stdout, result.stdout

@@ -61,6 +61,13 @@
     xcodes_learned_previous_version: >-
       {{ ((xcodes_selected_path.stdout | default('') | trim)
           | split('/Xcode-') | last | split('.app') | first) }}
+    # The FULL parsed selected version, at the selected .app's own
+    # precision ("27.0.1" or "27.0.0+build"): the comparison var for the
+    # select gate and the removal guard, which match at the pin's own
+    # precision (review 198 findings 1+3 — truncation broke triple pins).
+    xcodes_selected_version_full: >-
+      {{ ((xcodes_selected_path.stdout | default('') | trim)
+          | split('/Xcode-') | last | split('.app') | first) }}
 
 - name: "Install: derive the selected pin form"
   ansible.builtin.set_fact:

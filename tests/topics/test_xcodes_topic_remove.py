@@ -127,3 +127,32 @@ def test_remove_boundary_pin_27_0_does_not_refuse_selected_27_1(tmp_path, fake_x
     calls = fake_xcodes["calls"]()
     assert any(c and c[0] == "uninstall" for c in calls), calls
     assert "Select another version first" not in result.stdout, result.stdout
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_remove_triple_pin_refuses_when_selected(tmp_path, fake_xcodes):
+    """Review 198 finding 1: a triple-form pin (27.0.1 — the within-minor
+    bump form the pin-semantics comment sanctions) selected and installed
+    must be REFUSED, not truncated to '27.0' and uninstalled while
+    selected. The fake's xcode-select maps triple selections as-is."""
+    fake_xcodes["state"].write_text(
+        json.dumps({"installed": ["27.0.1"], "selected": "27.0.1"})
+    )
+    result = _run_remove(tmp_path, fake_xcodes, {"xcodes_remove_package": True, "xcodes_version": "27.0.1"})
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = fake_xcodes["calls"]()
+    assert not any(c and c[0] == "uninstall" for c in calls), calls
+    assert "Select another version first" in result.stdout, result.stdout
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_remove_triple_pin_relents_when_not_selected(tmp_path, fake_xcodes):
+    """Review 198 finding 1's converse: pin 27.0.1 with 27.0.0 selected
+    must relent (the selected toolchain is a different segment)."""
+    fake_xcodes["state"].write_text(
+        json.dumps({"installed": ["27.0.1"], "selected": "27.0"})
+    )
+    result = _run_remove(tmp_path, fake_xcodes, {"xcodes_remove_package": True, "xcodes_version": "27.0.1"})
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = fake_xcodes["calls"]()
+    assert any(c and c[0] == "uninstall" for c in calls), calls

@@ -20,8 +20,12 @@
   # selected — that run must reconcile selection.
   become: "{{ xcodes_select_uses_become | default(true) }}"
   tags: [install, upgrade, provision]
+  # Same boundary rule as remove.yaml (review 198 finding 3): the pin is
+  # selected when the parsed selected version starts with the pin at a
+  # segment boundary — covers major.minor pins against triple installs
+  # AND triple pins exactly.
   when:
-    - xcodes_selected_pin | default('') != xcodes_version | string
+    - not (xcodes_selected_version_full | default('') is match('^' ~ xcodes_version ~ '([.]|$)'))
     # A CLT-selected machine has no Xcode- segment to parse
     # (xcodes_selected_pin holds the whole CLT path, never equal to a
     # pin). Overriding it would break CLT-only tooling that brew shares;

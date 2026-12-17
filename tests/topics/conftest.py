@@ -29,14 +29,15 @@ FAKE_XCODES = textwrap.dedent(
         selected = state.get("selected", "")
         for v in versions:
             # xcodes prints the full release triple, not the pin: 27.0
-            # shows as 27.0.0+27A266a (measured live 2026-12-14). Under a
-            # non-TTY there is NO (Selected) marker — selection is
-            # answered by xcode-select -p, which the harness fakes below
-            # (measured live 2026-12-15).
-            line = f"{v}.0+27A266a (build) [Apple Silicon]"
+            # shows as 27.0.0+27A266a (measured live 2026-12-14). Triple
+            # entries print as-is ("27.0.1" stays "27.0.1") — the fake
+            # appends ".0" only to major.minor entries, so the suite can
+            # see triple-form pins (review 198 findings 1+3).
+            full = f"{v}.0+27A266a" if v.count(".") == 1 else v
+            line = f"{full} (build) [Apple Silicon]"
             print(line + "\\t" + os.path.join(
                 os.environ.get("XCODES_DIRECTORY", "/Fake/Applications"),
-                f"Xcode-{v}.app"))
+                f"Xcode-{full}.app"))
         sys.exit(0)
     if argv[:1] == ["download"]:
         version = argv[1]
@@ -68,6 +69,34 @@ FAKE_XCODES = textwrap.dedent(
 )
 
 
+def write_fake_xcode_select(
+    bin_dir, *, apps_env: str = "XCODES_DIRECTORY", clt_fallback: str = "/Fakedeveloper"
+) -> None:
+    """The fake xcode-select shim — one definition (review 198 finding 5).
+
+    Reads the selected version from $XCODES_FAKE_STATE, the same state
+    file the fake xcodes shim answers from. Tests that need a fixed
+    selection regardless of state write their own shim via this helper
+    with a static path instead.
+    """
+    shim = bin_dir / "xcode-select"
+    shim.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, os, sys\n"
+        "if sys.argv[1:2] != ['-p']:\n"
+        "    sys.exit(64)\n"
+        "state = json.load(open(os.environ['XCODES_FAKE_STATE']))\n"
+        "sel = state.get('selected', '')\n"
+        "if sel:\n"
+        f'    apps = os.environ.get("{apps_env}", "/Fake/Applications")\n'
+        "    full = f'{sel}.0' if sel.count('.') == 1 else sel\n"
+        "    print(os.path.join(apps, f'Xcode-{full}.app', 'Contents', 'Developer'))\n"
+        "else:\n"
+        f'    print("{clt_fallback}")\n'
+    )
+    shim.chmod(0o755)
+
+
 @pytest.fixture()
 def fake_xcodes(tmp_path, monkeypatch):
     """A PATH-shimmed fake xcodes with a per-test state file and log."""
@@ -80,22 +109,10 @@ def fake_xcodes(tmp_path, monkeypatch):
     shim.chmod(0o755)
     # Fake xcode-select too: the topic reads selection from
     # `xcode-select -p` (the (Selected) marker is absent under a
-    # non-TTY), and the real one must never be touched by tests.
-    fake_selected = bin_dir / "xcode-select"
-    fake_selected.write_text(
-        "#!/usr/bin/env python3\n"
-        "import json, os, sys\n"
-        "if sys.argv[1:2] != ['-p']:\n"
-        "    sys.exit(64)\n"
-        "state = json.load(open(os.environ['XCODES_FAKE_STATE']))\n"
-        "sel = state.get('selected', '')\n"
-        "if sel:\n"
-        "    apps = os.environ.get('XCODES_DIRECTORY', '/Fake/Applications')\n"
-        "    print(os.path.join(apps, f'Xcode-{sel}.0.app', 'Contents', 'Developer'))\n"
-        "else:\n"
-        "    print('/Fakedeveloper')\n"
-    )
-    fake_selected.chmod(0o755)
+    # non-TTY), and the real one must never be touched by tests. One
+    # definition (review 198 finding 5): reads the same state file as the
+    # xcodes shim, so the fixture's state file is the single source.
+    write_fake_xcode_select(bin_dir)
     state = tmp_path / "state.json"
     log = tmp_path / "calls.log"
     archive = tmp_path / "Archives" / "xcode"

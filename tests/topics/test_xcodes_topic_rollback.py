@@ -118,7 +118,6 @@ def test_rollback_without_an_archive_reports_and_installs_fresh(tmp_path, fake_x
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
-@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
 def test_rollback_refuses_without_an_explicit_choice(tmp_path, fake_xcodes):
     """Rollback is a deliberate act: a bare --tags rollback with no vars
     must still PRINT the decline (review 197 finding 3 — silence at rc 0
@@ -127,7 +126,7 @@ def test_rollback_refuses_without_an_explicit_choice(tmp_path, fake_xcodes):
     result = _run_rollback(tmp_path, fake_xcodes, {})
     assert result.returncode == 0, result.stdout + result.stderr
     out = result.stdout + result.stderr
-    assert "decline without an explicit target pin" in out, out
+    assert "decline while the opt-in is incomplete" in out, out
     assert "xcodes_rollback_pin" in out, out
     calls = fake_xcodes["calls"]()
     verbs = [c[0] for c in calls if c]
@@ -166,7 +165,7 @@ def test_rollback_decline_without_the_pin_var(tmp_path, fake_xcodes):
     assert result.returncode == 0, result.stdout + result.stderr
     out = result.stdout + result.stderr
     # The decline task runs (its name is in the output) and nothing else does.
-    assert "decline without an explicit target pin" in out, out
+    assert "decline while the opt-in is incomplete" in out, out
     assert "ok=" not in out or "ok=1" in out, out
     calls = fake_xcodes["calls"]()
     assert not any(c and c[0] == "install" for c in calls), calls

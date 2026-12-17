@@ -13,20 +13,23 @@
 #   expensive path
 # Either way the restored version ends selected.
 
-- name: "Rollback: decline without an explicit target pin"
+- name: "Rollback: decline while the opt-in is incomplete"
   ansible.builtin.debug:
     msg: >-
       Rollback is opt-in on BOTH -e xcodes_rollback=retained AND
-      -e xcodes_rollback_pin=<old-pin>. The pin var is required because
-      xcodes_version always resolves (defaults/main.yaml) — passing only
-      xcodes_rollback would silently install the DEFAULT pin, re-selecting
-      the very version the rollback was meant to escape (review 195
-      finding 1). Name the version to return to.
-  # Fires whenever rollback.yaml runs without the pin var — including a
-  # bare --tags rollback with NO vars set, which would otherwise skip
-  # everything at rc 0 in silence (review 197 finding 3; the recorded
-  # contract: silence is a defect, not idempotence).
-  when: (xcodes_rollback_pin | default('')) | length == 0
+      -e xcodes_rollback_pin=<old-pin>.
+      {{ 'xcodes_rollback is missing' if (xcodes_rollback | default('')) | length == 0
+         else 'xcodes_rollback_pin is missing' }}. The pin has its own var
+      because xcodes_version always resolves (defaults/main.yaml) — passing
+      only one var would silently install the DEFAULT pin or nothing,
+      re-selecting the very version the rollback was meant to escape
+      (reviews 195/198). Name both.
+  # Fires whenever EITHER var is absent (review 198 finding 2: the
+  # pin-only case skipped everything at rc 0 in silence — the symmetric
+  # hole of review 197's no-vars case).
+  when: >-
+    ((xcodes_rollback | default('')) | length == 0)
+    or ((xcodes_rollback_pin | default('')) | length == 0)
 
 - name: "Rollback: resolve the target version"
   ansible.builtin.set_fact:

@@ -38,18 +38,19 @@
       {{ ((xcodes_selected_path.stdout | default('') | trim)
           | split('/Xcode-') | last | split('.app') | first) }}
 
-- name: "Remove: derive the selected version's pin form"
+# Selection-vs-pin comparison at the pin's own precision (review 198
+# findings 1+3): a pin may be major.minor ("27.0" — satisfied by any
+# 27.0.x) or a triple ("27.0.1" — the within-minor bump form install.yaml's
+# pin-semantics comment sanctions). Truncating the selected version to
+# major.minor broke both: a selected 27.0.1 escaped the removal guard
+# (truncated '27.0' != '27.0.1') and made select fire every run. The
+# comparison is a version-prefix boundary match — the same rule
+# install.yaml's pin-present probe uses — evaluated in ONE place.
+- name: "Remove: compare the selected toolchain against the pin"
   ansible.builtin.set_fact:
-    # Keep major.minor (strip the third segment onward) — the same pin
-    # form install.yaml derives, so "27.0" refuses a selected 27.0.0 but
-    # not a selected 27.0.1.
-    xcodes_remove_selected_parts: "{{ xcodes_remove_selected_version.split('.') }}"
-- name: "Remove: join the selected version's pin form"
-  ansible.builtin.set_fact:
-    xcodes_remove_selected_pin: >-
-      {{ xcodes_remove_selected_parts[:2] | join('.')
-      if xcodes_remove_selected_parts | length > 2
-      else xcodes_remove_selected_version }}
+    xcodes_selected_is_pin: >-
+      {{ (xcodes_remove_selected_version is match('^' ~ xcodes_version ~ '([.]|$)'))
+         if xcodes_remove_selected_version | length > 0 else false }}
 
 - name: "Remove: refuse while the pinned version is still selected"
   ansible.builtin.debug:
@@ -60,7 +61,7 @@
       recreates the Homebrew no-toolchain failure this topic prevents.
   when:
     - xcodes_remove_package | bool
-    - xcodes_remove_selected_pin == (xcodes_version | string)
+    - xcodes_selected_is_pin
 
 - name: "Remove: list the retained archives"
   ansible.builtin.find:
@@ -78,7 +79,7 @@
   changed_when: xcodes_uninstall.rc == 0
   when:
     - xcodes_remove_package | bool
-    - xcodes_remove_selected_pin != (xcodes_version | string)
+    - not xcodes_selected_is_pin
 
 - name: "Remove: report what remove leaves behind"
   ansible.builtin.debug:

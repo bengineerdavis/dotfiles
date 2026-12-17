@@ -41,19 +41,27 @@ def _run_remove(
     # A fake xcode-select on PATH: the refusal/relent decision parses the
     # REAL xcode-select -p otherwise, so the test's outcome would depend on
     # the live machine's selection state instead of the seeded extra vars.
+    # The shared helper (review 198 finding 5) — one shim definition; this
+    # harness needs a FIXED selection (not state-driven), so it writes its
+    # own shim text with the seeded version baked in.
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
-    fake_sel = bin_dir / "xcode-select"
     selected = extra.pop("fake_selected_version", None)
-    fake_sel.write_text(
+    selected_path = (
+        f"/Fake/Applications/Xcode-{selected}.0.app/Contents/Developer"
+        if selected
+        else "/Library/Developer/CommandLineTools"
+    )
+    shim = bin_dir / "xcode-select"
+    shim.write_text(
         "#!/bin/sh\n"
         'if [ "$1" = "-p" ]; then\n'
-        f'  echo "{selected and f"/Fake/Applications/Xcode-{selected}.0.app/Contents/Developer" or "/Library/Developer/CommandLineTools"}"\n'
+        f'  echo "{selected_path}"\n'
         "  exit 0\n"
         "fi\n"
         "exit 64\n"
     )
-    fake_sel.chmod(0o755)
+    shim.chmod(0o755)
     harness = tmp_path / "remove.yaml"
     harness.write_text(
         yaml.safe_dump(
@@ -245,8 +253,8 @@ def test_remove_refuses_to_delete_the_selected_toolchain(tmp_path):
         in (task.get("ansible.builtin.command", {}).get("cmd") or "")
     )
     last_when = uninstall["when"][-1]
-    assert "xcodes_remove_selected_pin" in last_when, last_when
-    assert "!=" in last_when, last_when
+    assert "xcodes_selected_is_pin" in last_when, last_when
+    assert "not" in last_when, last_when
 
 
 def test_install_fails_loud_when_the_xip_glob_matches_nothing(tmp_path):
