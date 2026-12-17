@@ -750,9 +750,11 @@ they are not yours:
 | `tests/restart_stale` | 2     | Exercises launchd/systemd role behaviour that the test host does not have.                                                                                                                     |
 | `tests/docs`          | 2     | Only `test_lore_md_rules_survive.py` — trunk red after the 2026-11 `.lore.md` re-distillation rewrites; verified on pristine origin/main 2026-11-19. Owning task refreshes or fixes the guard. |
 
-The `claude_credentials` profile tests fail in CI for a different reason — the
-runner lacks zsh and chezmoi. That is an environment gap with an open fix
-(PR #185), not a baseline entry; adding it here would mask that PR's work.
+The `claude_credentials` profile tests run the real shell fragment under bash.
+The fragment is deployed under `files/zsh/` because a zsh interactive session
+sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
+construct, so no zsh interpreter is needed to test or run it. Shell scripts in
+this repository are bash; CI does not provision zsh.
 
 A full run on the reference host read **12 failed, 1093 passed, 20 skipped**
 pre-#114; measured 2026-11-08 post-#114, the same host reads **zero failed**
@@ -876,6 +878,13 @@ residue is staged and committed deliberately. This repo's hooks only check, so
 ai-prompt-library, where formatters run.
 
 ## Languages
+
+**Every shell script here is bash, never zsh.** `.zsh` marks who sources a file,
+not which interpreter runs it. A file under `files/zsh/` is sourced by the
+author's interactive zsh but must still be bash syntax, because tests and
+non-interactive callers run it under bash. Genuine zsh-only constructs need an
+inline `# shellcheck disable=...` with a reason; `docs/LANGUAGES.md`
+§ Shell scripts are bash carries the rule and DOT-248 owns enforcement.
 
 **Bash while a script is small; Python once it is not.** Short bash needs nothing
 but a shell, which is why it wins for small jobs. Past roughly 80–100 lines that
