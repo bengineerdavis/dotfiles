@@ -18,7 +18,8 @@
     msg: >-
       Rollback is opt-in on BOTH -e xcodes_rollback=retained AND
       -e xcodes_rollback_pin=<old-pin>.
-      {{ 'xcodes_rollback is missing' if (xcodes_rollback | default('')) | length == 0
+      {{ 'xcodes_rollback is not the opt-in value (retained)'
+         if xcodes_rollback | default('') != 'retained'
          else 'xcodes_rollback_pin is missing' }}. The pin has its own var
       because xcodes_version always resolves (defaults/main.yaml) — passing
       only one var would silently install the DEFAULT pin or nothing,
@@ -28,14 +29,20 @@
   # pin-only case skipped everything at rc 0 in silence — the symmetric
   # hole of review 197's no-vars case).
   when: >-
-    ((xcodes_rollback | default('')) | length == 0)
+    (xcodes_rollback | default('') != 'retained')
     or ((xcodes_rollback_pin | default('')) | length == 0)
 
 - name: "Rollback: resolve the target version"
   ansible.builtin.set_fact:
     xcodes_rollback_target: "{{ xcodes_rollback_pin }}"
   when:
-    - (xcodes_rollback | default('')) | length > 0
+    # The documented opt-in value is the literal 'retained'; a | bool gate
+    # REJECTS 'retained' itself (only yes/true/1 are truthy strings), so
+    # the comparison is a literal match: 'false' (the opt-out spelling)
+    # and any other value decline loudly instead of enabling the
+    # operation (review 205 finding 2). The remove gate keeps | bool on
+    # xcodes_remove_package, which is a boolean var.
+    - xcodes_rollback | default('') == 'retained'
     - (xcodes_rollback_pin | default('')) | length > 0
 
 - name: "Rollback: find the retained .xip for the target version"
@@ -98,13 +105,43 @@
     - (xcodes_rollback_restore.rc | default(0) != 0)
       or (xcodes_rollback_fresh.rc | default(0) != 0)
 
+- name: "Rollback: read the selected toolchain path"
+  ansible.builtin.command:
+    cmd: xcode-select -p
+  register: xcodes_rollback_selected_path
+  changed_when: false
+  failed_when: false
+  when: (xcodes_rollback_target | default('')) | length > 0
+
 - name: "Rollback: select the restored version"
   ansible.builtin.command:
     cmd: xcodes select {{ xcodes_rollback_target | quote }} --directory {{ xcodes_directory | quote }}
   register: xcodes_rollback_select
   changed_when: xcodes_rollback_select.rc == 0
   become: "{{ xcodes_select_uses_become | default(true) }}"
+  # Same CLT guard as upgrade.yaml's select (review 205 finding 3): a
+  # rollback must not silently sudo over the CLT selection the upgrade
+  # path deliberately declines to touch.
   when:
     - (xcodes_rollback_target | default('')) | length > 0
     - (xcodes_rollback_restore.rc | default(1) == 0)
       or (xcodes_rollback_fresh.rc | default(1) == 0)
+    - xcodes_rollback_selected_path.stdout | default('')
+      is not search('CommandLineTools')
+
+- name: "Rollback: report the CLT-selected state loudly"
+  ansible.builtin.debug:
+    msg: >-
+      xcode-select points at the Command Line Tools
+      ({{ xcodes_rollback_selected_path.stdout | default('') | trim }}).
+      The rollback target {{ xcodes_rollback_target }} is installed but
+      NOT selected: the topic declines to override a CLT selection —
+      Homebrew prefers the CLT when both exist — and Xcode-only features
+      (simulators, some SDKs) need the Xcode selected. Override
+      deliberately with: xcodes select {{ xcodes_rollback_target }}.
+  when:
+    - (xcodes_rollback_target | default('')) | length > 0
+    - (xcodes_rollback_restore.rc | default(1) == 0)
+      or (xcodes_rollback_fresh.rc | default(1) == 0)
+    - xcodes_rollback_selected_path.stdout | default('')
+      is search('CommandLineTools')

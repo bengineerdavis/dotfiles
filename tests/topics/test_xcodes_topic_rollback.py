@@ -170,3 +170,56 @@ def test_rollback_decline_without_the_pin_var(tmp_path, fake_xcodes):
     calls = fake_xcodes["calls"]()
     assert not any(c and c[0] == "install" for c in calls), calls
     assert not any(c and c[0] == "select" for c in calls), calls
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_opt_out_spelling_declines(tmp_path, fake_xcodes):
+    """Review 205 finding 2: -e xcodes_rollback=false is an opt-OUT — the
+    | bool gate treats it as absent so the run declines loudly instead of
+    enabling the rollback (the length check let it through)."""
+    result = _run_rollback(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_rollback": "false", "xcodes_rollback_pin": "27.0"},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "decline while the opt-in is incomplete" in out, out
+    assert "not the opt-in value" in out, out
+    calls = fake_xcodes["calls"]()
+    assert not any(c and c[0] == "install" for c in calls), calls
+    assert not any(c and c[0] == "select" for c in calls), calls
+
+
+@pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
+def test_rollback_on_a_clt_selected_machine_skips_select_loudly(tmp_path, fake_xcodes):
+    """Review 205 finding 3: a rollback on a CLT-selected machine must NOT
+    sudo over the CLT selection — the same guard as upgrade.yaml — and
+    must report the CLT state with the deliberate override command."""
+    (fake_xcodes["archive"] / "Xcode-27.0+27A266a.xip").write_text("")
+    # The fake xcode-select answers /Fakedeveloper when state.selected is
+    # empty — that path contains no 'CommandLineTools', so reseed selection
+    # semantics via the state file: empty selected + the fixture's CLT
+    # fallback prints /Fakedeveloper. This harness pins the CLT case by
+    # pointing the fake's no-selection output at CommandLineTools.
+    fake_xcodes["state"].write_text(json.dumps({"installed": ["27.0"], "selected": ""}))
+    # Write a fixed CLT shim over the fixture's state-driven one.
+    bin_dir = tmp_path / "bin"
+    (bin_dir / "xcode-select").write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "-p" ]; then echo /Library/Developer/CommandLineTools; exit 0; fi\n'
+        "exit 64\n"
+    )
+    (bin_dir / "xcode-select").chmod(0o755)
+    result = _run_rollback(
+        tmp_path,
+        fake_xcodes,
+        {"xcodes_rollback": "retained", "xcodes_rollback_pin": "27.0"},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout + result.stderr
+    assert "Command Line Tools" in out, out
+    assert "Override deliberately" in out, out
+    calls = fake_xcodes["calls"]()
+    assert not any(c and c[0] == "select" for c in calls), calls
+    assert any(c and c[0] == "install" for c in calls), calls
