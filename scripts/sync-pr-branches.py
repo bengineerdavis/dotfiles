@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 
 def call(args: list[str]) -> dict | list:
@@ -14,7 +15,23 @@ def call(args: list[str]) -> dict | list:
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip())
-    return json.loads(result.stdout)
+    text = result.stdout.strip()
+    return json.loads(text) if text else {}
+
+
+def wait_for_new_head(repository: str, number: int, previous_sha: str) -> str | None:
+    """The update-branch endpoint answers 202 and merges asynchronously."""
+    attempts = int(os.environ.get("BRANCH_SYNC_POLL_ATTEMPTS", "15"))
+    delay = float(os.environ.get("BRANCH_SYNC_POLL_SECONDS", "2"))
+    for attempt in range(attempts):
+        detail = call([f"repos/{repository}/pulls/{number}"])
+        head = detail.get("head") if isinstance(detail, dict) else None
+        sha = head.get("sha") if isinstance(head, dict) else None
+        if isinstance(sha, str) and sha and sha != previous_sha:
+            return sha
+        if attempt + 1 < attempts:
+            time.sleep(delay)
+    return None
 
 
 def main() -> int:
@@ -98,7 +115,26 @@ def main() -> int:
                             f"expected_head_sha={head['sha']}",
                         ]
                     )
-                    print(f"#{number}: clean merge update requested")
+                    if wait_for_new_head(repository, number, head["sha"]) is None:
+                        raise RuntimeError(
+                            "branch update not observed; tests not dispatched"
+                        )
+                    # The update ran under GITHUB_TOKEN, so its push starts no
+                    # workflow run and the PR keeps the superseded head's check.
+                    # workflow_dispatch is the documented exception and does
+                    # start one, so the new head gets its own verification.
+                    call(
+                        [
+                            "-X",
+                            "POST",
+                            f"repos/{repository}/actions/workflows/tests.yml/dispatches",
+                            "-f",
+                            f"ref={head['ref']}",
+                            "-f",
+                            f"inputs[base]={detail['base']['sha']}",
+                        ]
+                    )
+                    print(f"#{number}: clean merge update requested; tests dispatched")
                 except (KeyError, TypeError, RuntimeError) as error:
                     failures.append(f"#{number}: {error}")
             if len(prs) < 100:
