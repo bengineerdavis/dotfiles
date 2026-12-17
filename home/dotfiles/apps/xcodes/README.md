@@ -30,12 +30,12 @@ select step needs sudo, use the playbook form with `-K` directly:
 
 ```sh
 cd ~/dotfiles && ansible-playbook apps/xcodes/playbook.yaml -K
-bash ~/dotfiles/executable_run-role.sh homebrew upgrade
+bash ~/dotfiles/run-role.sh homebrew upgrade
 ```
 
 The playbook must be invoked from `~/dotfiles` (role paths resolve
 relative to it; sibling topics document the same form). An
-`executable_run-role.sh xcodes` run works when you have a cached sudo
+`run-role.sh xcodes` run works when you have a cached sudo
 timestamp; without one it stops at the select step with
 `sudo: a password is required`.
 
@@ -48,7 +48,7 @@ The standalone playbook needs the password on the command line:
 cd ~/dotfiles && ansible-playbook apps/xcodes/playbook.yaml -K
 ```
 
-`executable_run-role.sh` does not pass `-K` yet; the fleet `update.sh` passes
+`run-role.sh` does not pass `-K` yet; the fleet `update.sh` passes
 `-K` on Linux only (macOS topics were user-owned until this one). When the
 upgrade tag hits the select step without a cached password it fails with
 `sudo: a password is required` — supply `-K`, or run the playbook directly.

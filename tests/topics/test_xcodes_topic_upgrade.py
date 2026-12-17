@@ -129,7 +129,7 @@ def test_upgrade_retains_without_injected_previous_version(tmp_path, fake_xcodes
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
-def test_upgrade_retains_exactly_one_previous_xip_and_deletes_older(
+def test_upgrade_retains_the_two_archives_and_deletes_older(
     tmp_path, fake_xcodes
 ):
     """After the upgrade two archives survive — the previous pin's (this
