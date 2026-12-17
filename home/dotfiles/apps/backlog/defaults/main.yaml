@@ -9,7 +9,7 @@
 
 # mise shims resolve the binary at a stable path — never a version-pinned
 # install path (the service recipe's stable-path rule).
-backlog_bin: "{{ ansible_env.HOME }}/.local/share/mise/shims/backlog-py"
+backlog_bin: "{{ ansible_facts['env']['HOME'] }}/.local/share/mise/shims/backlog-py"
 
 # Daemon endpoint and lifecycle. 127.0.0.1 only: the bearer token in the
 # runtime record protects the loopback endpoint, and there is no reason for
@@ -17,10 +17,10 @@ backlog_bin: "{{ ansible_env.HOME }}/.local/share/mise/shims/backlog-py"
 backlog_daemon_host: 127.0.0.1
 backlog_daemon_port: 18765
 backlog_daemon_label: "com.backlog-py.daemon"
-backlog_logs_dir: "{{ ansible_env.HOME }}/.local/state/backlog-py"
+backlog_logs_dir: "{{ ansible_facts['env']['HOME'] }}/.local/state/backlog-py"
 backlog_plist_path: >-
-  {{ ansible_env.HOME }}/Library/LaunchAgents/{{ backlog_daemon_label }}.plist
+  {{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/{{ backlog_daemon_label }}.plist
 # The systemd unit takes the same stem as the launchd label, so the two init
 # systems never drift apart (roles/services uses service_systemd_name as given).
 backlog_unit_path: >-
-  {{ ansible_env.HOME }}/.config/systemd/user/{{ backlog_daemon_label }}.service
+  {{ ansible_facts['env']['HOME'] }}/.config/systemd/user/{{ backlog_daemon_label }}.service
