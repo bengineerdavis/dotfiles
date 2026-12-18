@@ -4,8 +4,8 @@ title: Complete the native i-have-adhd OpenCode integration
 status: To Do
 created_date: 2026-11-10 20:55
 dependencies:
-  - DOT-348
-updated_date: 2026-12-18 02:58
+- DOT-348
+updated_date: 2026-12-18 03:22
 orchestration:
   status_key: todo
   version: 2
@@ -41,10 +41,10 @@ Decision record: Approved by the author 2026-11-10 as the queued B follow-up to 
 
 - [ ] #1 Isolated projection tests report each configured runtime as passed, failed, or explicitly unsupported; no skip counts as a pass.
 - [ ] #2 The native OpenCode plugin and command load in an isolated configuration directory, with tests proving both activation and opt-out behavior.
-- [ ] #3 The always-on flag is present and the always-on content is injected by default, per the author's 2026-11-17 request; setting opencode_adhd_always_on to false leaves the flag absent and the hook inert
-- [ ] #4 The OpenCode topic teardown removes exactly the adapter state it creates.
-- [ ] #5 The upstream contribution decision and measured evidence are recorded, and no upstream issue or PR is published without explicit approval.
-- [ ] #6 The owning topic docs contain the verified findings and authoritative upstream references.
+- [x] #3 The always-on flag is present and the always-on content is injected by default, per the author's 2026-11-17 request; setting opencode_adhd_always_on to false leaves the flag absent and the hook inert
+- [x] #4 The OpenCode topic teardown removes exactly the adapter state it creates.
+- [x] #5 The upstream contribution decision and measured evidence are recorded, and no upstream issue or PR is published without explicit approval.
+- [x] #6 The owning topic docs contain the verified findings and authoritative upstream references.
 
 <!-- AC:END -->
 
@@ -117,7 +117,12 @@ REMAINING GAPS I found while closing this out (NOT fixed — they need a decisio
 - AC #5: the upstream decision ("no upstream change needed — dotagents already ships the full tree and does not project plugin files") is recorded on this task, not in the owning topic doc as AC #5 asks.
 - AC #3 says the always-on flag "remains absent and no always-on content is injected by default" — the shipped default is opencode_adhd_always_on: true, by author request 2026-11-17 (see defaults/main.yaml comment). The AC text was not updated to match that request, so it cannot be honestly ticked as written. Needs the author to amend the AC wording or flip the default.
 - Working status: DOT-349 is still To Do. I have NOT marked it Done because AC #5/#6 are unmet and AC #3 contradicts the shipped default.
+2026-12-18 DOCS MERGED (PR #232, 2fd54d20) — the two open doc criteria are now closed. apps/opencode/README.md gains a 'The i-have-adhd plugin loader' section (loader, probe-then-write install, always-on true default and its false opt-out, teardown scope, no-upstream-change decision); apps/dotagents/README.md's stale 'DOT-349 owns the hook / always-on opt-in' paragraph is corrected and links the section; the dotagents defaults comment no longer says OpenCode receives only the canonical skill. check-docs-links 0 errors; tests/docs+topics 274 passed, 2 failed = the known pre-existing lore rule-loss (DOT-305). Ticked ACs #3 (amended wording), #4, #5, #6.
 
+STILL OPEN — the two TEST criteria, and I have not ticked them because no test exists that does what they say:
+- AC #1 wants isolated per-runtime projection tests that report each runtime passed/failed/unsupported with no skip counting as a pass. What exists is a manual fixture measurement recorded in apps/dotagents/README.md (2026-11-15, dotagents 3.4.0) plus static tests in tests/topics/test_dotagents_sources.py (manifest/targets/teardown). No automated test enumerates runtimes and reports each outcome.
+- AC #2 wants the native plugin AND command to LOAD in an isolated config directory, with tests proving activation and opt-out. tests/topics/test_opencode_adhd_loader.py is static only (its own docstring says so: 'nothing runs ansible, nothing touches $HOME'). Activation is proven live in this session (hook injects ADHD MODE ACTIVE; opencode plugin list shows i-have-adhd), and the opt-out is the always_on flag default, not a load test.
+Both need real test work (a fixture HOME + opencode config, load the plugin, assert activation with the flag and inertness without it; and a per-runtime projection harness). Status stays To Do until those land.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
