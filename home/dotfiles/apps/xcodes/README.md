@@ -13,7 +13,7 @@ the previous pin's (this cycle's rollback surface) and the current pin's
 | install       | No-op when the pin is present; otherwise downloads the pin's `.xip` into `xcodes_archive_dir` (skipping the download when the archive dir already holds it), installs from it with `--no-superuser`, then selects it                                                                    |
 | upgrade       | Runs the install path, then retains two archives: the previous pin's `.xip` (this cycle's rollback) and the current pin's (next cycle's); only older archives are deleted, and only after the retained one was found                                                                    |
 | remove        | Opt-in twice over: `-e xcodes_remove_package=true` **and** the pin must not be the selected toolchain                                                                                                                                                                                   |
-| rollback      | Opt-in: `--tags rollback -e xcodes_rollback=retained -e xcodes_rollback_pin=<old-pin>` — reinstalls from the retained `.xip` when one exists, fresh from Apple when it does not. The pin has its own var: `xcodes_version` always resolves from defaults, so its presence is not intent |
+| rollback      | Opt-in: `--tags rollback -e xcodes_rollback=retained -e xcodes_rollback_pin=<old-pin>`. Three paths: select-only when the target is already installed (no archive fetch, no Apple contact), reinstall from the retained `.xip` when an archive exists, fresh download (2FA applies) when it does not. The pin has its own var: `xcodes_version` always resolves from defaults, so its presence is not intent |
 
 ## Run order: this topic before the homebrew upgrade
 

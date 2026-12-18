@@ -107,9 +107,8 @@
       Removed {{ xcodes_version }} from {{ xcodes_directory }}. Left in
       place by contract: the state file ({{ xcodes_state_file }} — it
       self-heals on the next install) and the retained archives in
-      {{ xcodes_archive_dir }}: {{ xcodes_remove_retained_xips.files |
-      map(attribute='path') | map('basename') | list | default('(none
-      found)') }}. Delete those by hand if the disk is needed.
+      {{ xcodes_archive_dir }}: {{ (xcodes_remove_retained_xips.files |
+      map(attribute='path') | map('basename') | list) or '(none found)' }}. Delete those by hand if the disk is needed.
   # Fires only AFTER a successful uninstall: on the refusal path (pin
   # still selected) a 'Removed …' message would lie (review 193 finding
   # 1), and on a failed uninstall the same (review 194 finding 3) — the

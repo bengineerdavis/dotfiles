@@ -194,8 +194,8 @@
     msg: >-
       No .xip for {{ xcodes_version }} in {{ xcodes_archive_dir }} after the
       download step. The archive naming assumption broke. The directory
-      holds these .xip files: {{ xcodes_any_xip.files | map(attribute='path')
-      | map('basename') | list | default('(none)') }}. Reconcile the pattern
+      holds these .xip files: {{ (xcodes_any_xip.files | map(attribute='path')
+        | map('basename') | list) or '(none)' }}. Reconcile the pattern
       before re-running, or the next run repeats a 12 GB download.
   when:
     - not xcodes_pin_present

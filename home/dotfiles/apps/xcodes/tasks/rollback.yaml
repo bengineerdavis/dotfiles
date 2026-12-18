@@ -173,8 +173,8 @@
     msg: >-
       Rollback verification failed: {{ xcodes_rollback_target }} does not
       resolve in {{ xcodes_directory }} after the restore (probe saw: {{
-      xcodes_rollback_verify.stdout_lines | default([]) | join('; ') |
-      default('(no versions listed)') }}). The --no-superuser install may
+      ((xcodes_rollback_verify.stdout_lines | default([]) | join('; '))
+       or '(no versions listed)') }}). The --no-superuser install may
       have skipped a step; run `xcodes installed --directory {{
       xcodes_directory }}` to inspect, and re-run the rollback with
       --no-superuser omitted (needs the macOS password) if the security
