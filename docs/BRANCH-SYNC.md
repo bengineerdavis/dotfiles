@@ -41,6 +41,14 @@ Fork PRs and stacked PRs are reported without an update. A stacked branch must
 be reconciled with its parent explicitly. There is no automatic rebase,
 force-push, or PR code execution.
 
+After an update the sync dispatches `tests.yml` through `workflow_dispatch` at
+the new head, and re-dispatches an up-to-date head that has no executed Tests
+run. GitHub excludes checks from `workflow_dispatch` runs from the pull
+request's checks section and required-status evaluation, so the dispatched run
+reports its result as a commit status with context `branch-sync/tests` on the
+head SHA. Require that context in branch protection to block merges until the
+updated head passes.
+
 ## Other forges
 
 The fresh-base helper is portable Git behavior. The scheduled workflow is not:
