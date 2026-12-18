@@ -10,12 +10,12 @@ in [`docs/AGENT-ARTIFACTS.md`](../../../../docs/AGENT-ARTIFACTS.md).
 
 ## What it manages
 
-| Layer | State | Owner |
-|---|---|---|
-| Ansible | trust allow-list, source declarations, skill/plugin sync | this topic |
-| tool | the `dotagents` binary | `apps/mise` (`npm:@sentry/dotagents`) |
-| dotagents | `~/.agents/agents.toml`, `agents.lock`, `~/.agents/skills`, per-agent links | the tool |
-| guard | provenance of every directory in `~/.agents/skills` | `roles/guards` |
+| Layer     | State                                                                       | Owner                                 |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------- |
+| Ansible   | trust allow-list, source declarations, skill/plugin sync                    | this topic                            |
+| tool      | the `dotagents` binary                                                      | `apps/mise` (`npm:@sentry/dotagents`) |
+| dotagents | `~/.agents/agents.toml`, `agents.lock`, `~/.agents/skills`, per-agent links | the tool                              |
+| guard     | provenance of every directory in `~/.agents/skills`                         | `roles/guards`                        |
 
 This topic exists so the skill set is not a side effect of a coding tool's
 topic. Before it, `apps/opencode` declared the sources and ran the sync, which
@@ -52,13 +52,13 @@ plugin feature arrived in 3.4.0 while mise still pinned 3.3.0.
 Order matters:
 
 1. Probe the binary and fail with `mise install` named if it is absent.
-2. Run the skills-migration guard **before** the sync. The guard catches a
+1. Run the skills-migration guard **before** the sync. The guard catches a
    directory dotagents cannot relocate; running it after the sync guards
    nothing.
-3. Initialise `agents.toml` only when it is absent, then remove the bootstrap
+1. Initialise `agents.toml` only when it is absent, then remove the bootstrap
    skill `init` adds.
-4. Trust and sync every source, then veto the excluded names.
-5. Run the provenance guard **last**, so one undeclared skill cannot block the
+1. Trust and sync every source, then veto the excluded names.
+1. Run the provenance guard **last**, so one undeclared skill cannot block the
    rest of the provision.
 
 Re-running is idempotent. `--tags upgrade` re-runs the sync, which is the whole
@@ -84,8 +84,7 @@ Verified with isolated home directories and dotagents 3.4.0 on 2026-11-15:
 
 Per-client marketplace wiring:
 
-- `claude` and `codex` are wired by this topic — `claude plugin marketplace
-  add` plus `claude plugin install`, and `codex plugin add` — reading the
+- `claude` and `codex` are wired by this topic — `claude plugin marketplace add` plus `claude plugin install`, and `codex plugin add` — reading the
   plugin names from the marketplace file dotagents generated.
 - `cursor` is excluded: its CLI exposes no plugin or marketplace subcommand
   (checked 2026-10-30, cursor 3.27.22).
@@ -111,10 +110,16 @@ for other sources, and the exclusion is not reported as a successful install.
 
 OpenCode receives the canonical `i-have-adhd` skill in A. Dotagents does not
 link the repository's `.opencode/plugins/*.mjs` setup hook or
-`.opencode/command/i-have-adhd.md` command. The setup hook registers a context
-hook when OpenCode loads it; always-on injection remains opt-in. DOT-349 owns
-that hook, the slash command, and its teardown. Do not mark B complete merely
-because the skill link exists.
+`.opencode/command/i-have-adhd.md` command. DOT-349 added the missing adapter
+in [`apps/opencode`](../opencode/README.md#the-i-have-adhd-plugin-loader): a
+loader file that re-exports the upstream plugin, discoverable by OpenCode, plus
+the teardown. Its setup registers the `/i-have-adhd` command in memory. The
+always-on flag is enabled by default (`opencode_adhd_always_on: true`, author
+request 2026-11-17); set it `false` for on-demand only.
+
+That is the measured decision on upstream: no dotagents change is needed,
+because 3.4.0 already delivers the full plugin tree and simply does not project
+plugin files into OpenCode. Nothing is published upstream without approval.
 
 ### Upstream references
 
@@ -126,8 +131,9 @@ because the skill link exists.
 - [ADHD installation](https://github.com/UditAkhourii/adhd/blob/main/documentation/install.md)
   documents the canonical skill and the separate optional CLI.
 - [i-have-adhd installation](https://github.com/ayghri/i-have-adhd/blob/main/INSTALL.md)
-  documents its native OpenCode adapter. DOT-349 also owns the upstream
-  contribution decision; no issue or pull request is published implicitly.
+  documents its native OpenCode adapter. See
+  [`apps/opencode`](../opencode/README.md#the-i-have-adhd-plugin-loader) for the
+  adapter this repository installs.
 
 ## Teardown
 
@@ -146,8 +152,8 @@ declarations this repository does not know about.
 
 1. Provision chezmoi (deploys agent configs) and mise (provides node and the
    pinned dotagents binary).
-2. `./run-role.sh dotagents` — or the parent playbook with `--tags provision`.
-3. Check `dotagents list` and `dotagents doctor`.
+1. `./run-role.sh dotagents` — or the parent playbook with `--tags provision`.
+1. Check `dotagents list` and `dotagents doctor`.
 
 `init` writes the agent list once. To add a runtime later, edit
 `~/.agents/agents.toml` deliberately or run `dotagents init --force` knowing
