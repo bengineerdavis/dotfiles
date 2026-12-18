@@ -72,10 +72,12 @@
 - name: "Install: derive the selected pin form"
   ansible.builtin.set_fact:
     # The pin-form prefix of the selected version ("27.0" from
-    # "27.0.0"), used to decide whether select is needed: xcodes
-    # install does not change selection, so a 2FA-recovery re-run finds
-    # the pin present but the old toolchain selected (review 187, finding
-    # 2). Keep major.minor (strip the third segment onward): measured
+    # "27.0.0"), recorded to the state file for retention — the archive
+    # globs derive from it (review 190 finding 3). NOT the select gate:
+    # that decision reads xcodes_selected_version_full (boundary match at
+    # the pin's own precision) since review 198 finding 3 — a truncated
+    # comparison there fired sudo select on every run for triple pins.
+    # Keep major.minor (strip the third segment onward): measured
     # live, a first-dot strip left "27" and select fired every run.
     # String ops only: regex backreferences degrade to literal '\1' in
     # the folded scalar regardless of escaping (measured live, three

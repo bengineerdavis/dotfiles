@@ -3,9 +3,10 @@
 Same discipline as part 1: the role's real task files run against the fake
 xcodes (shared fixture in tests/topics/conftest.py); assertions read what
 the fake was asked to do and what landed in the archive dir. The
-retained-version contract is the point: after a successful upgrade, exactly
-one previous .xip remains and both outcomes (kept, deleted) are reported
-loudly.
+retained-version contract is the point: after a successful upgrade, TWO
+.xip archives remain — the previous pin's (this cycle's rollback surface)
+and the current pin's (next cycle's) — older archives are deleted, and both
+outcomes (kept, deleted) are reported loudly.
 """
 
 from __future__ import annotations
@@ -129,9 +130,7 @@ def test_upgrade_retains_without_injected_previous_version(tmp_path, fake_xcodes
 
 
 @pytest.mark.skipif(ANSIBLE is None, reason="ansible-playbook not on PATH")
-def test_upgrade_retains_the_two_archives_and_deletes_older(
-    tmp_path, fake_xcodes
-):
+def test_upgrade_retains_the_two_archives_and_deletes_older(tmp_path, fake_xcodes):
     """After the upgrade two archives survive — the previous pin's (this
     cycle's rollback) and the current pin's (next cycle's) — and anything
     older is deleted. The previous pin comes from the state file the
