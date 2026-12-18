@@ -1,8 +1,9 @@
 ---
 id: DOT-443
 title: Background shell commands must begin with an explicit cd <dir> &&
-status: To Do
+status: Done
 created_date: 2026-12-18 02:53
+updated_date: 2026-12-18 02:55
 ---
 
 ## Description
