@@ -1,8 +1,11 @@
 # aria2 speeds the Xcode download 3-5x (up to 16 connections) and xcodes uses
-# it automatically whenever it is on PATH. It is optional to xcodes —
-# URLSession remains the fallback — so it is guarded here rather than
-# declared in topic_requires (author ruling 2026-12-14: default dependency,
-# each OS's native package manager, never mise — verified not mise-manageable).
+# it automatically whenever it is on PATH. Two different things, one contract
+# (review 206 finding 4): aria2 itself stays OUT of topic_requires — it is
+# optional to xcodes (URLSession is the fallback) and is not mise-manageable
+# — while the homebrew CHANNEL it installs through IS declared in
+# topic_requires ([mise, homebrew]), so the dependency map and the shared-dep
+# teardown guard see the channel. The author ruling 2026-12-14 (each OS's
+# native package manager, never mise) governs HOW aria2 is installed.
 
 - name: "Prerequisites: install aria2 via Homebrew"
   community.general.homebrew:

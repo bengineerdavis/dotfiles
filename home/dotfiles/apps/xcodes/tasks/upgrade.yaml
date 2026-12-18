@@ -27,9 +27,10 @@
   when:
     - not (xcodes_selected_version_full | default('') is match('^' ~ xcodes_version ~ '([.]|$)'))
     # A CLT-selected machine has no Xcode- segment to parse
-    # (xcodes_selected_pin holds the whole CLT path, never equal to a
-    # pin). Overriding it would break CLT-only tooling that brew shares;
-    # skip loudly instead (review 195 finding 3).
+    # (xcodes_selected_version_full holds the whole CLT path, never equal
+    # to a pin — the boundary match never fires). Overriding it would
+    # break CLT-only tooling that brew shares; skip loudly instead
+    # (review 195 finding 3).
     - xcodes_selected_path.stdout | default('') is not search('CommandLineTools')
 
 - name: "Upgrade: report the CLT-selected state loudly"
