@@ -17,6 +17,8 @@ SCRIPT = (
     pathlib.Path(__file__).resolve().parents[2] / "scripts" / "check_roborev_open.py"
 )
 
+ZERO = "0" * 40
+
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "test",
     "GIT_AUTHOR_EMAIL": "test@example.com",
@@ -61,48 +63,76 @@ def _fake_bin(tmp_path: pathlib.Path) -> pathlib.Path:
     fake = bin_dir / "roborev"
     fake.write_text(
         "#!/usr/bin/env bash\n"
+        '[ -n "${FAKE_ARGS_LOG:-}" ] && printf "%s\\n" "$*" >> "$FAKE_ARGS_LOG"\n'
         'if [ -n "${FAKE_ROBOREV_EXIT:-}" ]; then exit "$FAKE_ROBOREV_EXIT"; fi\n'
-        'cat "$FAKE_ROBOREV_JSON"\n'
+        'case "$1 $2" in\n'
+        '  "job wait")\n'
+        '    if [ -n "${FAKE_ROBOREV_AFTER:-}" ]; then\n'
+        '      cp "$FAKE_ROBOREV_AFTER" "$FAKE_ROBOREV_JSON"\n'
+        "    fi\n"
+        "    exit 0\n"
+        "    ;;\n"
+        '  "job list")\n'
+        '    cat "$FAKE_ROBOREV_JSON"\n'
+        "    exit 0\n"
+        "    ;;\n"
+        "esac\n"
+        "exit 0\n"
     )
     fake.chmod(0o755)
     return bin_dir
 
 
-def _run(tmp_path, repo, jobs=None, *, exit_code="", path_prefix=None):
+def _run(
+    tmp_path,
+    repo,
+    jobs=None,
+    *,
+    exit_code="",
+    after_jobs=None,
+    input_text="",
+    args_log=None,
+):
     jobs_file = tmp_path / "jobs.json"
     jobs_file.write_text(json.dumps(jobs if jobs is not None else []))
+    after_file = ""
+    if after_jobs is not None:
+        path = tmp_path / "after.json"
+        path.write_text(json.dumps(after_jobs))
+        after_file = str(path)
     bin_dir = _fake_bin(tmp_path)
     env = dict(os.environ)
     env["FAKE_ROBOREV_JSON"] = str(jobs_file)
     env["FAKE_ROBOREV_EXIT"] = exit_code
-    prefix = path_prefix if path_prefix is not None else bin_dir
-    env["PATH"] = f"{prefix}{os.pathsep}{env['PATH']}"
+    env["FAKE_ROBOREV_AFTER"] = after_file
+    if args_log is not None:
+        env["FAKE_ARGS_LOG"] = str(args_log)
+    env["PATH"] = f"{bin_dir}{os.pathsep}{env['PATH']}"
     return subprocess.run(
         [sys.executable, str(SCRIPT)],
         cwd=repo,
         env=env,
+        input=input_text,
         capture_output=True,
         text=True,
         check=False,
     )
 
 
+def _fail_job(job_id: int, git_ref: str) -> dict:
+    return {
+        "id": job_id,
+        "git_ref": git_ref,
+        "verdict": "F",
+        "closed": False,
+        "commit_subject": "feature change",
+        "web_url": f"http://127.0.0.1/reviews/{job_id}",
+    }
+
+
 def test_open_fail_on_pushed_commit_blocks(tmp_path):
     repo, _main, feature = _repo(tmp_path)
-    result = _run(
-        tmp_path,
-        repo,
-        [
-            {
-                "id": 7,
-                "git_ref": feature,
-                "verdict": "F",
-                "closed": False,
-                "commit_subject": "feature change",
-                "web_url": "http://127.0.0.1/reviews/7",
-            }
-        ],
-    )
+    result = _run(tmp_path, repo, [_fail_job(7, feature)])
 
     assert result.returncode == 1
     assert "#7" in result.stderr
@@ -123,13 +153,69 @@ def test_passing_open_review_does_not_block(tmp_path):
 
 def test_fail_on_commit_outside_the_push_range_does_not_block(tmp_path):
     repo, main, _feature = _repo(tmp_path)
-    result = _run(
-        tmp_path,
-        repo,
-        [{"id": 9, "git_ref": main, "verdict": "F", "closed": False}],
-    )
+    result = _run(tmp_path, repo, [_fail_job(9, main)])
 
     assert result.returncode == 0
+
+
+def test_queued_review_is_waited_then_blocks(tmp_path):
+    repo, _main, feature = _repo(tmp_path)
+    queued = [
+        {
+            "id": 11,
+            "git_ref": feature,
+            "verdict": None,
+            "closed": False,
+            "status": "queued",
+        }
+    ]
+    result = _run(tmp_path, repo, queued, after_jobs=[_fail_job(11, feature)])
+
+    assert result.returncode == 1
+    assert "#11" in result.stderr
+
+
+def test_ref_update_line_for_non_head_branch(tmp_path):
+    repo, main, feature = _repo(tmp_path)
+    _git(repo, "checkout", "main")
+    line = f"refs/heads/feature {feature} refs/heads/feature {main}\n"
+    result = _run(tmp_path, repo, [_fail_job(12, feature)], input_text=line)
+
+    assert result.returncode == 1
+
+
+def test_first_push_multiple_commits_checks_all(tmp_path):
+    repo, _main, first_feature = _repo(tmp_path)
+    (repo / "c.txt").write_text("c\n")
+    _git(repo, "add", "c.txt")
+    _git(repo, "commit", "-m", "second feature change")
+    tip = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "checkout", "main")
+    line = f"refs/heads/feature {tip} refs/heads/feature {ZERO}\n"
+    result = _run(tmp_path, repo, [_fail_job(13, first_feature)], input_text=line)
+
+    assert result.returncode == 1
+
+
+def test_deletion_does_not_block(tmp_path):
+    repo, _main, _feature = _repo(tmp_path)
+    args_log = tmp_path / "args.log"
+    line = f"(delete) {ZERO} refs/heads/feature {ZERO}\n"
+    result = _run(tmp_path, repo, [], input_text=line, args_log=args_log)
+
+    assert result.returncode == 0
+    assert not args_log.exists(), "roborev should not be queried for a deletion"
+
+
+def test_query_is_unlimited_and_all_branches(tmp_path):
+    repo, _main, feature = _repo(tmp_path)
+    args_log = tmp_path / "args.log"
+    result = _run(tmp_path, repo, [], args_log=args_log)
+
+    assert result.returncode == 0
+    logged = args_log.read_text()
+    assert "--limit 0" in logged
+    assert "--all-branches" in logged
 
 
 def test_daemon_down_does_not_block(tmp_path):
@@ -151,6 +237,7 @@ def test_unparseable_output_does_not_block(tmp_path):
         [sys.executable, str(SCRIPT)],
         cwd=repo,
         env=env,
+        input="",
         capture_output=True,
         text=True,
         check=False,
@@ -162,7 +249,6 @@ def test_unparseable_output_does_not_block(tmp_path):
 
 def test_missing_roborev_does_not_block(tmp_path):
     repo, _main, _feature = _repo(tmp_path)
-    # A PATH containing git (for the script's git calls) but no roborev.
     git_dir = str(pathlib.Path(shutil.which("git") or "/usr/bin/git").parent)
     env = dict(os.environ)
     env["PATH"] = git_dir
@@ -170,6 +256,7 @@ def test_missing_roborev_does_not_block(tmp_path):
         [sys.executable, str(SCRIPT)],
         cwd=repo,
         env=env,
+        input="",
         capture_output=True,
         text=True,
         check=False,

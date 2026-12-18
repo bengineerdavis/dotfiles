@@ -6,14 +6,15 @@ failed review before this check: PR #204 and #211 each merged with several
 `verdict: fail` reviews still open (`closed=false`), and the findings were
 only discovered when someone asked. See roborev job list/show/comment/close.
 
-Scope: only commits this push would send (upstream..HEAD, or origin/main..HEAD
-for a branch without upstream). Existing open reviews on older main commits do
-not block unrelated pushes — a gate red on arrival is a gate everyone learns
-to bypass.
+Scope: the commits named by git's pre-push ref-update lines (stdin). When
+there is no hook input (manual run) it falls back to upstream..HEAD, or
+origin/main..HEAD. Existing open reviews on older main commits do not block
+unrelated pushes — a gate red on arrival is a gate everyone learns to bypass.
 
-Fail-open when roborev is unavailable (not installed, daemon down, bad JSON):
-the same rule the roborev-flush hook carries — a daemon that is down must not
-block a push.
+A queued/running review has no verdict yet; the script waits for it so a push
+cannot slip past before the review finishes. Fail-open when roborev is
+unavailable (not installed, daemon down, bad JSON): the roborev-flush rule —
+a daemon that is down must not block a push.
 """
 
 from __future__ import annotations
@@ -35,8 +36,42 @@ def _git(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _stdin_commits() -> set[str] | None:
+    """Commit SHAs from git's pre-push ref-update lines, or None if absent."""
+    if sys.stdin.isatty():
+        return None
+    data = sys.stdin.read()
+    if not data.strip():
+        return None
+    commits: set[str] = set()
+    for line in data.splitlines():
+        parts = line.split()
+        if len(parts) != 4:
+            continue
+        _local_ref, local_sha, _remote_ref, remote_sha = parts
+        if set(local_sha) == {"0"}:
+            continue  # deletion: nothing to review
+        if set(remote_sha) != {"0"}:
+            revs = _git("rev-list", f"{remote_sha}..{local_sha}")
+        else:
+            # New remote ref: every commit reachable from it that the remote
+            # does not already have; fall back to the whole reachable history.
+            revs = _git("rev-list", local_sha, "--not", "--remotes=origin")
+            if revs.returncode != 0 or not revs.stdout.strip():
+                revs = _git("rev-list", local_sha)
+        if revs.returncode == 0:
+            commits.update(
+                line2.strip() for line2 in revs.stdout.splitlines() if line2.strip()
+            )
+    return commits
+
+
 def pushed_commits() -> set[str]:
     """Full SHAs this push would send."""
+    from_stdin = _stdin_commits()
+    if from_stdin is not None:
+        return from_stdin
+
     for base in ("@{upstream}", "origin/main"):
         rev = _git("rev-parse", "--verify", "--quiet", base)
         if rev.returncode != 0:
@@ -44,7 +79,6 @@ def pushed_commits() -> set[str]:
         out = _git("rev-list", f"{base}..HEAD")
         if out.returncode == 0:
             return {line.strip() for line in out.stdout.splitlines() if line.strip()}
-    # No upstream or origin/main: check only HEAD so a first push is covered.
     head = _git("rev-parse", "HEAD")
     if head.returncode == 0:
         return {head.stdout.strip()}
@@ -53,6 +87,10 @@ def pushed_commits() -> set[str]:
 
 def _is_fail(verdict: Any) -> bool:
     return str(verdict).lower() in {"f", "fail"}
+
+
+def _is_pending(job: dict[str, Any]) -> bool:
+    return not job.get("closed", False) and job.get("verdict") in (None, "")
 
 
 def _ref_matches(git_ref: Any, commits: set[str]) -> bool:
@@ -65,6 +103,34 @@ def _ref_matches(git_ref: Any, commits: set[str]) -> bool:
     return False
 
 
+def _list_open() -> list[dict[str, Any]] | None:
+    listed = subprocess.run(
+        [
+            "roborev",
+            "job",
+            "list",
+            "--open",
+            "--json",
+            "--limit",
+            "0",
+            "--all-branches",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listed.returncode != 0:
+        return None
+    try:
+        jobs = json.loads(listed.stdout)
+    except json.JSONDecodeError:
+        print(
+            "roborev-open-reviews: could not parse job list; skipping", file=sys.stderr
+        )
+        return None
+    return jobs if isinstance(jobs, list) else None
+
+
 def main() -> int:
     if shutil.which("roborev") is None:
         return 0
@@ -73,25 +139,28 @@ def main() -> int:
     if not commits:
         return 0
 
-    branch = _git("symbolic-ref", "--short", "HEAD")
-    branch_name = branch.stdout.strip() if branch.returncode == 0 else ""
-    cmd = ["roborev", "job", "list", "--open", "--json", "--limit", "1000"]
-    if branch_name:
-        cmd += ["--branch", branch_name]
-    listed = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if listed.returncode != 0:
-        # Daemon down or CLI unusable: a push must not hang on roborev.
+    jobs = _list_open()
+    if jobs is None:
         return 0
 
-    try:
-        jobs = json.loads(listed.stdout)
-    except json.JSONDecodeError:
-        print(
-            "roborev-open-reviews: could not parse job list; skipping", file=sys.stderr
+    pending = [
+        str(job["id"])
+        for job in jobs
+        if isinstance(job, dict)
+        and _is_pending(job)
+        and _ref_matches(job.get("git_ref"), commits)
+    ]
+    if pending:
+        # job wait exits 1 on a FAIL verdict, so ignore its code and re-list.
+        subprocess.run(
+            ["roborev", "job", "wait", "--job", *pending],
+            capture_output=True,
+            text=True,
+            check=False,
         )
-        return 0
-    if not isinstance(jobs, list):
-        return 0
+        jobs = _list_open()
+        if jobs is None:
+            return 0
 
     failing = [
         job
