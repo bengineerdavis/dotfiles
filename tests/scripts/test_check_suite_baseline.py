@@ -11,12 +11,15 @@ These tests pin the properties that make it worth running:
    in the summary's "N failed" count, so a run can report
    "1 passed, 1 error" and be green under a failures-only check.
 3. A run with no summary line is an error, not a pass.
+4. A new skipped testcase is reported by identity from JUnit XML, even
+   when another skip in the same file disappears.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import pathlib
+from xml.sax.saxutils import quoteattr
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -31,23 +34,44 @@ _spec.loader.exec_module(check)
 KNOWN = sorted(check.EXPECTED_FAILURES)
 
 
-def _skip_lines() -> list[str]:
-    return [
-        f"SKIPPED [{count}] {path}:1: reason"
-        for path, count in sorted(check.EXPECTED_SKIPS.items())
-    ]
-
-
-def _report(failed: list[str], total: int = 13, skips: list[str] | None = None) -> str:
+def _report(failed: list[str], total: int = 13, skipped: int | None = None) -> str:
+    skip_count = len(check.EXPECTED_SKIPS) if skipped is None else skipped
     lines = [f"FAILED {nodeid} - AssertionError: x" for nodeid in failed]
-    skip_lines = _skip_lines() if skips is None else skips
-    skip_count = sum(int(line.split("[", 1)[1].split("]", 1)[0]) for line in skip_lines)
-    lines.extend(skip_lines)
     summary = f"{total} failed, 1206 passed"
     if skip_count:
         summary += f", {skip_count} skipped"
     lines.append(f"{summary} in 646.24s")
     return "\n".join(lines) + "\n"
+
+
+def _junit(path: pathlib.Path, skipped: set[str] | None = None) -> pathlib.Path:
+    identities = set(check.EXPECTED_SKIPS) if skipped is None else skipped
+    cases = []
+    for identity in sorted(identities):
+        classname, _, name = identity.partition("::")
+        cases.append(
+            f"<testcase classname={quoteattr(classname)} name={quoteattr(name)}>"
+            "<skipped message='x'/></testcase>"
+        )
+    path.write_text(
+        f"<testsuites><testsuite tests='1' skipped='{len(identities)}'>"
+        f"{''.join(cases)}</testsuite></testsuites>"
+    )
+    return path
+
+
+def _run(
+    tmp_path: pathlib.Path,
+    failed: list[str],
+    *,
+    skipped: set[str] | None = None,
+    total: int = 13,
+) -> int:
+    identities = set(check.EXPECTED_SKIPS) if skipped is None else skipped
+    report = tmp_path / "report.txt"
+    report.write_text(_report(failed, total=total, skipped=len(identities)))
+    junit = _junit(tmp_path / "junit.xml", identities)
+    return check.main([str(report), "--junit", str(junit)])
 
 
 def test_known_failures_alone_pass():
@@ -82,10 +106,7 @@ def test_an_error_is_reported():
 
 
 def test_a_stale_baseline_entry_is_reported_but_not_fatal(tmp_path, capsys):
-    partial = KNOWN[:-1]
-    report = tmp_path / "r.txt"
-    report.write_text(_report(partial, total=12))
-    assert check.main([str(report)]) == 0
+    assert _run(tmp_path, KNOWN[:-1], total=12) == 0
     assert KNOWN[-1] in capsys.readouterr().err
 
 
@@ -101,7 +122,9 @@ def test_empty_output_is_not_a_pass():
 
 
 def test_a_missing_report_file_is_an_error(tmp_path, capsys):
-    code = check.main([str(tmp_path / "absent.txt")])
+    code = check.main(
+        [str(tmp_path / "absent.txt"), "--junit", str(tmp_path / "junit.xml")]
+    )
     assert code == 2
     assert "no test ever ran" in capsys.readouterr().err
 
@@ -111,30 +134,56 @@ def test_a_regression_exits_one(tmp_path, capsys):
     report.write_text(
         "1 failed, 10 passed\nFAILED tests/things/test_thing.py::test_x\n"
     )
-    assert check.main([str(report)]) == 1
+    junit = _junit(tmp_path / "junit.xml", set())
+    assert check.main([str(report), "--junit", str(junit)]) == 1
     assert "tests/things/test_thing.py::test_x" in capsys.readouterr().err
 
 
 def test_a_new_skip_outside_the_baseline_is_reported(tmp_path, capsys):
-    skips = _skip_lines() + ["SKIPPED [1] tests/zsh/test_new.py:9: no tool"]
-    report = tmp_path / "r.txt"
-    report.write_text(_report(KNOWN, skips=skips))
-    assert check.main([str(report)]) == 1
+    skipped = set(check.EXPECTED_SKIPS) | {"tests.zsh.test_new::test_new_skip"}
+    assert _run(tmp_path, KNOWN, skipped=skipped) == 1
     err = capsys.readouterr().err
-    assert "tests/zsh/test_new.py" in err
+    assert "tests.zsh.test_new::test_new_skip" in err
     assert "coverage" in err
 
 
+def test_a_replacement_skip_in_the_same_file_is_reported(tmp_path, capsys):
+    old = sorted(check.EXPECTED_SKIPS)[0]
+    replacement = old.split("::", 1)[0] + "::test_replacement_skip"
+    skipped = (set(check.EXPECTED_SKIPS) - {old}) | {replacement}
+    assert _run(tmp_path, KNOWN, skipped=skipped) == 1
+    err = capsys.readouterr().err
+    assert replacement in err
+
+
 def test_a_missing_skip_is_noted_but_not_fatal(tmp_path, capsys):
-    skips = _skip_lines()[1:]
-    report = tmp_path / "r.txt"
-    report.write_text(_report(KNOWN, skips=skips))
-    assert check.main([str(report)]) == 0
-    assert "EXPECTED_SKIPS" in capsys.readouterr().err
+    skipped = set(check.EXPECTED_SKIPS)
+    removed = sorted(skipped)[0]
+    skipped.remove(removed)
+    assert _run(tmp_path, KNOWN, skipped=skipped) == 0
+    err = capsys.readouterr().err
+    assert "EXPECTED_SKIPS" in err
+    assert removed in err
 
 
-def test_skipped_summary_without_skip_details_is_an_error(tmp_path, capsys):
+def test_a_junit_skip_count_mismatch_is_an_error(tmp_path, capsys):
     report = tmp_path / "r.txt"
     report.write_text("10 passed, 2 skipped in 1.0s\n")
-    assert check.main([str(report)]) == 2
-    assert "-rs" in capsys.readouterr().err
+    junit = _junit(tmp_path / "junit.xml", set())
+    assert check.main([str(report), "--junit", str(junit)]) == 2
+    assert "JUnit XML" in capsys.readouterr().err
+
+
+def test_an_earlier_pass_skipped_line_does_not_override_the_summary(tmp_path, capsys):
+    """Earlier skipped text must not override the final summary."""
+    report = tmp_path / "r.txt"
+    report.write_text(
+        "10 passed, 2 skipped in 1.0s\n"
+        "1 failed, 10 passed in 2.0s\n"
+        "FAILED tests/x/test_y.py::test_z\n"
+    )
+    junit = _junit(tmp_path / "junit.xml", set())
+    assert check.main([str(report), "--junit", str(junit)]) == 1
+    err = capsys.readouterr().err
+    assert "tests/x/test_y.py::test_z" in err
+    assert "JUnit XML" not in err

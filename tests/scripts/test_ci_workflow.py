@@ -319,19 +319,26 @@ def test_the_ansible_lint_gate_provisions_its_inputs_before_linting():
     for name in ("ansible-lint==", "ansible-core==", "ansible-compat==", "yamllint=="):
         assert name in constraints, f"constraints file does not pin {name}"
 
+
 def test_the_suite_logs_skip_details_for_the_baseline():
     runs = _runs(_workflow()["jobs"]["tests"])
     assert "-rfEs" in runs, (
         "the skip baseline needs -rs SKIPPED lines, and -r without fE drops "
         "the FAILED lines the failure baseline reads"
     )
+    assert "--junitxml=" in runs, "the skip baseline reads JUnit XML identities"
+    assert "--junit " in runs, "the compare step must be given the JUnit report"
 
 
 def test_main_push_runs_are_not_cancelled():
     """Queue commits on main land faster than the suite can finish."""
-    cancel = _workflow()["concurrency"]["cancel-in-progress"]
+    concurrency = _workflow()["concurrency"]
+    cancel = concurrency["cancel-in-progress"]
     assert isinstance(cancel, str), "main push runs must not be cancelled"
     assert "github.event_name != 'push'" in cancel
+    assert "github.run_id" in concurrency["group"], (
+        "a shared group still replaces pending push runs"
+    )
 
 
 def test_macos_shell_job_runs_the_profile_and_sudo_guard_tests():

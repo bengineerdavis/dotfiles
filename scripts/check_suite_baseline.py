@@ -9,17 +9,20 @@ version matched whole suites, which meant a brand-new regression inside a
 known-failing suite passed silently — the same silent-pass shape the script
 exists to prevent. A regression is a new node ID wherever it lives.
 
-Three outcomes are treated as failures, because all three look green in a CI log:
+Four outcomes are treated as failures, because all look green in a CI log:
 
 - **Unexpected failures or errors.** Not in the baseline, so the change broke
   something.
+- **Unexpected skips.** A skipped testcase is coverage that disappeared; the
+  JUnit XML identities are compared with `EXPECTED_SKIPS`, and the count must
+  match the final summary line.
 - **No results at all.** A run that collected nothing, or a pytest that died
   before printing a summary, produces zero failures. Requiring the summary line
   is what stops that reading as success.
-- **A stale baseline.** Expected node IDs that did not fail mean the list
-  describes a suite that no longer exists. It is reported so the list gets
-  corrected, but it does not fail the build: a baseline that is too generous is
-  a lesser fault than a gate nobody can run.
+- **A stale baseline.** Expected node IDs that did not fail (or skipped) mean
+  the list describes a suite that no longer exists. It is reported so the list
+  gets corrected, but it does not fail the build: a baseline that is too
+  generous is a lesser fault than a gate nobody can run.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections import Counter
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 # pytest prints one line per abnormal outcome, then a summary:
@@ -50,15 +53,13 @@ SUMMARY_LINE = re.compile(
     r"^=*\s*(?:\d+ (?:failed|passed|error)|no tests ran)",
     re.MULTILINE,
 )
-# With -rs, pytest prints one short-summary line per skipped location:
-#   SKIPPED [1] tests/zsh/test_sudo_guard.py:26: zsh is not installed
-# A skip is lost coverage. The count is kept per file, so a line move does not
-# churn the baseline while a new skip (or a new file) is caught.
-SKIP_LINE = re.compile(
-    r"^SKIPPED \[(?P<count>\d+)\] (?P<path>[^:\n]+):\d+: (?P<reason>.*)$",
+# The final summary line is the last one shaped like "N failed, ... in Xs";
+# skip counts come from that line, not from arbitrary earlier output.
+FINAL_SUMMARY_LINE = re.compile(
+    r"^=*\s*(?:\d+ (?:failed|passed|error)[^\n]*|no tests ran[^\n]*)$",
     re.MULTILINE,
 )
-SKIPPED_COUNT = re.compile(r"(?P<count>\d+) skipped")
+SKIPPED_IN_SUMMARY = re.compile(r"(?P<count>\d+) skipped\b")
 
 # Suites that fail on a clean checkout, by exact node ID. Keep in step with
 # `AGENTS.md` § Known failures — that table is the readable copy, this is the
@@ -93,18 +94,40 @@ EXPECTED_FAILURES = frozenset(
 )
 
 
-# Skipped test counts per file on the clean runner. A new skip is lost
-# coverage (for example the sudo-guard tests skipping when zsh was removed
-# from CI); a missing skip is a stale entry reported like a stale failure.
-# Measured on the reference Linux host and CI 2026-12-17.
-EXPECTED_SKIPS: dict[str, int] = {
-    "tests/loreai/test_opencode_setup_parity.py": 1,  # lore binary absent
-    "tests/ollama_evals/test_harness_property.py": 1,  # KeyboardInterrupt
-    "tests/policy/test_logging_guards.py": 5,  # llm extras not installed
-    "tests/policy/test_policy_shipped_layers.py": 1,  # company layer local
-    "tests/restart_stale/test_role.py": 13,  # launchd is macOS-only
-    "tests/topics/test_services_role.py": 4,  # launchctl is macOS-only
-}
+# Skipped testcases on a clean runner, as JUnit `classname::name` identities.
+# Identity matters, not just a per-file count: a newly skipped test must fail
+# even when another skip in the same file disappears. Measured on the reference
+# Linux host and CI 2026-12-17.
+EXPECTED_SKIPS = frozenset(
+    {
+        "tests.loreai.test_opencode_setup_parity::test_fragment_matches_lore_setup_opencode",
+        "tests.ollama_evals.test_harness_property::test_run_check_converts_"
+        "authoring_errors_into_failures[raise KeyboardInterrupt]",
+        "tests.policy.test_logging_guards::test_guard_denies_when_policy_denies[llm-ctx]",
+        "tests.policy.test_logging_guards::test_guard_denies_when_policy_is_unknown[llm-ctx]",
+        "tests.policy.test_logging_guards::test_guard_denies_when_the_resolver_is_missing[llm-ctx]",
+        "tests.policy.test_logging_guards::test_guard_relents_when_policy_permits[llm-ctx]",
+        "tests.policy.test_logging_guards::test_llm_ctx_translates_the_guard_into_an_actual_flag",
+        "tests.policy.test_policy_shipped_layers::test_company_layer_grants_nothing_when_present",
+        "tests.restart_stale.test_role::test_an_exit_probe_error_cannot_authorize_reopening[1]",
+        "tests.restart_stale.test_role::test_an_exit_probe_error_cannot_authorize_reopening[2]",
+        "tests.restart_stale.test_role::test_an_unreadable_process_table_is_not_a_stopped_app",
+        "tests.restart_stale.test_role::test_app_check_mode_quits_nothing",
+        "tests.restart_stale.test_role::test_app_fresh_is_left_alone_even_with_an_old_helper",
+        "tests.restart_stale.test_role::test_app_stale_is_quit_gracefully_then_reopened",
+        "tests.restart_stale.test_role::test_app_that_will_not_quit_is_left_running",
+        "tests.restart_stale.test_role::test_app_whose_quit_is_refused_is_left_running",
+        "tests.restart_stale.test_role::test_ctime_is_read_through_the_symlink",
+        "tests.restart_stale.test_role::test_launchd_agent_not_running_is_left_alone",
+        "tests.restart_stale.test_role::test_launchd_check_mode_restarts_nothing",
+        "tests.restart_stale.test_role::test_launchd_fresh_agent_is_left_alone",
+        "tests.restart_stale.test_role::test_launchd_stale_agent_is_kickstarted",
+        "tests.topics.test_services_role::test_converges_from_a_disabled_label",
+        "tests.topics.test_services_role::test_converges_from_a_loaded_and_disabled_label",
+        "tests.topics.test_services_role::test_converges_from_absent",
+        "tests.topics.test_services_role::test_two_runs_in_a_row_stay_converged",
+    }
+)
 
 
 def parse_outcomes(report: str) -> set[str]:
@@ -122,19 +145,26 @@ def judge(report: str) -> tuple[set[str], frozenset[str], bool]:
     return unexpected, absent, True
 
 
-def parse_skips(report: str) -> Counter[str]:
-    """Skipped counts per test file, from pytest's -rs short summary."""
-    counts: Counter[str] = Counter()
-    for match in SKIP_LINE.finditer(report):
-        counts[match.group("path")] += int(match.group("count"))
-    return counts
+def parse_junit_skips(path: Path) -> set[str]:
+    """Skipped testcase identities from pytest's JUnit XML report."""
+    root = ET.parse(path).getroot()
+    skipped: set[str] = set()
+    for case in root.iter("testcase"):
+        if case.find("skipped") is not None:
+            skipped.add(f"{case.get('classname', '')}::{case.get('name', '')}")
+    return skipped
 
 
-def judge_skips(report: str) -> tuple[Counter[str], Counter[str]]:
-    """Return (unexpected, expected_but_absent) skip counts per file."""
-    actual = parse_skips(report)
-    expected = Counter(EXPECTED_SKIPS)
-    return actual - expected, expected - actual
+def final_summary_line(report: str) -> str:
+    """The last pytest summary line, or an empty string."""
+    matches = list(FINAL_SUMMARY_LINE.finditer(report))
+    return matches[-1].group(0) if matches else ""
+
+
+def summary_skip_count(report: str) -> int:
+    """Skipped count from the final pytest summary line alone."""
+    match = SKIPPED_IN_SUMMARY.search(final_summary_line(report))
+    return int(match.group("count")) if match else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -143,6 +173,12 @@ def main(argv: list[str] | None = None) -> int:
         "report",
         type=Path,
         help="File holding the captured pytest output.",
+    )
+    parser.add_argument(
+        "--junit",
+        type=Path,
+        required=True,
+        help="pytest JUnit XML report from the same run, for skip identities.",
     )
     args = parser.parse_args(argv)
 
@@ -165,19 +201,31 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    reported_skips = SKIPPED_COUNT.search(report)
-    reported_skip_count = int(reported_skips.group("count")) if reported_skips else 0
-    parsed_skips = parse_skips(report)
-    if sum(parsed_skips.values()) != reported_skip_count:
+    if not args.junit.is_file():
         print(
-            f"error: pytest reported {reported_skip_count} skipped test(s) but "
-            f"the log carries {sum(parsed_skips.values())} SKIPPED line(s). Run "
-            "pytest with -rs so the skip baseline can be judged.",
+            f"error: {args.junit} does not exist; the skip identities need the "
+            "JUnit XML written by the same pytest run (--junitxml).",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        skipped = parse_junit_skips(args.junit)
+    except (ET.ParseError, OSError) as exc:
+        print(f"error: cannot read {args.junit}: {exc}", file=sys.stderr)
+        return 2
+
+    reported_skip_count = summary_skip_count(report)
+    if len(skipped) != reported_skip_count:
+        print(
+            f"error: pytest's final summary reports {reported_skip_count} "
+            f"skipped test(s) but the JUnit XML carries {len(skipped)}. Rerun "
+            "with a matching --junitxml for this test run.",
             file=sys.stderr,
         )
         return 2
 
-    unexpected_skips, absent_skips = judge_skips(report)
+    unexpected_skips = skipped - EXPECTED_SKIPS
+    absent_skips = EXPECTED_SKIPS - skipped
 
     if absent:
         # Not fatal: the change may have fixed a known failure, which is the
@@ -193,11 +241,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if absent_skips:
         print(
-            "note: expected skips disappeared or shrank; update EXPECTED_SKIPS:",
+            "note: expected skips disappeared; update EXPECTED_SKIPS:",
             file=sys.stderr,
         )
-        for path, count in sorted(absent_skips.items()):
-            print(f"  {path} (-{count})", file=sys.stderr)
+        for nodeid in sorted(absent_skips):
+            print(f"  {nodeid}", file=sys.stderr)
 
     if unexpected:
         print(
@@ -214,15 +262,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if unexpected_skips:
         print(
-            f"{sum(unexpected_skips.values())} skipped test(s) beyond the "
-            "known-skip baseline:",
+            f"{len(unexpected_skips)} skipped test(s) outside the known-skip baseline:",
             file=sys.stderr,
         )
-        for path, count in sorted(unexpected_skips.items()):
-            print(f"  {path} (+{count})", file=sys.stderr)
+        for nodeid in sorted(unexpected_skips):
+            print(f"  {nodeid}", file=sys.stderr)
         print(
             "\nA skipped test is coverage that disappeared. Fix the skip's "
-            "cause, or add its file and count to EXPECTED_SKIPS here.",
+            "cause, or add its identity to EXPECTED_SKIPS here.",
             file=sys.stderr,
         )
 

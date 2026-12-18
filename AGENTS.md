@@ -826,11 +826,11 @@ exists to prevent. `ERROR` outcomes are parsed too: a collection or fixture erro
 does not appear in the summary's failed count, so a run reporting "1 passed, 1
 error" was green under a failures-only check.
 
-The script also compares skipped counts per file against `EXPECTED_SKIPS`
-(from pytest's `-rs` short summary); a new skip is lost coverage, not green.
+The script also compares each skipped testcase identity from pytest's JUnit
+XML report against `EXPECTED_SKIPS`; a new skip is lost coverage, not green.
 The sudo-guard tests silently skipped across CI once zsh was removed from the
-image. A summary that reports skips but carries no `SKIPPED` detail is an
-error, so a run without `-rs` cannot pass the skip gate vacuously.
+image. A JUnit skip count that disagrees with pytest's final summary line is an
+error, so the skip gate cannot pass vacuously.
 
 The workflow lints only the files a change touches. A whole-tree `ruff check`
 reports pre-existing debt the hooks never see, and a gate that is red on arrival

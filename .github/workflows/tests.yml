@@ -24,10 +24,10 @@ on:
         type: string
 
 # A superseded PR run tells nobody anything; cancel it and free the runner.
-# Push runs on main are never cancelled: queue commits land faster than a
-# 6-minute run, so cancelling them leaves main with no completed result.
+# Push runs on main get a per-run group: queue commits land faster than a
+# 6-minute run, and a shared group would still replace pending pushes.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref }}-${{ github.event_name == 'push' && github.run_id || 'shared' }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
@@ -218,10 +218,13 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          uv run --frozen pytest tests tools -q -rfEs 2>&1 | tee "$RUNNER_TEMP/pytest.log" || true
+          uv run --frozen pytest tests tools -q -rfEs \
+            --junitxml="$RUNNER_TEMP/junit.xml" 2>&1 | tee "$RUNNER_TEMP/pytest.log" || true
 
       - name: Compare failures against the known-failure baseline
-        run: uv run --frozen python scripts/check_suite_baseline.py "$RUNNER_TEMP/pytest.log"
+        run: |
+          uv run --frozen python scripts/check_suite_baseline.py \
+            "$RUNNER_TEMP/pytest.log" --junit "$RUNNER_TEMP/junit.xml"
 
       # Attach the full log either way. A red job whose output is gone sends the
       # next person back to a laptop to reproduce a failure CI already saw.
