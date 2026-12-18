@@ -509,7 +509,7 @@ def cmd_resolve(args, input_fn=None) -> int:
                 continue
             found = _apply_choice(store_path, found, name, source, answer, input_fn)
             print(f"   recorded in {store_path}")
-        except EOFError, KeyboardInterrupt:
+        except (EOFError, KeyboardInterrupt):
             # Every answer so far is already on disk — an interruption loses
             # nothing, which is the point of saving per decision.
             print("\ninterrupted — decisions already made are recorded")
@@ -685,7 +685,7 @@ def _cmd_revisit(args, input_fn=None) -> int:
             if answer == "k":
                 continue
             found = _revisit_apply(store_path, found, kind, value, answer, input_fn)
-        except EOFError, KeyboardInterrupt:
+        except (EOFError, KeyboardInterrupt):
             print("\ninterrupted — decisions already made are recorded")
             break
     return PERMITTED
