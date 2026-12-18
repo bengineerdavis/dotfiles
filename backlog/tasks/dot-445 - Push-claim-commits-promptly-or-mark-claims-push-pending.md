@@ -1,8 +1,9 @@
 ---
 id: DOT-445
 title: Push claim commits promptly or mark claims push-pending
-status: To Do
+status: Done
 created_date: 2026-12-18 02:53
+updated_date: 2026-12-18 02:55
 ---
 
 ## Description
