@@ -158,6 +158,16 @@ deployed tree, and one machine. Most work never collides — in practice the onl
 real conflict so far came from two sessions rewriting the same large file at once.
 These are the cases that do need care.
 
+**A background command starts with an explicit `cd <dir> &&`.** Background
+launches ignore the session's workdir parameter: the command runs in the
+session's default directory — here the shared checkout — no matter which
+worktree the foreground calls were using. Three full-suite runs on 2026-12-16
+landed in the shared checkout instead of the worktree they were meant for, and
+two were nearly reported as branch evidence before an `lsof` check caught it.
+When a background command's results will be cited as evidence, prefix the
+command with `cd <dir> && pwd &&` and verify the spawned process's cwd with
+`lsof -p <pid>` before reading its output as evidence from that directory.
+
 **Check the tool surface before asserting what a tool does.** A named tool in
 working memory can be stale three ways: retired (`.pre-commit-config.yaml` →
 `prek.toml`), versioned past its docs (Lima's `sudo`/`ssh` subcommands never
