@@ -1,7 +1,7 @@
 [project]
 name = "dotfiles"
 version = "0"               # never released; the spec requires a version
-requires-python = ">=3.14"  # what both machines run; scripts keep their own floors
+requires-python = ">=3.12"  # the supported floor; scripts keep their own floors
 dependencies = []           # nothing installs this; scripts declare their own deps
 
 [dependency-groups]
