@@ -1,12 +1,11 @@
 ---
 id: DOT-420
-title: 'Create the apps/xcodes topic: pinned Xcode install, select, retained-version
-  archives, rollback surface'
+title: 'Create the apps/xcodes topic: pinned Xcode install, select, retained-version archives, rollback surface'
 status: To Do
 created_date: 2026-12-14 22:41
 dependencies: []
 labels:
-- feature
+  - feature
 priority: high
 updated_date: 2026-12-17 02:50
 orchestration:
@@ -24,7 +23,7 @@ Full Xcode on this machine is 26.4.1 in ~/Applications with no owner: Homebrew's
 
 - an apps/xcodes topic (tier runtime-manager, provides [xcode], requires [mise, homebrew] (homebrew added per review 206: prerequisites installs aria2 through brew; Darwin-only so the dual-OS caution does not apply), Darwin only) that installs the version pinned in xcodes_version vars, selects it with xcode-select -s (the topic's single become step), and retains two archives (previous + current pin's .xip)
 - retained-version archives hold Apple's own signed .xip fetched with xcodes download --directory (xcodes_archive_dir var, default ~/Archives/xcode); rotation after a successful upgrade keeps the previous pin's .xip and deletes older ones (amended per review 189: two archives survive — the previous pin's and the current pin's); 26.4.1 .app adoption DESCOPED pending author ruling (notes below recommend (b): 26.4.1 stays an unmanaged convenience copy)
-- rollback surface, opt-in on BOTH -e xcodes_rollback=retained and -e xcodes_rollback_pin=<old-pin>: restores from the retained .xip (xcodes install --path, no auth) or fresh from Apple when no archive exists, loudly. The pin has its own var (reviews 194/195/196): xcodes_version always resolves from defaults, so its presence is not intent — passing only xcodes_rollback would install the DEFAULT pin
+- rollback surface, opt-in on BOTH -e xcodes_rollback=retained and -e xcodes_rollback_pin=<old-pin>. Three paths (review 207): select-only when the target is already installed (no archive fetch, no Apple contact — the common case, since superseded .apps are kept), install --path from the retained .xip (no auth), fresh download from Apple when no archive exists (2FA applies). The pin has its own var (reviews 194/195/196): xcodes_version always resolves from defaults, so its presence is not intent — passing only xcodes_rollback would install the DEFAULT pin
 - install runs xcodes with --no-superuser and the saved keychain login (XCODES\_\* env vars only for different creds); when login or 2FA needs a human the topic prints the exact command and stops — human-only-step pattern (measured 2026-12-14: background xcodes install fails the 2FA prompt twice with no TTY, then exits)
 - the aqua:XcodesOrg/xcodes entry pinned in apps/mise files/config.toml [tools]
 
@@ -65,7 +64,8 @@ Review 189 (2026-12-14, verdict fail, 1 high 3 medium 3 low) — fixed: removal 
 Review 191 (2026-12-15, verdict fail, 1 high 1 medium 4 low) — all addressed in the final commit: --tags install fixed by adding 'install' to the upgrade import's tags (the probe/parse/download/install/select path runs once under install AND provision); README state-file bullet corrected to the pin form; duplicate task name renamed; stale upgrade-test docstring updated to two archives; CHANGELOG.md added carrying the known-issue-class findings; flag surface of the pinned 2.1.0 binary probed live and recorded — install: --path/--no-superuser confirmed in help text; select/installed/download: --directory confirmed in usage lines. Review-190's double-fire concern is preserved: one import carries both tags, so provision and install each fire once.
 Review 192 (2026-12-15, verdict fail, 0 high 4 medium 3 low) — all addressed: README title + phase table updated to the two-archive wording; the 2FA-capture directive ruled (b) — capture declined, print-command-and-stop is the contract, citing the measured no-TTY evidence; remove.yaml relent path reports the state file and the retained .xip names+sizes, and the state file's deliberate retention is documented as the contract's exception in README + task record; --directory on install/uninstall VERIFIED against the pinned 2.1.0 binary (xcodes help install shows --directory twice, uninstall usage confirms it — probe recorded here); playbook usage comment lists rollback with its required extra vars; tagged-execution test added asserting exactly one probe and one select under --tags install; the install fallback message gains the partial-.xip remedy line.
 Review 196 (2026-12-15, verdict fail, 1 high 2 medium 3 low) — all fixed in the final commit: (1) HIGH contract-spelling: all four operator surfaces (README rollback row, playbook usage, main.yaml invocation comment, task Ship bullet) updated to -e xcodes_rollback_pin=<old-pin>, matching the enforced sentinel (no xcodes_version fallback — that reintroduces the default-pin hazard); (2) selection-switch report now fires only when the select actually ran and succeeded (rc==0), never on the CLT-skip path; (3) never-delete scope stated in the README retained-version section (previous pin's .xip + current pin's .xip + state file never deleted; rotation deletes only neither-glob matches, only after the retained archive was found), cross-referencing decision-8; (4) the seam-2 relent test's swap narrowed to the uninstall task only (swapping the xcode-select probe aborted the play before the guard, proving nothing) and the remove harness fakes xcode-select + PATH so outcomes no longer depend on the live machine's selection; (5) README intro + upgrade row updated to two-archive wording; (6) README run-order states the serialized-runs assumption.
-Review 204 (2026-12-15, verdict fail, 0 high 1 medium 2 low) — all fixed: README run-role spellings corrected to the deployed bare name (verified: ~/dotfiles/run-role.sh exists, executable_run-role.sh does not — chezmoi strips the executable_ prefix); vars/main.yaml comment and Ship bullet updated to the two-archive contract; upgrade module docstring and test renamed so prose, name, and assertion all state two archives.
+Review 204 (2026-12-15, verdict fail, 0 high 1 medium 2 low) — all fixed: README run-role spellings corrected to the deployed bare name (verified: ~/dotfiles/run-role.sh exists, executable_run-role.sh does not — chezmoi strips the executable\_ prefix); vars/main.yaml comment and Ship bullet updated to the two-archive contract; upgrade module docstring and test renamed so prose, name, and assertion all state two archives.
+
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
@@ -81,8 +81,11 @@ Review 204 (2026-12-15, verdict fail, 0 high 1 medium 2 low) — all fixed: READ
 <!-- DOD:END -->
 
 ## Run History
+
 <!-- SECTION:RUN_HISTORY:BEGIN -->
+
 <!-- RUN_HISTORY_ENTRY:BEGIN -->
+
 ```yaml
 event_id: run-c8e1356b080f4488866f17b2a4ec7092
 type: claim_task
@@ -95,6 +98,9 @@ to_status: inprogress
 metadata:
   lease_ttl_seconds: '3600'
 ```
+
 author-approved session: author the apps/xcodes topic
+
 <!-- RUN_HISTORY_ENTRY:END -->
+
 <!-- SECTION:RUN_HISTORY:END -->
