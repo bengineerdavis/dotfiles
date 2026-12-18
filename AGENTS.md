@@ -410,8 +410,18 @@ the same class PROCESS.md gives coordination's merge-backs. Per-task files only
 collide when two sessions edit the *same* task, and that case is delegated to
 the tool's version check, which fails the second claim cleanly. Code, docs,
 and policy stay branched. A claim committed on one machine is visible on the
-other only after a pull — the old § Claimed gap with a new shape, documented
-rather than solved.
+other only after a push and a pull — the old § Claimed gap with a new shape,
+documented rather than solved.
+
+**A claim commit is pushed before the work starts.** An unpushed claim on
+local main coordinates nothing: the other machine's queue never sees it, and
+the race it was meant to prevent runs anyway. Measured 2026-12-16 on DOT-280:
+two machines claimed the same task; the local claim sat unpushed while the
+other machine verified, review-fixed, and merged the work. A session that
+cannot push (agents are denied `git push` at the permission layer) marks the
+claim push-pending in the task file instead — the claim line names the
+machine and says the push awaits the author — so the next reader knows the
+claim exists only locally.
 
 **The changelog collector is a separate, narrower exception (author ruling
 2026-10-28).** After a PR merges, its default-branch workflow may push one
