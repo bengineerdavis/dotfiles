@@ -5,11 +5,11 @@ coding agent.
 
 ## What it manages
 
-| Layer    | State                                              | Owner     |
-|----------|----------------------------------------------------|-----------|
-| Ansible  | the `opencode` binary, from the pinned tap          | this topic |
-| chezmoi  | `~/.config/opencode/opencode.jsonc`                 | `dot_config/opencode/` in the chezmoi source |
-| nobody   | `~/.config/opencode/auth.json`, `opencode.db`, `node_modules` | machine-local, never versioned |
+| Layer   | State                                                         | Owner                                        |
+| ------- | ------------------------------------------------------------- | -------------------------------------------- |
+| Ansible | the `opencode` binary, from the pinned tap                    | this topic                                   |
+| chezmoi | `~/.config/opencode/opencode.jsonc`                           | `dot_config/opencode/` in the chezmoi source |
+| nobody  | `~/.config/opencode/auth.json`, `opencode.db`, `node_modules` | machine-local, never versioned               |
 
 Layering: Ansible installs and triggers; chezmoi owns the config file; the
 binary's own state (`auth.json` tokens, `opencode.db` session history) is
@@ -73,6 +73,35 @@ vendored exceptions and the dotagents sync now live in
 [`apps/dotagents`](../dotagents/README.md). This topic no longer carries a skill
 manifest, and installing it alone does not install or refresh skills.
 
+### The i-have-adhd plugin loader
+
+dotagents installs the plugin's full upstream tree under
+`~/.agents/plugins/i-have-adhd/`, including
+`.opencode/plugins/i-have-adhd.mjs`, but projects only skill links into
+OpenCode. OpenCode auto-discovers `*.js` files in
+`~/.config/opencode/plugins/`, so this topic writes one loader file there:
+
+- `templates/i-have-adhd-loader.js.j2` re-exports the upstream implementation
+  and resolves its target from `os.homedir()` at load time. No machine-specific
+  path is baked in, and an upstream change arrives by re-running the dotagents
+  topic.
+- `tasks/install.yaml` probes for the upstream tree first and fails with the
+  fix named (run the dotagents topic) if it is absent, then writes the loader.
+- `opencode_adhd_always_on` defaults `true` (author request 2026-11-17):
+  `tasks/install.yaml` touches
+  `~/.config/opencode/.i-have-adhd-always`, which upstream reads to inject the
+  ruleset into every reply. Set it `false` for on-demand only (`/i-have-adhd`
+  still works).
+- `tasks/remove.yaml` deletes the loader and the flag, and nothing else. The
+  upstream tree belongs to `apps/dotagents`.
+
+The plugin's own setup registers the `/i-have-adhd` slash command in memory;
+there is no command file on disk.
+
+This is not an upstream dotagents defect and no upstream change is needed:
+dotagents (3.4.0) already delivers the full plugin tree and simply does not
+project plugin files. Nothing has been published upstream.
+
 ## The config
 
 `~/.config/opencode/opencode.jsonc` deploys from
@@ -118,8 +147,7 @@ defaults to false — flip it deliberately:
 - `opencode_remove_tap` — untap **and** untrust `anomalyco/tap` (one flag: brew
   needs the tap trusted to load it, so install creates both, and revoking trust
   while the tap is still present would break anything else installed from it).
-  Two untrusts, not one: `brew trust --tap` writes the tap entry and `brew
-  install` writes a separate formula entry (now `anomalyco/tap/opencode-v2`),
+  Two untrusts, not one: `brew trust --tap` writes the tap entry and `brew install` writes a separate formula entry (now `anomalyco/tap/opencode-v2`),
   and `brew untrust --tap` does not remove the latter — measured on Homebrew
   7.0.1, 2026-09-14. The uninstall targets the v2 formula; a v1 formula's
   trust residue is cleaned idempotently by the next install run instead.
@@ -136,9 +164,9 @@ ansible-playbook apps/opencode/playbook.yaml --tags remove \
 ## First run on a new machine
 
 1. Provision chezmoi (deploys the config) and the topics this machine needs.
-2. `./run-role.sh opencode` — or the parent playbook with `--tags provision`.
-3. `opencode auth login` — tokens are machine-local by design.
-4. Skills come from `./run-role.sh dotagents`, or from the same parent run.
+1. `./run-role.sh opencode` — or the parent playbook with `--tags provision`.
+1. `opencode auth login` — tokens are machine-local by design.
+1. Skills come from `./run-role.sh dotagents`, or from the same parent run.
 
 The v2 migration changes what first run means (2026-10-06): v2 opens the same
 data directory and migrates v1 sessions in place on the first launch, so back
