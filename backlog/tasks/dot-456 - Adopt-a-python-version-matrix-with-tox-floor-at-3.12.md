@@ -1,5 +1,5 @@
 ---
-id: DOT-448
+id: DOT-456
 title: Adopt a python version matrix with tox, floor at 3.12
 status: To Do
 created_date: 2026-11-19 20:58
