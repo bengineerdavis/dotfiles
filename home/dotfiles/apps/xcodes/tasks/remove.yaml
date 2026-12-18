@@ -1,9 +1,12 @@
-# Xcode removal is destructive and opt-in. Two refusals guard it:
+# Xcode removal is destructive and opt-in. Three refusals guard it:
 # 1. no explicit opt-in — retention exists so a version can be returned to;
 #    deleting installs without that request defeats the topic's contract.
 # 2. pinned version still selected — removing the selected Xcode breaks
 #    Homebrew's toolchain checks on the next run, recreating the incident
 #    that motivated this topic.
+# 3. unparseable selected path — an App-Store-style /Applications/Xcode.app
+#    has no Xcode-<version> segment; the guard fails closed rather than
+#    guessing (review 207 finding 3).
 #
 # The relent case (opt-in + not-selected) uninstalls the version via xcodes
 # itself, which understands the --directory layout, rather than rm -rf'ing

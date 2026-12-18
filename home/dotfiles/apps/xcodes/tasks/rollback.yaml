@@ -6,7 +6,9 @@
 # AND an explicit -e xcodes_rollback_pin=<old-pin> naming the target (the
 # sentinel var, NOT xcodes_version — the default pin always exists, so its
 # presence is not intent; a rollback that silently re-selects the default
-# pin is the exact hazard both reviews closed). Two paths:
+# pin is the exact hazard both reviews closed). Three paths:
+# - the target is already installed → select-only (no archive fetch, no
+#   Apple contact — the common case, since superseded .apps are kept)
 # - the target's .xip is in the archive dir → install --path from it
 #   (no Apple download, no auth — Gaige's cache pattern)
 # - it is not → install fresh from Apple, reported loudly as the more

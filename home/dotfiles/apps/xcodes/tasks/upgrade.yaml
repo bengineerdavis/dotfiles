@@ -65,8 +65,8 @@
     msg: >-
       Post-install verification failed: {{ xcodes_version }} does not
       resolve in {{ xcodes_directory }} after the install step (probe saw:
-      {{ xcodes_verify_list.stdout_lines | default([]) | join('; ') |
-      default('(no versions listed)') }}). The --no-superuser install may
+      {{ (xcodes_verify_list.stdout_lines | default([]) | join('; '))
+          or '(no versions listed)' }}). The --no-superuser install may
       have skipped a step; run `xcodes installed --directory {{
       xcodes_directory }}` to inspect, and re-run the topic with
       --no-superuser omitted (needs the macOS password) if the security
