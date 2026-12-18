@@ -8,6 +8,11 @@ home/dotfiles/migration-backups/
 # Agent worktrees — in-tree, chezmoi-invisible; see docs/WORKTREES.md.
 .worktrees/
 
+# Per-worktree scratch — probe scripts and throwaway output; never committed.
+# Anchored to the root, which every worktree has. See docs/WORKTREES.md
+# § Scratch directory.
+/.scratch/
+
 # Tool virtualenvs — each tools/<name>/ builds its own for `uv run --project`.
 .venv/
 
