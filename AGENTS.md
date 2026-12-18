@@ -577,11 +577,18 @@ failure is itself catchable.
   of streak or rung.
 
 **Open roborev jobs must be resolved.** The post-commit hook auto-reviews
-every commit. Before opening a PR or merging, check
-`roborev job list --open --branch "$(git branch --show-current)"` and answer
-or close each job with `roborev job comment --job <id> -m "<what changed>"` and
-`roborev job close <id>`. Open findings are invisible otherwise: jobs
-904/907/910 sat open through PR #205's merge because nothing pointed at them.
+every commit. Before opening a PR or merging, list every open job on the
+branch with `roborev job list --open --branch "$(git branch --show-current)"
+--limit 0` (`0` returns all rows; if the output says more results are
+available, raise the limit). A queued or running job has no findings yet:
+`roborev job wait --job <ids>` until it finishes. Read each job with
+`roborev job show --job <id>`, then answer or fix its findings and close it
+with `roborev job comment --job <id> -m "<what changed>"` and
+`roborev job close <id>`; re-list until every open job for a commit between
+the merge-base with `main` and `HEAD` is closed (a job whose SHA predates the
+merge-base belongs to an earlier branch use). Open findings are invisible
+otherwise: jobs 904/907/910 sat open through PR #205's merge because nothing
+pointed at them.
 
 This keeps two things separate that a single gate list conflated: the trust
 ladder (above) answers *who may self-merge this class of change at all*; the
