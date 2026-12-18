@@ -178,7 +178,7 @@ warning, never a failure; the run continues.
   `docs/TOPICS.md` must name this path.
 - A test can enforce the declarations: every listed template carries a
   topic-state guard, no path appears under two topics, and every
-  `contribs/<host>.*` names a topic that exists.
+  `contribs/<host>.<extension-point>.<ext>` names a topic that exists.
 - The ordering change touches `roles/topic-resolution` and `playbook.yaml`
   only. Today `--tags remove` runs tiers in install order
   (`playbook.yaml:262-302`), so homebrew is removed before the apps that need
