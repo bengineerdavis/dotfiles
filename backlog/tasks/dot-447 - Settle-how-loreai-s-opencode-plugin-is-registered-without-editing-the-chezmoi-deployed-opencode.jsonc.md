@@ -7,6 +7,11 @@ created_date: 2026-12-18 03:24
 labels:
 - research
 priority: high
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode@L37V3P6GQ3
+  lease_expires_at: '2026-12-18T07:58:21.512371Z'
+  version: 1
 ---
 
 ## Description
@@ -53,3 +58,22 @@ Agreed with the author 2026-12-17: settle the registration path with a probe bef
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-30465c1d6c02479b9683a4c7340f057a
+type: claim_task
+actor: opencode@L37V3P6GQ3
+timestamp: '2026-12-18T03:58:21.512447Z'
+result: succeeded
+task_id: DOT-447
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '14400'
+```
+decision-9 blocker; PR held until this settles (option b)
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
