@@ -101,7 +101,8 @@ dotagents_sources:
 # approved excluding Copilot for this plugin on 2026-11-15, while leaving it
 # enabled globally. Claude and Codex retain native registration through this
 # topic; Cursor remains a projection limitation. OpenCode receives the
-# canonical skill only until DOT-349.
+# canonical skill here; the plugin loader that completes it lives in
+# apps/opencode (see its README, "The i-have-adhd plugin loader").
 dotagents_plugin_targets:
   - name: i-have-adhd
     source: ayghri/i-have-adhd
