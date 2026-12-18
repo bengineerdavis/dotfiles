@@ -158,6 +158,16 @@ deployed tree, and one machine. Most work never collides — in practice the onl
 real conflict so far came from two sessions rewriting the same large file at once.
 These are the cases that do need care.
 
+**A background command starts with an explicit `cd <dir> &&`.** Background
+launches ignore the session's workdir parameter: the command runs in the
+session's default directory — here the shared checkout — no matter which
+worktree the foreground calls were using. Three full-suite runs on 2026-12-16
+landed in the shared checkout instead of the worktree they were meant for, and
+two were nearly reported as branch evidence before an `lsof` check caught it.
+When a background command's results will be cited as evidence, prefix the
+command with `cd <dir> && pwd &&` and verify the spawned process's cwd with
+`lsof -p <pid>` before reading its output as evidence from that directory.
+
 **Check the tool surface before asserting what a tool does.** A named tool in
 working memory can be stale three ways: retired (`.pre-commit-config.yaml` →
 `prek.toml`), versioned past its docs (Lima's `sudo`/`ssh` subcommands never
@@ -410,8 +420,18 @@ the same class PROCESS.md gives coordination's merge-backs. Per-task files only
 collide when two sessions edit the *same* task, and that case is delegated to
 the tool's version check, which fails the second claim cleanly. Code, docs,
 and policy stay branched. A claim committed on one machine is visible on the
-other only after a pull — the old § Claimed gap with a new shape, documented
-rather than solved.
+other only after a push and a pull — the old § Claimed gap with a new shape,
+documented rather than solved.
+
+**A claim commit is pushed before the work starts.** An unpushed claim on
+local main coordinates nothing: the other machine's queue never sees it, and
+the race it was meant to prevent runs anyway. Measured 2026-12-16 on DOT-280:
+two machines claimed the same task; the local claim sat unpushed while the
+other machine verified, review-fixed, and merged the work. A session that
+cannot push (agents are denied `git push` at the permission layer) marks the
+claim push-pending in the task file instead — the claim line names the
+machine and says the push awaits the author — so the next reader knows the
+claim exists only locally.
 
 **The changelog collector is a separate, narrower exception (author ruling
 2026-10-28).** After a PR merges, its default-branch workflow may push one
