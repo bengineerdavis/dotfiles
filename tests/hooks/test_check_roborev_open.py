@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 
+import pytest
+
 SCRIPT = (
     pathlib.Path(__file__).resolve().parents[2] / "scripts" / "check_roborev_open.py"
 )
@@ -335,6 +337,8 @@ def test_origin_exclusion_failure_falls_back_to_full_history(tmp_path):
     )
 
     assert result.returncode == 1
+    assert "#17" in result.stderr
+    assert "refusing to push unchecked" not in result.stderr
 
 
 def test_enumeration_failure_refuses_the_push(tmp_path):
@@ -350,3 +354,27 @@ def test_enumeration_failure_refuses_the_push(tmp_path):
 
     assert result.returncode == 1
     assert "refusing to push unchecked" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "destination",
+    ["https://example.com/other.git", "unknown-remote"],
+    ids=["url", "unknown-name"],
+)
+def test_explicit_url_or_unknown_destination_does_not_fall_back_to_origin(
+    tmp_path, destination
+):
+    repo, main, _feature = _repo(tmp_path)
+    _git(repo, "remote", "add", "origin", "https://example.com/origin.git")
+    _git(repo, "update-ref", "refs/remotes/origin/main", main)
+    absent_remote = "d" * 40
+    line = f"refs/heads/main {main} refs/heads/main {absent_remote}\n"
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(18, main)],
+        input_text=line,
+        args=[destination, destination],
+    )
+
+    assert result.returncode == 1

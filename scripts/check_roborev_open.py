@@ -43,19 +43,18 @@ def _git(*args: str) -> subprocess.CompletedProcess[str]:
 def _destination_remote() -> str | None:
     """The configured remote being pushed to, or None when unknown/URL."""
     remotes = set(_git("remote").stdout.split())
-    candidates: list[str] = []
     if len(sys.argv) > 1 and sys.argv[1]:
-        candidates.append(sys.argv[1])
+        # An explicit destination (remote name or URL): trust it only when it
+        # names a configured remote. A URL or unknown name means we cannot
+        # exclude destination refs, so do not fall back to origin's.
+        return sys.argv[1] if sys.argv[1] in remotes else None
     branch = _git("symbolic-ref", "--short", "HEAD")
     if branch.returncode == 0:
         cfg = _git("config", "--get", f"branch.{branch.stdout.strip()}.remote")
         if cfg.returncode == 0 and cfg.stdout.strip() not in {"", "."}:
-            candidates.append(cfg.stdout.strip())
-    candidates.append("origin")
-    for candidate in candidates:
-        if candidate in remotes:
-            return candidate
-    return None
+            if cfg.stdout.strip() in remotes:
+                return cfg.stdout.strip()
+    return "origin" if "origin" in remotes else None
 
 
 def _commits_for_ref(local_sha: str, remote_sha: str, remote: str | None) -> set[str]:
