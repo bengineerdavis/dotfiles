@@ -263,3 +263,28 @@ def test_missing_roborev_does_not_block(tmp_path):
     )
 
     assert result.returncode == 0
+
+
+def test_new_ref_at_published_tip_has_nothing_to_check(tmp_path):
+    repo, main, _feature = _repo(tmp_path)
+    _git(repo, "update-ref", "refs/remotes/origin/main", main)
+    _git(repo, "checkout", "main")
+    args_log = tmp_path / "args.log"
+    line = f"refs/heads/published {main} refs/heads/published {ZERO}\n"
+    result = _run(
+        tmp_path, repo, [_fail_job(14, main)], input_text=line, args_log=args_log
+    )
+
+    assert result.returncode == 0
+    assert not args_log.exists(), "roborev should not be queried with no new commits"
+
+
+def test_absent_remote_sha_falls_back_to_remote_refs(tmp_path):
+    repo, main, feature = _repo(tmp_path)
+    _git(repo, "update-ref", "refs/remotes/origin/main", main)
+    _git(repo, "checkout", "main")
+    absent_remote = "a" * 40
+    line = f"refs/heads/feature {feature} refs/heads/feature {absent_remote}\n"
+    result = _run(tmp_path, repo, [_fail_job(15, feature)], input_text=line)
+
+    assert result.returncode == 1

@@ -36,6 +36,10 @@ def _git(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+class _EnumerationError(Exception):
+    """Git could not tell us which commits a ref update would send."""
+
+
 def _stdin_commits() -> set[str] | None:
     """Commit SHAs from git's pre-push ref-update lines, or None if absent."""
     if sys.stdin.isatty():
@@ -51,18 +55,27 @@ def _stdin_commits() -> set[str] | None:
         _local_ref, local_sha, _remote_ref, remote_sha = parts
         if set(local_sha) == {"0"}:
             continue  # deletion: nothing to review
+        revs: subprocess.CompletedProcess[str] | None = None
         if set(remote_sha) != {"0"}:
             revs = _git("rev-list", f"{remote_sha}..{local_sha}")
-        else:
-            # New remote ref: every commit reachable from it that the remote
-            # does not already have; fall back to the whole reachable history.
+        if revs is None or revs.returncode != 0:
+            # New remote ref, or an old tip not present locally (force-push):
+            # scope to commits the destination remote does not already have.
+            # A successful empty result is legitimate: nothing new to review.
             revs = _git("rev-list", local_sha, "--not", "--remotes=origin")
-            if revs.returncode != 0 or not revs.stdout.strip():
-                revs = _git("rev-list", local_sha)
-        if revs.returncode == 0:
-            commits.update(
-                line2.strip() for line2 in revs.stdout.splitlines() if line2.strip()
+        if revs.returncode != 0:
+            # No usable origin refs: fall back to the whole reachable history.
+            revs = _git("rev-list", local_sha)
+        if revs.returncode != 0:
+            print(
+                f"roborev-open-reviews: cannot enumerate commits for"
+                f" {local_sha}; refusing to push unchecked",
+                file=sys.stderr,
             )
+            raise _EnumerationError
+        commits.update(
+            line2.strip() for line2 in revs.stdout.splitlines() if line2.strip()
+        )
     return commits
 
 
@@ -135,7 +148,10 @@ def main() -> int:
     if shutil.which("roborev") is None:
         return 0
 
-    commits = pushed_commits()
+    try:
+        commits = pushed_commits()
+    except _EnumerationError:
+        return 1
     if not commits:
         return 0
 
