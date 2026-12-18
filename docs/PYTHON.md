@@ -49,7 +49,6 @@ groups; the repo is never built or installed (`package = false`).
 - **Log, do not print,** for anything an agent may need to read back while
   debugging.
 
-
 ## uv configuration and the private index
 
 Two layers own uv's machine state, per the one-concern-per-layer rule:
@@ -87,17 +86,16 @@ Four surfaces hold dependencies; each has its own add/remove rule. The root
    line — uv resolves the rest per run. Scripts that shell out check their
    deps at runtime with `require()` and name the fix in the error (see
    `home/bin/llm-ctx`).
-2. **Test-run deps.** The `test` group in `pyproject.toml` — locked in
+1. **Test-run deps.** The `test` group in `pyproject.toml` — locked in
    `uv.lock`. Add: `uv add --group test LIB` and the suite must **skip, not
    error**, without it (`pytest.importorskip` at module level — the jinja2
-   pattern in `tests/herdr/test_user_acceptance.py`). Remove: `uv remove
-   --group test LIB`. `pytest-xdist` is optional by design: a `fast` group or
+   pattern in `tests/herdr/test_user_acceptance.py`). Remove: `uv remove --group test LIB`. `pytest-xdist` is optional by design: a `fast` group or
    a `--with` overlay, since a run without it just cannot use `-n`.
-3. **Toolchain and tools.** `home/dotfiles/apps/mise/files/config.toml` — the
+1. **Toolchain and tools.** `home/dotfiles/apps/mise/files/config.toml` — the
    captured state. Add/remove by editing the entry and committing it (the
    `github:` backend convention, never `ubi:`); upgrades come from
    `mise upgrade`, never a tool's own updater.
-4. **Ansible collections.** `home/dotfiles/requirements.yml` (deployed beside
+1. **Ansible collections.** `home/dotfiles/requirements.yml` (deployed beside
    `ansible.cfg`; `ansible-galaxy collection install -r requirements.yml`
    before the playbook runs). Declared but **unpinned** today — no
    `version:` — so a machine installing today may get a different
@@ -105,13 +103,46 @@ Four surfaces hold dependencies; each has its own add/remove rule. The root
    (`docs/TOPIC-RECIPES.md`, module-vs-shell ladder). Pinning
    changes fleet-wide upgrade behavior, so it is queued as an author
    decision rather than done here.
+
 - **Do not hide or wrap errors.** Swallowing an exception turns a fixable failure
   into a mystery. Where an error genuinely must not escape, convert it
   deliberately at a boundary and keep the message: `run_check` turns any raise
   into a named failure rather than discarding it, which is why a broken check
   reports itself instead of aborting the run.
 
+## Support window
+
+`requires-python = ">=3.12"`, and `tox.toml` checks it across 3.12, 3.13, 3.14
+and 3.15 — a pre-push hook runs the whole matrix in parallel.
+
+The floor is a policy, not a fact about the code: every file under `tests/` and
+`scripts/` parses at 3.11, and 3.12 resolves in milliseconds. Only 3.11 is
+genuinely unreachable, and only because `ansible-core` in the `test-vm` group
+requires 3.12. 3.10 is end-of-life (2026-10-01) and is not tested.
+
+**Why 3.12 and not SPEC 0's answer.** [SPEC 0][spec0], the one codified
+community policy (endorsed by numpy, scipy, matplotlib, pandas and others),
+drops a Python version three years after its release — which would drop 3.12
+now. This repo follows a different documented position: versions still receiving
+upstream security fixes count as supported. The disagreement is recorded rather
+than hidden, because both sides are argued in public and the next reader should
+not have to rediscover that. See `docs/research/tox-python-matrix.md` for the
+citations, including the rejected alternatives.
+
+**A floor the toolchain rewrites is not a floor.** `[tool.ruff] target-version` must track `requires-python`, never exceed it. ruff at `py314`
+rewrites `except (A, B):` into PEP 758's comma form, which 3.11-3.13 cannot
+parse; `tools/skill-trust` carried that mismatch and the root suite could not
+import it on 3.12. When the floor moves, move the formatter target with it.
+
+**Floor changes cost one line each.** Retiring a version is deleting its name
+from `env_list`; adopting one is adding it. The `dev` env is deliberately absent
+from `env_list` and runs a pre-release interpreter on demand — a lock resolved
+for stable cannot describe an alpha, so it uses `uv-venv-runner` with
+`skip_install`.
+
 ## Choosing Python at all
 
 `AGENTS.md` § Languages holds the bash-versus-Python rule, because deciding
 which language to use is a repository-level question rather than a Python one.
+
+[spec0]: https://scientific-python.org/specs/spec-0000/

@@ -2,12 +2,16 @@
 name = "skill-trust"
 version = "0.1.0"
 description = "Decide whether an agent skill may be installed, by source ban, approval, or licence."
-# 3.14, matching the repo floor, not the aspirational 3.11 this once had:
-# the repo formatter targets py314 and rewrites `except (A, B):` to the
-# comma form, which 3.11-3.13 cannot parse — b1a5215 shipped that mangling
-# and the uv tool venv (3.13) could not start. A floor the toolchain
-# actively rewrites against is not a floor; this one matches what runs.
-requires-python = ">=3.14"
+# 3.12, matching the repo floor. The repo suite collects tools/ (testpaths in
+# the root pyproject), so this package must parse at the root's supported floor
+# or a 3.12 test run cannot even import it.
+#
+# The formatter target below is part of this contract, not an afterthought:
+# ruff at py314 rewrites `except (A, B):` to PEP 758's comma form, which
+# 3.11-3.13 cannot parse (b1a5215 shipped exactly that mangling and the uv
+# tool venv on 3.13 could not start). A floor the toolchain actively rewrites
+# against is not a floor, so target-version tracks the floor.
+requires-python = ">=3.12"
 dependencies = ["pyyaml>=6"]
 
 # The point of this file is graduation. When this tool outgrows the dotfiles
@@ -22,12 +26,12 @@ skill-trust = "skill_trust.cli:main"
 # [tool.ruff] section — this one had none, so the code was judged by the
 # root repo config, whose target-version is py310 (the Ansible payload's
 # /usr/bin/python3 floor). That flagged this tool's deliberate PEP 758
-# `except A, B:` syntax as invalid-syntax (measured 2026-11-04). A floor the
-# linter rewrites against is not a floor: this section mirrors the root lint
-# settings but pins the target to what actually runs here.
+# `except A, B:` syntax as invalid-syntax (measured 2026-11-04). That syntax
+# is now gone (the floor is 3.12), so the target tracks requires-python above
+# rather than exceeding it.
 [tool.ruff]
 line-length = 88
-target-version = "py314"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "W", "D"]
