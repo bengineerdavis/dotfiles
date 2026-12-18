@@ -1,9 +1,9 @@
 ---
 id: DOT-456
 title: Adopt a python version matrix with tox, floor at 3.12
-status: To Do
+status: Done
 created_date: 2026-11-19 20:58
-updated_date: 2026-11-19 21:31
+updated_date: 2026-12-18 03:49
 ---
 
 ## Description
@@ -30,11 +30,13 @@ proven across interpreters before it is trusted.
 
 <!-- AC:BEGIN -->
 
-- [ ] `tox.toml` declares 3.12, 3.13, 3.14, 3.15 plus an on-demand `dev` env
-- [ ] `tox list` shows the four versions as defaults and `dev` as additional
-- [ ] `tox run -e 3.12` runs the suite green apart from the known-failure baseline
+- [x] `tox.toml` declares 3.12, 3.13, 3.14, 3.15 plus an on-demand `dev` env
+- [x] `tox list` shows the four versions as defaults and `dev` as additional
+- [x] `tox run -e 3.12` runs the suite green apart from the known-failure baseline
 - [ ] the `python-matrix` pre-push hook passes when actually exercised as a push hook
-- [ ] PR #180 merged, and the worktree retired
+  (run via `python3 scripts/check_python_matrix.py` — exit 0; not yet fired on a real `git push`)
+- [x] PR #180 merged, and the worktree retired
+  (superseded: #180 closed, work merged as #230 + #233)
 
 <!-- AC:END -->
 
@@ -42,67 +44,42 @@ proven across interpreters before it is trusted.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
-Work is committed on branch `pii-redactor-streaming` (HEAD `fb12d64d`,
-31 ahead of `origin/main`, 0 behind, clean tree) in worktree
-`~/.local/share/chezmoi/.worktrees/pii-redactor-streaming`.
+MERGED 2026-12-18 — landed as two PRs:
+- #230 `pii-redactor: move the tool into its skill` (branch `pii-redactor-skill-home`)
+  — the shim, the `-R` reasoning-leak fix, the moved suite.
+- #233 `tox: prove the python matrix, and run it at push` (branch `python-matrix`)
+  — `tox.toml`, floor `>=3.12`, the `python-matrix` pre-push hook, the CI
+  `requires-python` assertion change, the DOT-448/456 renumber.
 
-HANDOFF DOCUMENT: `.worktrees/handoff-tox-matrix.md` in that worktree (gitignored
-via `.worktrees/`). Read it first — it carries the exact resume commands.
+Verified on main after merge: `tox.toml` present, `requires-python = ">=3.12"`,
+`home/bin/executable_pii-redactor` is the 95-line shim, `prek.toml` carries
+the `python-matrix` hook.
 
-BLOCKER: publishing needs a force-push. The remote tip `4bb60096` is a
-`github-actions[bot]` "Merge branch 'main' into pii-redactor-streaming" commit
-that is not in the checkout's object database (no `git fetch`, which is
-prohibited). A normal push is rejected; force-push is deny-tier for agents.
-The author must run:
+CHECKS RUN (branch): `tox p -e 3.12,3.13,3.14,3.15` 1624 passed / 2 baselined
+lore failures; `python3 scripts/check_python_matrix.py` exit 0; full suite
+1775 passed; ruff/ruff-format/pyrefly clean; prek hooks passed per commit.
+CI on #233 passed (`workflow_dispatch` run 50218763878 success).
 
-```
-cd ~/.local/share/chezmoi/.worktrees/pii-redactor-streaming
-git push --force-with-lease=refs/heads/pii-redactor-streaming:4bb600965b5dafb303886ddccaed7ba7d2cd4ef7 \
-  origin pii-redactor-streaming
-```
+NOT VERIFIED: the pre-push hook has not fired on a real `git push` yet — the
+push is by the author and the hook runs locally.
 
-Safe: the only discarded commit is the bot's merge, which the next automated
-branch update recreates.
-
-CHECKS RUN: `pytest tests/test_python_floors.py` 175 passed; the herdr ansible
-syntax test passed; `tox run -e 3.12` 1622 passed with 2 baselined lore
-failures; `tox p -e 3.14,3.15` ~1622 passed; full suite on 3.14 1548 passed with
-gate exit 0; ruff/ruff-format/pyrefly clean on changed files; prek commit hooks
-passed on every commit.
-
-VERIFIED: all four environments pass together in parallel (1624 passed, 2
-baselined lore failures), and `python3 scripts/check_python_matrix.py` exits 0.
-The hook has not been exercised by an actual `git push`, because the push is
-blocked below.
-
-The matrix earned its keep immediately: running 3.12 for the first time found
-that `tools/skill-trust` used PEP 758 syntax while declaring 3.14, so a 3.12 run
-could not import it, and that the floors guard probed with a 3.14-only construct
-so it failed on 3.12 for a reason unrelated to what it guards. It also exposed
-two test-isolation bugs: the ansible collections path was shared machine state,
-and the ansible probe reached the shared uv cache — both of which made parallel
-runs fail on races rather than defects.
-
-TWO DEFECTS FOUND by running 3.12 (the argument for the matrix in one line):
-`tools/skill-trust` used PEP 758 syntax while declaring 3.14, and the root suite
-collects `tools/`, so a 3.12 run could not import it; the floors guard probed
-with a 3.14-only construct, so on 3.12 it failed for a reason unrelated to what
-it guards.
+What the matrix found the first time 3.12 ran: `tools/skill-trust` used PEP 758
+syntax while declaring 3.14 (so a 3.12 run could not import it); the floors
+guard probed with a 3.14-only construct (so on 3.12 it failed for a reason
+unrelated to what it guards); two test-isolation races (shared ansible
+collections path, shared uv cache) made parallel runs fail on races.
 
 FOLLOW-UPS: `docs/CROSS-PLATFORM.md` may name the wrong Python (says Debian 12
-ships 3.10.12; it ships 3.11.2 — verify on the host). `tools/skill-trust` has no
-standalone test invocation, which is how its floor drifted from its formatter
-target. The baseline gate's EXPECTED_FAILURES is ~86% stale (DOT-314).
+ships 3.10.12; it ships 3.11.2 — verify on the host). `tools/skill-trust` has
+no standalone test invocation. Baseline EXPECTED_FAILURES is ~86% stale
+(DOT-314).
 
-RETRO: `docs/PYTHON.md` § Support window records the five measured findings
-(a floor nothing runs is a choice; a formatter target can silently redefine
-the floor; `feature_version` cannot teach an old parser new syntax; shared
-machine state defeats parallelism; the interpreters are the cheap part).
-Changelog fragment: `changelog.d/20261119_210000_python_matrix_retro.md`.
-Decision record: `docs/research/tox-python-matrix.md` § Decided (2026-11-19).
+RETRO: `docs/PYTHON.md` § Support window (five measured findings);
+`changelog.d/20261119_210000_python_matrix_retro.md`;
+`docs/research/tox-python-matrix.md` § Decided (2026-11-19).
 
-Do not hand-edit `.lore.md`; a daemon rewrites it and it conflicts. Do not delete
-the baselined lore assertions — DOT-305 owns that content loss.
+Do not hand-edit `.lore.md`; a daemon rewrites it. Do not delete the baselined
+lore assertions — DOT-305 owns that content loss.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
