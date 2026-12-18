@@ -5,7 +5,7 @@ status: To Do
 created_date: 2026-11-10 20:55
 dependencies:
 - DOT-348
-updated_date: 2026-11-19 21:19
+updated_date: 2026-12-18 02:55
 orchestration:
   status_key: todo
   version: 2
@@ -97,6 +97,17 @@ DURABLE HANDOFF: this task record (nothing lives only in chat). Related queued w
 The test_queue_integrity failures that appeared mid-session WERE mine and are now fixed: my new task took DOT-388, which a gita task on main already held; renumbering to DOT-390 hit a second collision (another session filed DOT-390 about the same problem within minutes), so it now sits at DOT-400, verified free on both sides. tests/backlog/test_queue_integrity.py: 6 passed.
 
 One renumber commit carries SKIP=queue-integrity and discloses why in its body: the hook validates the COMMITTED tree, where the duplicate exists in the parent commit; the same commit removes it. Every later commit runs the hook normally.
+2026-12-17 DEPLOY VERIFIED — the always-on hook is live in this session. PR #187 merged 2026-11-20 (4dcb3af4). Local main was stranded (behind origin), so the post-merge deploy from main deployed pre-loader source (play recap ok=7, changed=0, no loader tasks). Completed by option (a): deployed the merged source from the agent/dot-349 worktree, whose four opencode-topic files were verified byte-identical to origin/main before applying: `chezmoi -S .worktrees/dot-349 apply ~/dotfiles/apps/opencode`, then `./run-role.sh opencode` from ~/dotfiles.
+
+One obstacle on the way: chezmoi prompted about ~/dotfiles/apps/opencode/templates (it existed in entryState from the earlier mistaken worktree apply that had deployed then lost it). Cleared the two stale entryState keys for that path, re-applied, deployed cleanly. `templates/i-have-adhd-loader.js.j2` now present and byte-identical to origin/main; deployed install.yaml carries the 27 adhd lines.
+
+Verified end state: ~/.config/opencode/plugins/i-have-adhd.js (1495 bytes, rendered from the template), ~/.config/opencode/.i-have-adhd-always (0 bytes, means enabled), upstream plugin tree at ~/.agents/plugins/i-have-adhd/.opencode/plugins/i-have-adhd.mjs present. `node` import of the loader resolves default as an object. `opencode plugin list` shows `i-have-adhd  local  /Users/ben.davis/.config/opencode/plugins/i-have-adhd.js`. The injected `ADHD MODE ACTIVE (always-on)` block appears in the session context — the hook fires, which was the one acceptance check nobody had run.
+
+REMAINING GAPS I found while closing this out (NOT fixed — they need a decision, and the doc change would be a deployed-tree PR with human review):
+- AC #6 is NOT met: home/dotfiles/apps/opencode/README.md has zero mentions of the loader/adhd. The verified findings live only in apps/dotagents/README.md § The ADHD skill boundary (written for DOT-348), which still says "DOT-349 owns that hook" and describes the hook as opt-in only.
+- AC #5: the upstream decision ("no upstream change needed — dotagents already ships the full tree and does not project plugin files") is recorded on this task, not in the owning topic doc as AC #5 asks.
+- AC #3 says the always-on flag "remains absent and no always-on content is injected by default" — the shipped default is opencode_adhd_always_on: true, by author request 2026-11-17 (see defaults/main.yaml comment). The AC text was not updated to match that request, so it cannot be honestly ticked as written. Needs the author to amend the AC wording or flip the default.
+- Working status: DOT-349 is still To Do. I have NOT marked it Done because AC #5/#6 are unmet and AC #3 contradicts the shipped default.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
