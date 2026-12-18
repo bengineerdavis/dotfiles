@@ -60,6 +60,16 @@ def _repo(tmp_path: pathlib.Path) -> tuple[pathlib.Path, str, str]:
 def _fake_bin(tmp_path: pathlib.Path) -> pathlib.Path:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
+    real_git = shutil.which("git") or "/usr/bin/git"
+    git_wrapper = bin_dir / "git"
+    git_wrapper.write_text(
+        "#!/usr/bin/env bash\n"
+        'if [ -n "${FAKE_GIT_FAIL:-}" ]; then\n'
+        '  printf "%s\\n" "$*" | grep -qE "$FAKE_GIT_FAIL" && exit 128\n'
+        "fi\n"
+        f'exec "{real_git}" "$@"\n'
+    )
+    git_wrapper.chmod(0o755)
     fake = bin_dir / "roborev"
     fake.write_text(
         "#!/usr/bin/env bash\n"
@@ -92,6 +102,8 @@ def _run(
     after_jobs=None,
     input_text="",
     args_log=None,
+    fake_git_fail="",
+    args=None,
 ):
     jobs_file = tmp_path / "jobs.json"
     jobs_file.write_text(json.dumps(jobs if jobs is not None else []))
@@ -107,9 +119,10 @@ def _run(
     env["FAKE_ROBOREV_AFTER"] = after_file
     if args_log is not None:
         env["FAKE_ARGS_LOG"] = str(args_log)
+    env["FAKE_GIT_FAIL"] = fake_git_fail
     env["PATH"] = f"{bin_dir}{os.pathsep}{env['PATH']}"
     return subprocess.run(
-        [sys.executable, str(SCRIPT)],
+        [sys.executable, str(SCRIPT), *(args or [])],
         cwd=repo,
         env=env,
         input=input_text,
@@ -267,6 +280,7 @@ def test_missing_roborev_does_not_block(tmp_path):
 
 def test_new_ref_at_published_tip_has_nothing_to_check(tmp_path):
     repo, main, _feature = _repo(tmp_path)
+    _git(repo, "remote", "add", "origin", "https://example.com/origin.git")
     _git(repo, "update-ref", "refs/remotes/origin/main", main)
     _git(repo, "checkout", "main")
     args_log = tmp_path / "args.log"
@@ -288,3 +302,51 @@ def test_absent_remote_sha_falls_back_to_remote_refs(tmp_path):
     result = _run(tmp_path, repo, [_fail_job(15, feature)], input_text=line)
 
     assert result.returncode == 1
+
+
+def test_destination_remote_is_used_for_exclusion(tmp_path):
+    repo, main, _feature = _repo(tmp_path)
+    _git(repo, "remote", "add", "upstream", "https://example.com/up.git")
+    _git(repo, "update-ref", "refs/remotes/origin/main", main)
+    absent_remote = "b" * 40
+    line = f"refs/heads/main {main} refs/heads/main {absent_remote}\n"
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(16, main)],
+        input_text=line,
+        args=["upstream", "https://example.com/up.git"],
+    )
+
+    assert result.returncode == 1
+
+
+def test_origin_exclusion_failure_falls_back_to_full_history(tmp_path):
+    repo, _main, feature = _repo(tmp_path)
+    _git(repo, "remote", "add", "origin", "https://example.com/origin.git")
+    absent_remote = "c" * 40
+    line = f"refs/heads/feature {feature} refs/heads/feature {absent_remote}\n"
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(17, feature)],
+        input_text=line,
+        fake_git_fail="rev-list .*--not --remotes",
+    )
+
+    assert result.returncode == 1
+
+
+def test_enumeration_failure_refuses_the_push(tmp_path):
+    repo, _main, feature = _repo(tmp_path)
+    line = f"refs/heads/feature {feature} refs/heads/feature {ZERO}\n"
+    result = _run(
+        tmp_path,
+        repo,
+        [],
+        input_text=line,
+        fake_git_fail="rev-list",
+    )
+
+    assert result.returncode == 1
+    assert "refusing to push unchecked" in result.stderr

@@ -27,6 +27,10 @@ import sys
 from typing import Any
 
 
+class _EnumerationError(Exception):
+    """Git could not tell us which commits a ref update would send."""
+
+
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
@@ -36,11 +40,48 @@ def _git(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-class _EnumerationError(Exception):
-    """Git could not tell us which commits a ref update would send."""
+def _destination_remote() -> str | None:
+    """The configured remote being pushed to, or None when unknown/URL."""
+    remotes = set(_git("remote").stdout.split())
+    candidates: list[str] = []
+    if len(sys.argv) > 1 and sys.argv[1]:
+        candidates.append(sys.argv[1])
+    branch = _git("symbolic-ref", "--short", "HEAD")
+    if branch.returncode == 0:
+        cfg = _git("config", "--get", f"branch.{branch.stdout.strip()}.remote")
+        if cfg.returncode == 0 and cfg.stdout.strip() not in {"", "."}:
+            candidates.append(cfg.stdout.strip())
+    candidates.append("origin")
+    for candidate in candidates:
+        if candidate in remotes:
+            return candidate
+    return None
 
 
-def _stdin_commits() -> set[str] | None:
+def _commits_for_ref(local_sha: str, remote_sha: str, remote: str | None) -> set[str]:
+    revs: subprocess.CompletedProcess[str] | None = None
+    if set(remote_sha) != {"0"}:
+        revs = _git("rev-list", f"{remote_sha}..{local_sha}")
+    if revs is None or revs.returncode != 0:
+        # New remote ref, or an old tip not present locally (force-push):
+        # scope to commits the destination remote does not already have.
+        # A successful empty result is legitimate: nothing new to review.
+        if remote is not None:
+            revs = _git("rev-list", local_sha, "--not", f"--remotes={remote}")
+        if revs is None or revs.returncode != 0:
+            # No usable destination refs: fall back to reachable history.
+            revs = _git("rev-list", local_sha)
+    if revs.returncode != 0:
+        print(
+            f"roborev-open-reviews: cannot enumerate commits for"
+            f" {local_sha}; refusing to push unchecked",
+            file=sys.stderr,
+        )
+        raise _EnumerationError
+    return {line2.strip() for line2 in revs.stdout.splitlines() if line2.strip()}
+
+
+def _stdin_commits(remote: str | None) -> set[str] | None:
     """Commit SHAs from git's pre-push ref-update lines, or None if absent."""
     if sys.stdin.isatty():
         return None
@@ -55,33 +96,13 @@ def _stdin_commits() -> set[str] | None:
         _local_ref, local_sha, _remote_ref, remote_sha = parts
         if set(local_sha) == {"0"}:
             continue  # deletion: nothing to review
-        revs: subprocess.CompletedProcess[str] | None = None
-        if set(remote_sha) != {"0"}:
-            revs = _git("rev-list", f"{remote_sha}..{local_sha}")
-        if revs is None or revs.returncode != 0:
-            # New remote ref, or an old tip not present locally (force-push):
-            # scope to commits the destination remote does not already have.
-            # A successful empty result is legitimate: nothing new to review.
-            revs = _git("rev-list", local_sha, "--not", "--remotes=origin")
-        if revs.returncode != 0:
-            # No usable origin refs: fall back to the whole reachable history.
-            revs = _git("rev-list", local_sha)
-        if revs.returncode != 0:
-            print(
-                f"roborev-open-reviews: cannot enumerate commits for"
-                f" {local_sha}; refusing to push unchecked",
-                file=sys.stderr,
-            )
-            raise _EnumerationError
-        commits.update(
-            line2.strip() for line2 in revs.stdout.splitlines() if line2.strip()
-        )
+        commits.update(_commits_for_ref(local_sha, remote_sha, remote))
     return commits
 
 
-def pushed_commits() -> set[str]:
+def pushed_commits(remote: str | None) -> set[str]:
     """Full SHAs this push would send."""
-    from_stdin = _stdin_commits()
+    from_stdin = _stdin_commits(remote)
     if from_stdin is not None:
         return from_stdin
 
@@ -148,8 +169,9 @@ def main() -> int:
     if shutil.which("roborev") is None:
         return 0
 
+    remote = _destination_remote()
     try:
-        commits = pushed_commits()
+        commits = pushed_commits(remote)
     except _EnumerationError:
         return 1
     if not commits:
