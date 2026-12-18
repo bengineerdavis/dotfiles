@@ -683,6 +683,15 @@ hands over the agent's own reading and turns the check into a rubber stamp —
 the one thing it exists to prevent. Options stay neutral; the agent's reasoning
 belongs in the report it already wrote.
 
+### Answer the roborev reviews
+
+Every commit gets a roborev review. An open review with a failing verdict is a
+finding nobody answered: read it (`roborev job show <id>`), fix it or record
+why it is invalid (`roborev job comment <id> "..."`), then close it
+(`roborev job close <id>`). A pre-push hook fails the push when a commit in
+the push range has an open failing review; a daemon that is down does not
+block the push, the same rule as the flush hook.
+
 ## Trust ladder
 
 Autonomy is earned per task class and blast radius, never globally. The rungs,
