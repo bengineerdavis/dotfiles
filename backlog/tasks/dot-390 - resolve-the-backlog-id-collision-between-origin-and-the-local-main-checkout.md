@@ -65,6 +65,38 @@ origin/preserve/dot349-handoff, a3278e00 is on no remote).
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
+**2026-12-17 — original id collision resolved; what remains is a narrower sync
+blocker, recorded here per the handoff's "unlanded pieces get their own note".**
+
+The 2026-11-19 collision is fixed: origin/main now carries the gita side as
+dot-387/388/389 and the renumbered local side as dot-390 (this file), dot-391,
+dot-392; the next local task is dot-393. `backlog-py doctor` exits green. The
+allocator no longer re-issues colliding ids from this checkout.
+
+Current blocker to a fully synced main (measured 2026-12-17, after `git fetch`
+
+- rebase attempt): main is **ahead 1 / behind 515**. The one local commit is
+  `f776b728` ("backlog: claim DOT-280", 2026-12-16, a foreign queue-claim,
+  unpushed). `git pull --rebase` is refused by git's clean-tree rule because 6
+  foreign-owned dirty files sit in the working tree, all carrying real unlanded
+  content owned by other sessions (NOT absorbed by origin — verified
+  `git diff origin/main` non-empty on each):
+
+* `backlog/tasks/dot-140 - Bring-the-portable-half-of-.claude-under-chezmoi.md`
+* `home/dotfiles/apps/gita/README.md` and `home/dotfiles/config/repos.yaml`
+  (gita nesting edits)
+* `tests/ollama_models/test_{adopt_command,comment_preservation,rewrite_units}.py`
+
+`.lore.md` is dirty as always and is NOT part of the blocker — Lore rewrites it
+continuously and the standing failsafe (`git checkout -- .lore.md` before a
+pull) applies.
+
+**Owner decision (2026-12-17):** the owning sessions commit or discard their 6
+dirty files first; the sync (rebase `f776b728` onto origin/main, then push per
+the queue carve-out) is re-run after. I did not stash, restore, or commit any
+of the foreign files. Remaining handoff items (worktree/branch/stash reaping,
+`~/code/templates` removal) stay gated on their owners as before.
+
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
