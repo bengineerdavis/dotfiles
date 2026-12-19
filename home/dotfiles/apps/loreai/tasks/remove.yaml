@@ -13,10 +13,20 @@
 #   the lore binary                → deleted below
 #   ~/.config/loreai/env.zsh       → deleted below (the per-machine answers)
 #   files/zsh/path.zsh PATH entry  → self-guarding; nothing to do
-#   opencode plugin package        → `opencode plugin remove` below
-#   opencode plugin config         → disappears with the topic directory;
-#                                    the chezmoi include is stat-guarded —
-#                                    delete the topic, `chezmoi apply`
+#   opencode plugin registration   → lives in the chezmoi-rendered
+#                                    opencode.jsonc; the render drops it while
+#                                    this topic is absent (decision-9), so no
+#                                    `plugin remove` here. An empty legacy
+#                                    opencode.json artifact is deleted
+#   opencode plugin package cache  → loreai_opencode_plugin_cache removed
+#   opencode stale service plugin  → a running service still reporting the
+#                                    plugin is restarted and re-checked; a
+#                                    leftover fails loudly
+#   opencode provider routes       → the chezmoi template skips this topic's
+#                                    contribution while its state is absent;
+#                                    the next `chezmoi apply` drops the routes
+#                                    rather than leaving them aimed at a stopped
+#                                    gateway
 # What it deliberately preserves: the memory database and Lore's own
 # config/channel dirs (loreai_preserved_dirs) — the database is the point
 # of the tool, and `lore uninstall` makes the same choice. The printed
@@ -38,6 +48,11 @@
   # reach setup undo and the remaining removal steps (apps/ollama precedent).
   failed_when: false
 
+- name: "loreai: check whether the lore binary is present"
+  ansible.builtin.stat:
+    path: "{{ loreai_install_dir }}/lore"
+  register: loreai_binary_present
+
 - name: "loreai: stop any hand-launched background gateway"
   # `lore stop` kills any gateway recorded in the pid file, including a
   # service-owned foreground one. It must run AFTER the service stops so
@@ -46,6 +61,7 @@
   register: loreai_stop
   changed_when: false
   failed_when: false
+  when: loreai_binary_present.stat.exists
 
 - name: "loreai: remove the service unit files and gateway logs"
   ansible.builtin.file:
@@ -71,6 +87,7 @@
   loop: "{{ loreai_setup_agents }}"
   loop_control:
     label: "{{ item.app }}"
+  when: loreai_binary_present.stat.exists
 
 - name: "loreai: report setup undo"
   ansible.builtin.debug:
@@ -78,17 +95,98 @@
       {{ item.item.app }}:
       {{ (item.stdout_lines | default([])) | join(' | ')
          if item.rc == 0 else 'skipped (' ~ (item.stderr | default('no output')) | trim ~ ')' }}
-  loop: "{{ loreai_setup_undo.results | default([]) }}"
+  loop: "{{ loreai_setup_undo.results | default([])
+             | rejectattr('skipped', 'defined') | list }}"
   loop_control:
     label: "{{ item.item.app }}"
 
-- name: "loreai: remove the opencode plugin package"
-  # OpenCode owns both the package and its registration. Its legacy
-  # opencode.json is lower precedence than the chezmoi-owned jsonc.
-  ansible.builtin.command: opencode plugin remove @loreai/opencode
-  register: loreai_opencode_plugin_remove
+- name: "loreai: probe for opencode"
+  ansible.builtin.shell:
+    cmd: command -v opencode >/dev/null 2>&1
+  register: loreai_opencode_probe
   changed_when: false
   failed_when: false
+  check_mode: false
+
+# No `opencode plugin remove` here (decision-9). The registration lives in
+# the chezmoi-rendered opencode.jsonc, and the scoped apply drops it once this
+# topic's state is absent. `plugin remove` would edit that rendered file in
+# place (measured v2.5.1, 2026-12-17), so the apply would see a local edit
+# and refuse to touch it.
+
+- name: "loreai: remove the opencode plugin package cache"
+  # The package `plugin add` downloaded stays under <cache>/opencode/npm/@loreai
+  # until something deletes it (measured v2.2.5 and v2.5.1). This topic's
+  # install put it there, so this topic removes it.
+  ansible.builtin.file:
+    path: "{{ loreai_opencode_plugin_cache }}"
+    state: absent
+
+- name: "loreai: inspect the legacy opencode.json registration"
+  ansible.builtin.slurp:
+    path: "{{ loreai_opencode_legacy_config }}"
+  register: loreai_opencode_legacy
+  failed_when: false
+
+- name: "loreai: parse the legacy opencode.json registration"
+  ansible.builtin.set_fact:
+    loreai_opencode_legacy_data: >-
+      {{ loreai_opencode_legacy.content | b64decode | from_json }}
+  when: loreai_opencode_legacy.content is defined
+
+- name: "loreai: remove an empty legacy opencode.json artifact"
+  ansible.builtin.file:
+    path: "{{ loreai_opencode_legacy_config }}"
+    state: absent
+  when:
+    - loreai_opencode_legacy.content is defined
+    - >-
+      loreai_opencode_legacy_data == {}
+      or loreai_opencode_legacy_data == {'plugins': []}
+
+- name: "loreai: check whether the opencode background service is running"
+  ansible.builtin.command:
+    argv: [opencode, service, status]
+  register: loreai_opencode_service_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: loreai_opencode_probe.rc == 0
+
+- name: "loreai: query the running opencode service's plugin list"
+  ansible.builtin.command:
+    argv: [opencode, api, get, /api/plugin]
+  register: loreai_opencode_plugin_api
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - loreai_opencode_probe.rc == 0
+    - loreai_opencode_service_status.stdout is defined
+    - "'http' in loreai_opencode_service_status.stdout"
+
+- name: "loreai: restart opencode when a stale service still lists lore's plugin"
+  ansible.builtin.command:
+    argv: [opencode, service, restart]
+  register: loreai_opencode_restart
+  changed_when: true
+  when:
+    - loreai_opencode_probe.rc == 0
+    - not ansible_check_mode
+    - loreai_opencode_plugin_api.stdout is defined
+    - "'@loreai/opencode' in loreai_opencode_plugin_api.stdout"
+
+- name: "loreai: verify the restarted opencode service dropped lore's plugin"
+  ansible.builtin.command:
+    argv: [opencode, api, get, /api/plugin]
+  register: loreai_opencode_plugin_api_after
+  changed_when: false
+  failed_when: false
+  until: "'@loreai/opencode' not in (loreai_opencode_plugin_api_after.stdout | default(''))"
+  retries: 5
+  delay: 1
+  when:
+    - loreai_opencode_restart is changed
 
 - name: "loreai: remove the lore binary"
   ansible.builtin.file:
@@ -108,8 +206,10 @@
     msg: >-
       Removed: the lore binary, {{ loreai_config_dir }}, ~/.cache/lore, the
       gateway service unit and its logs, each agent's setup config, and the
-      opencode plugin package. PRESERVED for manual review (the memory
-      database is the point of the tool): {{ loreai_preserved_dirs | join(', ') }} —
-      delete by hand to purge. opencode: the plugin key lives in the
-      chezmoi-included fragment; it disappears from the deployed config on
-      the next `chezmoi apply` after the topic directory is removed.
+      opencode plugin registration and package cache. PRESERVED — NOT
+      REMOVED (delete manually if you want to purge):
+      {{ loreai_preserved_dirs | join(', ') }}.
+      To purge now: rm -rf {{ loreai_preserved_dirs | join(' ') }}.
+      OpenCode: this topic's provider contribution is skipped while its state
+      is absent; run `chezmoi apply ~/.config/opencode` so the deployed
+      opencode.jsonc drops the old gateway routes.
