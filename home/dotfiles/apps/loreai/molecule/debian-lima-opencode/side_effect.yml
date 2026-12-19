@@ -1,0 +1,142 @@
+---
+# Preview disable/removal with opencode installed: enabled routes/plugin
+# exist, the absent state renders clean config, teardown removes artifacts
+# and opencode still runs. The memory sentinel stays preserved.
+- name: Disable and remove LoreAI with opencode installed
+  hosts: all
+  gather_facts: true
+  become: false
+  vars:
+    guest_home: "{{ ansible_facts['env']['HOME'] }}"
+  tasks:
+    - name: Install the lore plugin into opencode (cache + legacy config)
+      ansible.builtin.command:
+        argv: [opencode, plugin, add, "@loreai/opencode"]
+      changed_when: true
+
+    - name: Check the plugin package cache before removal
+      ansible.builtin.stat:
+        path: "{{ guest_home }}/.cache/opencode/npm/@loreai"
+      register: loreai_plugin_cache_before
+
+    - name: Find which opencode config file received the registration
+      ansible.builtin.command:
+        argv:
+          - grep
+          - -rl
+          - "@loreai/opencode"
+          - "{{ guest_home }}/.config/opencode"
+      register: loreai_registration_before
+      changed_when: false
+      failed_when: loreai_registration_before.rc != 0
+
+    - name: Assert plugin add produced the cache and a registration
+      ansible.builtin.assert:
+        that:
+          - loreai_plugin_cache_before.stat.exists
+          - loreai_registration_before.stdout | length > 0
+
+    - name: Set the loreai topic state absent on the guest
+      ansible.builtin.copy:
+        content: |
+          topics:
+            state:
+              loreai: absent
+        dest: "{{ guest_home }}/repo/home/dotfiles/machines.yml"
+
+    - name: Render the opencode config for the absent state
+      ansible.builtin.command:
+        argv:
+          - "{{ guest_home }}/bin/chezmoi"
+          - --source
+          - "{{ guest_home }}/repo"
+          - --destination
+          - "{{ guest_home }}"
+          - apply
+          - --force
+          - ~/.config/opencode
+      changed_when: false
+
+    - name: Assert absent config drops lore routes/plugin and keeps providers
+      ansible.builtin.shell:
+        cmd: >-
+          python3 -c 'import json,sys,re; s=open(sys.argv[1]).read();
+          s=re.sub(r"^\s*//.*$","",s,flags=re.M); c=json.loads(s);
+          assert "3207" not in json.dumps(c);
+          assert "@loreai/opencode" not in json.dumps(c);
+          assert c["provider"]["openrouter"]["models"]'
+          "{{ guest_home }}/.config/opencode/opencode.jsonc"
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Remove the topic
+      ansible.builtin.include_role:
+        name: apps/loreai
+        tasks_from: remove
+
+    - name: Prove removal is idempotent
+      ansible.builtin.include_role:
+        name: apps/loreai
+        tasks_from: remove
+
+    - name: Check the preserved memory sentinel
+      ansible.builtin.stat:
+        path: "{{ guest_home }}/.local/share/lore/molecule-test-preserved"
+      register: loreai_preserved_sentinel
+
+    - name: Assert preserved memory data survived both removals
+      ansible.builtin.assert:
+        that:
+          - loreai_preserved_sentinel.stat.exists
+          - loreai_preserved_sentinel.stat.size > 0
+
+    - name: Check the plugin package cache after removal
+      ansible.builtin.stat:
+        path: "{{ guest_home }}/.cache/opencode/npm/@loreai"
+      register: loreai_plugin_cache_after
+
+    - name: Check no opencode config still names the plugin after removal
+      ansible.builtin.command:
+        argv:
+          - grep
+          - -rl
+          - "@loreai/opencode"
+          - "{{ guest_home }}/.config/opencode"
+      register: loreai_registration_after
+      changed_when: false
+      failed_when: false
+
+    - name: Assert no lore plugin cache or config reference remains
+      ansible.builtin.assert:
+        that:
+          - not loreai_plugin_cache_after.stat.exists
+          - loreai_registration_after.rc != 0
+
+    - name: Check the gateway service is no longer running
+      ansible.builtin.command:
+        argv: [systemctl, --user, is-active, lore-gateway]
+      register: loreai_removed_service
+      changed_when: false
+      failed_when: false
+
+    - name: Assert removal stopped the gateway
+      ansible.builtin.assert:
+        that: loreai_removed_service.rc != 0
+
+    - name: Check opencode still runs after loreai removal
+      ansible.builtin.command:
+        argv: [opencode, --version]
+      register: opencode_after
+      changed_when: false
+
+    - name: List opencode plugins after loreai removal
+      ansible.builtin.command:
+        argv: [opencode, --standalone, plugin, list]
+      register: opencode_plugins_after
+      changed_when: false
+
+    - name: Assert opencode works and no lore plugin remains
+      ansible.builtin.assert:
+        that:
+          - opencode_after.stdout.startswith("opencode v2.")
+          - "'@loreai/opencode' not in (opencode_plugins_after.stdout ~ opencode_plugins_after.stderr)"

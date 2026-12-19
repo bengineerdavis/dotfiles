@@ -64,6 +64,35 @@ variable SHALL have its removal updated in the same commit.
   derives `launchctl unsetenv` from `ollama_server_env`, after a hand-copied
   list silently stopped covering a newly added variable
 
+### Behavior: Topics — removal leaves consumers working
+
+A topic SHALL reverse every reproducible artifact it creates, alone or with
+other topics unchanged, and every coding agent or tool it configured SHALL
+keep working after removal. Teardown failures SHALL surface rather than be
+swallowed. Tests SHALL verify artifact absence through the consumer's own
+view and SHALL cover the use and edge-case classes listed in
+`docs/TOPICS.md` § Use and edge-case test classes, including a disposable VM
+integration/e2e scenario for each supported OS the host can run.
+
+#### Scenario: A topic is disabled or removed
+
+- **GIVEN** a topic installed on a machine, alone and alongside the agents it
+  configures
+- **WHEN** the topic is removed or its state becomes absent
+- **THEN** its registrations, packages and caches, services, and config keys
+  are gone as the consumer sees them
+- **AND** each configured agent or tool still works
+- **AND** preserved data is all that remains, printed loudly with the command
+  to purge it
+
+#### Scenario: A topic is tested before merge
+
+- **WHEN** a topic is added or its install or removal path changes
+- **THEN** host tests stub external CLIs to prove orchestration, and a
+  disposable VM scenario proves the real tool behaviour for every supported
+  OS it can run on, previewing the topic alone and combined with the agents
+  it integrates with
+
 ### Behavior: Layering — source and deployed are checked before editing
 
 `home/bin/` holds chezmoi SOURCE files and `~/bin/` is what runs; they drift in both
