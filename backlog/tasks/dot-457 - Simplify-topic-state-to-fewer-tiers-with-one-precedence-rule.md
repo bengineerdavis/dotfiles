@@ -26,6 +26,8 @@ Constraints:
 - every disagreement between tiers stays reported, never silent
 
 Agreed with the author 2026-12-18: simplify the state model first (C), then build one reader (A).
+
+Shape chosen by the author 2026-12-18 (Q24, option a): two tiers compared topic by topic. Committed fleet intent stays in `machines.yml` `topics.state`; the machine-local file holds per-topic values (`{"state": {"<topic>": "absent"}}`) instead of a disabled list; a local value for a topic wins over the committed value for that topic; unlisted topics are `latest`. The per-host committed tier (`machines.<host>.topics.state`) is dropped: unused today, and the `machines.yml` key rule forbids this Mac's serial hostname.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
