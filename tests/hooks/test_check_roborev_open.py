@@ -378,3 +378,5 @@ def test_explicit_url_or_unknown_destination_does_not_fall_back_to_origin(
     )
 
     assert result.returncode == 1
+    assert "#18" in result.stderr
+    assert "refusing to push unchecked" not in result.stderr
