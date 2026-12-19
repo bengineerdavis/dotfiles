@@ -172,6 +172,31 @@ The unit of machine configuration: a directory under `home/dotfiles/apps/` carry
 `topic.yml`, Ansible tasks, and chezmoi-managed files, with one concern per
 layer. Doc of record: `docs/TOPICS.md`.
 
+## owning topic
+
+The one topic a deployed path belongs to. It renders, installs and removes that
+path; no other topic touches it. Paths no topic lists have no owning topic.
+Doc of record: `backlog/decisions/decision-9`.
+
+## extension point
+
+The only route by which one topic adds to another topic's files:
+`apps/<extender>/contribs/<host>.*`, merged by the host's template. The host
+never names its extenders. Doc of record: `backlog/decisions/decision-9`.
+
+## extends edge
+
+The ordering link from an extending topic to its host, read from the
+`contribs/<host>.*` file names. Hosts install first and are removed last. The
+edge sets order only and never fails a run. Doc of record:
+`backlog/decisions/decision-9`.
+
+## topic_chezmoi
+
+The `topic.yml` list of every chezmoi target path a topic owns, each tagged
+rendered, seeded, patched or human-owned. Removal guards and the scoped apply
+read it. Doc of record: `backlog/decisions/decision-9`.
+
 ## worktree
 
 A git worktree under `.worktrees/`, one per agent session, giving that
