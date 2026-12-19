@@ -135,9 +135,9 @@ loreai_worker_model_local_candidates:
 # persistent routing config. Detection mirrors lore's own: a CLI on PATH;
 # codex also counts an existing ~/.codex/config.toml (Codex Desktop has no
 # CLI). opencode is NOT here — chezmoi owns opencode.jsonc on this fleet, so
-# its extension is the config fragment the chezmoi template merges
-# (files/opencode/lore-plugin.jsonc) plus the package installed by
-# tasks/agents/opencode.yaml.
+# its extension is the config fragment the chezmoi template merges from this
+# topic's contribs/opencode.config.json while the topic state is enabled,
+# plus the package installed by tasks/agents/opencode.yaml.
 loreai_setup_agents:
   - app: claude-code
     probe: claude
@@ -152,6 +152,23 @@ loreai_setup_agents:
   - app: hermes
     probe: hermes
     writes: "~/.hermes/.env (OPENAI_BASE_URL + HERMES_INFERENCE_PROVIDER=custom)"
+
+# OpenCode integration artifacts. Measured on opencode v2.2.5 (2026-12-16):
+# `opencode plugin add @loreai/opencode` installs the package under
+# <cache>/opencode/npm/@loreai/opencode@latest/ and writes the legacy
+# opencode.json registration. Removal deletes the package cache and never
+# runs `plugin remove`, which edits the rendered opencode.jsonc in place
+# (measured v2.5.1, 2026-12-17). The chezmoi opencode.jsonc is the winning
+# config and drops the topic's contribution when its state is absent
+# (decision-9).
+loreai_opencode_cache_root: >-
+  {{ ansible_facts['env'].get('XDG_CACHE_HOME') | default(ansible_facts['env']['HOME'] ~ '/.cache', true) }}
+loreai_opencode_plugin_cache: >-
+  {{ loreai_opencode_cache_root }}/opencode/npm/@loreai
+loreai_opencode_config_root: >-
+  {{ ansible_facts['env'].get('XDG_CONFIG_HOME') | default(ansible_facts['env']['HOME'] ~ '/.config', true) }}
+loreai_opencode_legacy_config: >-
+  {{ loreai_opencode_config_root }}/opencode/opencode.json
 
 # Runtime state remove.yaml preserves (the memory database is the whole
 # point of the tool; mirrors `lore uninstall`'s default of keeping data):

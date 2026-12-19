@@ -1,0 +1,149 @@
+---
+# Lima's guest already has Python and CA certificates. Add only the external
+# commands the topic actually invokes, plus rsync's replacement (a file copy)
+# and chezmoi for the header-render check. No host package or login state
+# changes. No ansible.posix dependency: the sync is a plain file copy.
+- name: Prepare the Debian guest for apps/loreai
+  hosts: all
+  gather_facts: true
+  become: false
+  vars:
+    # The guest's own home, resolved on the target — the lima guest username
+    # collides with the host login name, so cloud-init renames the home dir
+    # (measured: /home/molecule.guest). Never hardcode it.
+    guest_home: "{{ ansible_facts['env']['HOME'] }}"
+    # Relative to this playbook (repo root is ../../../../../..). The render
+    # needs these static files plus an enabled machines.yml — the scenario
+    # carries its own, because the real committed tier says loreai absent.
+    # .chezmoiroot names `home`; the owner template pulls lore's
+    # contribution via `dotfiles/apps/loreai/contribs/opencode.config.json`
+    # relative to the
+    # source dir, so the files must land at their `home/...` positions.
+    chezmoi_source: "{{ playbook_dir }}/../../../../../.."
+  tasks:
+    - name: Install gzip for the verified release archive, and curl for the chezmoi installer
+      ansible.builtin.apt:
+        name:
+          - gzip
+          - curl
+          - tar
+        state: present
+        update_cache: true
+      become: true
+
+    - name: Install chezmoi user-local from get.chezmoi.io
+      # The vagrant scenario installs chezmoi via brew; the lima guest has no
+      # brew. The upstream one-line installer goes to a user-local prefix, so
+      # no root is needed.
+      ansible.builtin.shell:
+        cmd: |
+          set -o pipefail
+          mkdir -p "{{ guest_home }}/bin"
+          sh -c "$(curl -fsSL https://get.chezmoi.io)" -- -b "{{ guest_home }}/bin"
+          "{{ guest_home }}/bin/chezmoi" --version
+      args:
+        executable: /bin/bash
+        creates: "{{ guest_home }}/bin/chezmoi"
+
+    - name: Create the source directories in the guest
+      ansible.builtin.file:
+        path: "{{ guest_home }}/repo/home/{{ item }}"
+        state: directory
+      loop:
+        - .chezmoidata
+        - dot_config/opencode
+        - dotfiles/apps/loreai/contribs
+
+    - name: Place the chezmoi source files needed for the render
+      # The header lives in a chezmoi-rendered fragment, so the scenario must
+      # render the real template on the guest. The lima adapter has no
+      # driver-level synced folder, and a lima mount silently no-ops on this
+      # Debian guest (no 9p support — sandbox-verified 2026-11-08), so copy the
+      # three source files the template needs rather than the whole repo. This
+      # binds the exact files under test and avoids the ansible.posix dependency
+      # a synchronize module would add.
+      ansible.builtin.copy:
+        src: "{{ chezmoi_source }}/home/.chezmoidata/opencode.yaml"
+        dest: "{{ guest_home }}/repo/home/.chezmoidata/opencode.yaml"
+
+    - name: Place .chezmoiroot
+      ansible.builtin.copy:
+        src: "{{ chezmoi_source }}/.chezmoiroot"
+        dest: "{{ guest_home }}/repo/.chezmoiroot"
+
+    - name: Place the opencode template
+      ansible.builtin.copy:
+        src: "{{ chezmoi_source }}/home/dot_config/opencode/opencode.jsonc.tmpl"
+        dest: "{{ guest_home }}/repo/home/dot_config/opencode/opencode.jsonc.tmpl"
+
+    - name: Place the lore contribution
+      # The fragment moved to contribs/ (DOT-242.2): it is an input to the
+      # owner template's extension point, addressed by file name.
+      ansible.builtin.copy:
+        src: "{{ chezmoi_source }}/home/dotfiles/apps/loreai/contribs/opencode.config.json"
+        dest: "{{ guest_home }}/repo/home/dotfiles/apps/loreai/contribs/opencode.config.json"
+
+    - name: Place an enabled machines.yml for the scenario
+      # The real committed tier says loreai absent; this scenario proves the
+      # enabled render, so it carries its own explicit enabled state.
+      ansible.builtin.copy:
+        content: |
+          topics:
+            state:
+              loreai: latest
+        dest: "{{ guest_home }}/repo/home/dotfiles/machines.yml"
+
+    # Pinned OpenCode release for the combined preview. Checksums come from
+    # the GitHub release assets API (v2.5.1, 2026-12-16). The guest is Linux
+    # on either architecture; the host arch picks the asset.
+    - name: Create the guest's user bin directory
+      ansible.builtin.file:
+        path: "{{ guest_home }}/.local/bin"
+        state: directory
+        mode: "0755"
+
+    - name: Download the pinned opencode release
+      vars:
+        opencode_arch: >-
+          {{ 'aarch64' if ansible_facts['architecture'] in ['arm64', 'aarch64']
+             else 'x86_64' }}
+        opencode_assets:
+          x86_64:
+            asset: opencode-linux-x64.tar.gz
+            sha256: 44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def
+          aarch64:
+            asset: opencode-linux-arm64.tar.gz
+            sha256: 6afc1b953127381518082622e338aec53d4f11f4840d99c3123e3b8845f23372
+      ansible.builtin.get_url:
+        url: >-
+          https://github.com/anomalyco/opencode/releases/download/v2.5.1/{{
+          opencode_assets[opencode_arch].asset }}
+        dest: "{{ guest_home }}/opencode.tar.gz"
+        checksum: "sha256:{{ opencode_assets[opencode_arch].sha256 }}"
+        mode: "0644"
+
+    - name: Extract opencode into the guest's user bin directory
+      ansible.builtin.unarchive:
+        src: "{{ guest_home }}/opencode.tar.gz"
+        dest: "{{ guest_home }}/.local/bin"
+        remote_src: true
+        creates: "{{ guest_home }}/.local/bin/opencode"
+
+    - name: Remove the downloaded opencode archive
+      ansible.builtin.file:
+        path: "{{ guest_home }}/opencode.tar.gz"
+        state: absent
+
+    - name: Expose opencode on PATH for the guest's role probes
+      ansible.builtin.file:
+        src: "{{ guest_home }}/.local/bin/opencode"
+        dest: /usr/local/bin/opencode
+        state: link
+        force: true
+      become: true
+
+    - name: Check the guest opencode binary runs
+      ansible.builtin.command:
+        argv: [opencode, --version]
+      register: opencode_prepared_version
+      changed_when: false
