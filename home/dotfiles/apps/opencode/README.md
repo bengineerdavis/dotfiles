@@ -8,7 +8,7 @@ coding agent.
 | Layer   | State                                                         | Owner                                        |
 | ------- | ------------------------------------------------------------- | -------------------------------------------- |
 | Ansible | the `opencode` binary, from the pinned tap                    | this topic                                   |
-| chezmoi | `~/.config/opencode/opencode.jsonc`                           | `dot_config/opencode/` in the chezmoi source |
+| chezmoi | `~/.config/opencode/opencode.jsonc`, `commands/`              | `dot_config/opencode/` in the chezmoi source |
 | nobody  | `~/.config/opencode/auth.json`, `opencode.db`, `node_modules` | machine-local, never versioned               |
 
 Layering: Ansible installs and triggers; chezmoi owns the config file; the
@@ -138,6 +138,30 @@ also does not prove that a long-running service has reloaded its config.
 Diagnose plugin registration, package installation, and service runtime state
 separately; see [LoreAI routing and troubleshooting](../loreai/README.md#opencode-routing-and-troubleshooting)
 for the verified provider-routing and stale-service checks.
+
+### Custom commands
+
+Global slash commands are chezmoi-owned config too: `~/.config/opencode/commands/`
+deploys from `dot_config/opencode/commands/`, one Markdown file per command. The
+file stem is the slash name, and `$ARGUMENTS` in the body receives the text
+typed after the command. The repo's `/resume` command lives there.
+
+Do not name a custom command after one of OpenCode's built-in slash names. The
+TUI registers its own commands (`session.new` is `/new`), and v2's slash
+autocomplete appends server commands without deduplicating them
+([anomalyco/opencode#66019](https://github.com/anomalyco/opencode/issues/66019),
+reproduced on 2.2.6 and dev): a colliding file lists twice and the default
+selection runs the built-in instead of the custom command. On 2.2.5 a command
+named `/new` was renamed `/resume` for this reason. List the binary's slash
+names before choosing:
+
+```bash
+strings "$(command -v opencode)" | grep -oE '"/[a-z][a-z0-9-]{1,15}"' | sort -u
+```
+
+`opencode api GET /api/command` is not an enumerator — it returns `data: []`
+even when a command file is present — so confirm a new command in the TUI, not
+via the API.
 
 ## Teardown
 
