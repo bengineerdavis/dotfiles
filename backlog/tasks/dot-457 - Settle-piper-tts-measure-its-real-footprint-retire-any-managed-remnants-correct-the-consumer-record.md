@@ -1,9 +1,9 @@
 ---
-id: DOT-444
+id: DOT-457
 title: 'Settle piper-tts: measure its real footprint, retire any managed remnants,
   correct the consumer record'
 status: To Do
-created_date: 2026-12-18 16:53
+created_date: 2026-12-18 17:00
 labels:
 - mise
 - teardown
@@ -27,7 +27,7 @@ Constraints:
 - The repos.yaml piper entries are out of scope unless the investigation ties them to the TTS tool.
 - Do not repair a piper-tts incompatibility - drop rather than repair is the whisperx precedent, and the author decides.
 
-Author directed 2026-12-18: queue the piper-tts removal, expecting a more complex removal because no topic or documentation exists for it.
+Author directed 2026-12-18: queue the piper-tts removal, expecting a more complex removal because no topic or documentation exists for it. First filed as DOT-444 on this machine, renumbered after the id collided with a task the other machine pushed in the same window.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
