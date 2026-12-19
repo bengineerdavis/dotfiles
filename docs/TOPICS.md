@@ -538,18 +538,67 @@ references that file rather than restating it.
 
 ## CRUD ownership invariant
 
-**Any state a topic creates in `bootstrap.yaml`, `prerequisites.yaml`,
-`install.yaml`, or `upgrade.yaml` must have a matching teardown in
-`remove.yaml`.**
+The binding rule is in `spec.md` § Behavior: Topics — removal leaves consumers
+working; decision-8 records the ruling. This section explains it and lists
+the use and edge-case classes every current and new topic addresses.
 
+Any state a topic creates in `bootstrap.yaml`, `prerequisites.yaml`,
+`install.yaml`, or `upgrade.yaml` has a matching teardown in `remove.yaml`.
 Non-topic dependencies — launchd plists, completion files, PATH edits,
-downloaded archives, dot-directories — belong to the topic that introduced
-them. They do not leak across topics. If a side effect is shared by two
-topics, either promote it to its own topic, or own it explicitly in the
-topic upstream of both.
+downloaded archives, dot-directories, plugin registrations, package caches —
+belong to the topic that introduced them. They do not leak across topics. If
+a side effect is shared by two topics, either promote it to its own topic, or
+own it explicitly in the topic upstream of both.
+
+Preserved data is the deliberate exception: expensive state a topic keeps on
+removal (for example LoreAI's memory database) is not an owned artifact and
+must stay. Teardown prints every preserved path loudly with the command to
+purge it.
 
 The parent playbook cannot enforce this. It is a contributor rule, caught
 in review.
+
+### Use and edge-case test classes
+
+Every topic names and tests the classes that apply to it; a class that does
+not apply is stated in the topic's notes rather than skipped silently. Test
+mechanics live in `docs/TESTING.md`. The classes:
+
+1. **Fresh install and idempotent re-run.** A clean install converges and a
+   second run changes nothing.
+2. **Upgrade / currency.** Where the topic has upgrade logic, it refreshes
+   without resurrecting removed state or breaking a current install.
+3. **Teardown reversal and idempotence.** Removal reverses every owned
+   artifact — files, config keys, services, packages, plugin registrations
+   and caches — and a second removal is a clean no-op.
+4. **Consumer survival.** Every coding agent or tool whose configuration the
+   topic wrote still works after removal, with no dangling plugin, route, or
+   config reference.
+5. **Artifact absence through the consumer's view.** The check reads what the
+   consumer sees (for example `opencode plugin list` or a rendered config),
+   not only whether a file was deleted.
+6. **Per-agent extensions.** Each coding-agent integration the topic installs
+   (env fragment, config file, plugin package) has an install test and an
+   undo/removal test. LoreAI's inventory is claude-code, codex, pi, hermes,
+   and opencode; opencode is covered first.
+7. **Separate and combined states.** Enabled ↔ absent transitions work for the
+   topic alone and with other topics present; disabled contributions are
+   skipped and enabling restores them.
+8. **Failure surfaces.** Teardown commands that can fail are verified or
+   reported; `failed_when: false` must not hide a leftover artifact.
+9. **VM integration/e2e.** Each supported OS the host can virtualise has a
+   disposable VM scenario under `apps/<topic>/molecule/<os>/` using the shared
+   `apps/lima` adapter. It previews the topic alone first, then combined with
+   the agents or tools it integrates with (installed, disabled, removed), and
+   checks the consumer still works with no reproducible artifacts left. The
+   guest leaves no VM behind. Fleet-member environments follow the inventory
+   in `dotfiles/machines.yml`; a platform that cannot be virtualised on the
+   host (macOS on Linux) is named as an uncovered gap, not implied.
+
+Host unit tests stub external CLIs with executable PATH fixtures so they stay
+fast and hermetic. Real-binary checks — isolated XDG directories or the VM
+guest — carry the actual tool contract; a stub alone does not prove the real
+tool behaves as assumed.
 
 ## Adding a new topic
 

@@ -18,6 +18,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #218 — 2026-12-19
+
+### Changed
+
+- **Topic removal, consumer survival, edge-case tests, and VM previews are now
+  a documented contract.** `spec.md` binds the rule, `docs/TOPICS.md` lists the
+  test classes every topic addresses, and `decision-8` records the ruling.
+  LoreAI's Lima scenarios preview it alone and combined with a real OpenCode
+  install, including the absent-state render and artifact cleanup.
+
+- **Removing LoreAI no longer runs `opencode plugin remove`.** The plugin's
+  registration lives in the chezmoi-rendered `opencode.jsonc`, and that command
+  edits the rendered file in place (measured opencode v2.5.1), which would make
+  every later scoped apply refuse the file. The render drops the registration
+  while LoreAI is absent; removal still deletes the downloaded package and
+  restarts a stale opencode service. See decision-9.
+
+### Fixed
+
+- **Disabling LoreAI now removes its OpenCode integration artifacts.**
+  Teardown removes the plugin registration and the package cache, deletes an
+  empty legacy `opencode.json`, restarts a running OpenCode service that
+  still reports the plugin, and prints the preserved Lore data with a
+  `rm -rf` purge command. Real `opencode plugin remove` failures now surface
+  instead of being swallowed.
+
 ## PR #233 — 2026-12-18
 
 ### Added

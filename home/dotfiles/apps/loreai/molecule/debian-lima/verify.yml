@@ -44,10 +44,11 @@
         mode: "0600"
 
     - name: Assert the rendered opencode config carries the X-Lore-Provider header
-      # The header (DOT-242.1 / PR #134) is chezmoi-rendered in lore-plugin.jsonc
-      # and must land under provider.openrouter.options.headers in the deployed
-      # opencode.jsonc. The deployed file is JSONC, and the guest has no opencode
-      # binary to run `debug config`, so strip // line comments before parsing —
+      # The header (DOT-242.1 / PR #134) is chezmoi-rendered from the contribs
+      # fragment and must land under provider.openrouter.options.headers in
+      # the deployed opencode.jsonc. The deployed file is JSONC, and the guest
+      # has no opencode binary to run `debug config`, so strip // line comments
+      # before parsing —
       # then assert the exact nested path, not a bare substring (which would
       # false-positive on a comment or a stray key).
       ansible.builtin.shell:
