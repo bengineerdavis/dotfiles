@@ -626,6 +626,10 @@ def test_absent_contribution_is_skipped(machines_file, tmp_path):
     assert result.returncode == 0, result.stderr
     cfg = json.loads(_strip_jsonc(result.stdout))
     assert "3207" not in json.dumps(cfg)
+    assert "@loreai/opencode" not in json.dumps(cfg)
+    assert cfg["provider"]["openrouter"]["models"], (
+        "disabling loreai must leave opencode's own provider config intact"
+    )
     assert "[topic-contrib] loreai: contribution skipped" in result.stderr
 
 
