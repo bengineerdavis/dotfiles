@@ -576,6 +576,20 @@ failure is itself catchable.
   always PR, always human review — no self-merge gate applies, regardless
   of streak or rung.
 
+**Open roborev jobs must be resolved.** The post-commit hook auto-reviews
+every commit. Before opening a PR or merging, list every open job on the
+branch with `roborev job list --open --branch "$(git branch --show-current)"
+--limit 0` (`0` returns all rows; if the output says more results are
+available, raise the limit). A queued or running job has no findings yet:
+`roborev job wait --job <ids>` until it finishes. Read each job with
+`roborev job show --job <id>`, then answer or fix its findings and close it
+with `roborev job comment --job <id> -m "<what changed>"` and
+`roborev job close <id>`; re-list until every open job for a commit between
+the merge-base with `main` and `HEAD` is closed (a job whose SHA predates the
+merge-base belongs to an earlier branch use). Open findings are invisible
+otherwise: jobs 904/907/910 sat open through PR #205's merge because nothing
+pointed at them.
+
 This keeps two things separate that a single gate list conflated: the trust
 ladder (above) answers *who may self-merge this class of change at all*; the
 gate list here answers *what must pass*, and that answer is a function of
@@ -705,10 +719,11 @@ was retired with it). When you need a hook's config, flags, or file selection, r
 and will silently misreport the suite. A stale assertion about hooks is how
 "the ruff hook checks X" gets reported as fact from a file that is gone.
 
-### Three commands that fail in a way that looks like a broken repo
+### Commands that fail in a way that looks like a broken repo
 
-Each was measured on 2026-11-09 and each cost a session real time. The failure
-is never the thing you assume; check these before diagnosing further.
+The first three were measured on 2026-11-09 and the merge-scope one on
+2026-12-17; each cost a session real time. The failure is never the thing you
+assume; check these before diagnosing further.
 
 **`gh pr create` with a slashed branch name.** `--head agent/template-research`
 fails with *"No commits between main and agent/template-research"* even when the
@@ -729,6 +744,12 @@ deletes nothing appears to delete everything added since the merge-base. Use
 before asserting that a merge would remove something. Measured the same day: a
 false "this merge deletes six files" alarm, from the two-dot form, on a branch
 that deleted nothing.
+
+**`gh pr merge` on a PR that edits a workflow file.** The GraphQL API refuses
+with *"refusing to allow an OAuth App to create or update workflow
+`.github/workflows/...` without `workflow` scope"* when the token has `repo`
+but not `workflow`. Run `gh auth refresh -s workflow` first, or merge in the
+web UI and report it. A PR with no workflow change merges normally.
 
 ```bash
 # Fast loop — the default for iteration. Tests spread across CPUs. Measured on
@@ -804,6 +825,12 @@ known clipboard failure passed silently — the same silent-pass shape the scrip
 exists to prevent. `ERROR` outcomes are parsed too: a collection or fixture error
 does not appear in the summary's failed count, so a run reporting "1 passed, 1
 error" was green under a failures-only check.
+
+The script also compares each skipped testcase identity from pytest's JUnit
+XML report against `EXPECTED_SKIPS`; a new skip is lost coverage, not green.
+The sudo-guard tests silently skipped across CI once zsh was removed from the
+image. A JUnit skip count that disagrees with pytest's final summary line is an
+error, so the skip gate cannot pass vacuously.
 
 The workflow lints only the files a change touches. A whole-tree `ruff check`
 reports pre-existing debt the hooks never see, and a gate that is red on arrival
