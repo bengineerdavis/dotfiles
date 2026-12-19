@@ -60,23 +60,41 @@ updates, but removing it must leave these repository-local mechanisms usable.
 ## The pre-push check
 
 `scripts/check-branch-sync.py` runs as the `branch-sync` prek hook at
-`pre-push`. It does two things:
+`pre-push`. It does three things:
 
 1. Fast-forwards the local `main` checkout to `origin/main`.
 2. Simulates merging `main` into the branch being pushed, using
    `git merge-tree --write-tree` (git 2.38+).
+3. Checks the merged tree for duplicate backlog task ids across
+   `backlog/tasks`, `backlog/completed` and `backlog/archive/tasks`.
 
 The merge simulation runs against the object database. It never touches the
 working tree or the index, so a conflict does not leave residue that nobody
 reviewed.
 
-A clean simulation passes silently. A conflict stops the push and names the
-conflicting paths:
+A clean, duplicate-free simulation passes silently. A conflict stops the push
+and names the conflicting paths:
 
 ```text
 branch sync: main needs to be resolved with feature before it can merge.
 Conflicting paths:
   shared.txt
+```
+
+**Duplicate task ids also stop the push.** Git merges textually cleanly when
+two branches each add a task with the same id, but the merged queue then has
+two files claiming one id: backlog-py keeps the newer file and warns
+`Duplicate task id`, so the other task disappears from every view. The check
+reads the merged tree (not the working tree), takes each task's id from
+frontmatter `id:` or the file name, and fails with both paths:
+
+```text
+branch sync: origin/main merges cleanly into feature, but the merged tree has
+duplicate task ids. One file of each pair is shadowed and disappears from every
+view:
+  DOT-402:
+    backlog/tasks/dot-402 - Add-a-contextual-resume-OpenCode-command.md
+    backlog/tasks/dot-402 - Register-the-agentsview-AppImage-in-the-desktop-launcher-with-its-icons.md
 ```
 
 **The hook does not merge for you.** It reports; the reconciliation is a

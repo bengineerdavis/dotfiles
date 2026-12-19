@@ -1,9 +1,10 @@
 """The pre-push branch-sync check.
 
-The hook must do two things and never a third: bring local `main` up to
-`origin/main`, report whether the pushed branch still merges, and leave
-the branch alone. A hook that quietly "fixes" the branch is worse than
-no hook, so most of these tests are about what it refuses to do.
+The hook checks and never fixes: bring local `main` up to `origin/main`,
+report whether the pushed branch still merges (a conflict or a duplicate
+task id), and leave the branch alone. A hook that quietly "fixes" the
+branch is worse than no hook, so most of these tests are about what it
+refuses to do.
 Run: pytest tests/scripts/test_check_branch_sync.py -v
 """
 
@@ -367,3 +368,69 @@ def test_the_merge_target_is_origin_main_not_the_shared_checkout(
 
     assert result.returncode == 0, result.stderr
     assert "merges cleanly" in result.stdout
+
+
+def task_file(cwd: Path, bucket: str, filename: str, task_id: str) -> None:
+    write(
+        cwd / "backlog" / bucket / filename,
+        f"---\nid: {task_id}\ntitle: {task_id} task\nstatus: To Do\n---\n\n"
+        "## Description\n",
+    )
+
+
+def test_unique_task_ids_merge_cleanly(repo: Path) -> None:
+    """A branch and main adding different ids merge cleanly."""
+    task_file(repo, "tasks", "dot-1 - main-task.md", "DOT-1")
+    commit(repo, "main task")
+    git(repo, "push", "-q", "origin", "main")
+
+    task = repo.parent / "task"
+    task_file(task, "tasks", "dot-2 - branch-task.md", "DOT-2")
+    commit(task, "branch task")
+
+    result = run(cwd=task)
+
+    assert result.returncode == 0, result.stderr
+    assert "merges cleanly" in result.stdout
+
+
+def test_duplicate_task_ids_in_a_clean_merge_fail(repo: Path) -> None:
+    """Same id allocated twice: the merge is clean but shadows a task.
+
+    Git sees no conflict: each side added a different file. The merged
+    queue still holds two files declaring one id, so backlog-py ignores
+    one.
+    """
+    task_file(repo, "tasks", "dot-1 - main-task.md", "DOT-1")
+    commit(repo, "main task")
+    git(repo, "push", "-q", "origin", "main")
+
+    task = repo.parent / "task"
+    task_file(task, "tasks", "dot-1 - branch-task.md", "DOT-1")
+    commit(task, "branch task")
+
+    result = run(cwd=task)
+
+    assert result.returncode == 1
+    assert "duplicate task ids" in result.stderr
+    assert "DOT-1" in result.stderr
+    assert "dot-1 - main-task.md" in result.stderr
+    assert "dot-1 - branch-task.md" in result.stderr
+
+
+def test_duplicate_task_ids_across_buckets_fail(repo: Path) -> None:
+    """A completed task owns its id; a new task reusing it shadows."""
+    task_file(repo, "completed", "dot-1 - old-task.md", "DOT-1")
+    commit(repo, "completed task")
+    git(repo, "push", "-q", "origin", "main")
+
+    task = repo.parent / "task"
+    task_file(task, "tasks", "dot-1 - branch-task.md", "DOT-1")
+    commit(task, "reuses a completed id")
+
+    result = run(cwd=task)
+
+    assert result.returncode == 1
+    assert "DOT-1" in result.stderr
+    assert "old-task.md" in result.stderr
+    assert "branch-task.md" in result.stderr
