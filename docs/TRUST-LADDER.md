@@ -10,8 +10,8 @@ An agent may sit at rung 3 for code and rung 1 for policy at the same time.
 |---|---|
 | 0 | Propose only. Every diff is reviewed before it is committed. |
 | 1 | Commit to a branch and open a PR. Nothing reaches main unreviewed. |
-| 2 | Self-merge docs and tests when § Merge gates pass. |
-| 3 | Self-merge code inside a named blast radius when § Merge gates pass. |
+| 2 | Self-merge docs and tests when `docs/BRANCHES.md` § Merge gates pass. |
+| 3 | Self-merge code inside a named blast radius when `docs/BRANCHES.md` § Merge gates pass. |
 | 4 | Work unattended on a task class and report async. |
 
 A first-time agent starts at **rung 0 in every task class** — propose only —
@@ -60,7 +60,7 @@ once, which is why `spec.md` § Verification carries them.
 
 **Class C — process violation. Drops one rung.**
 
-- Editing a file under § Cross-session hazards without a claim, or running
+- Editing a file under `docs/SESSIONS.md` § Cross-session hazards without a claim, or running
   `chezmoi apply` at all.
 - A commit whose contents do not match its message, staging not verified, or an
   intermediate state that leaves the tree broken.

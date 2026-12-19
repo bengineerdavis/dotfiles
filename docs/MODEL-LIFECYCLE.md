@@ -172,3 +172,27 @@ Stated plainly so the gaps are not mistaken for decisions:
 - **Generation quality is unmeasured.** There is no equivalent of `model-bench`
   for the thing most roles actually do.
 - **Triage is unautomated**, so budget arithmetic is redone by hand each time.
+
+## Repository model rules
+
+Local Ollama first, then Anthropic or Google **via `llm-openrouter`**. The `llm`
+environment deliberately carries only `llm-openrouter` and `llm-ollama` for hosted
+access, so vendor-native ids like `claude-opus-4.7` resolve to nothing — use
+`openrouter/anthropic/claude-opus-4.7`.
+
+No hosted GPT or Grok as a default, a recommendation, or a fallback. They are
+legitimate as **benchmark subjects** — that is what `home/bin/model-bench` is for. The
+line is hosted-vendor dependency, not the name: `gpt-oss:20b` is open-weights and
+runs locally under Ollama, so it is welcome; `gpt-4o` is not.
+
+Model ids must be the exact `ollama list` tag. What is pulled here are MLX and QAT
+builds, so `qwen3.5:35b` does not exist but `qwen3.5:35b-mlx` does. Never match ids
+by substring: `home/bin/binned` used to, so a bare `qwen3.5:35b` matched the installed
+`-mlx` tag, passed the availability check, then failed at `llm -m` from inside a
+judge panel.
+
+**Do not invent ratings or benchmark numbers.** Quality claims must come from a
+measured run. `home/bin/model-bench` scores judges on *calibration* against a reference
+scorecard rather than on the scores they emit, because measuring raw magnitude
+rewarded generosity — two local models awarded a flat 10/10 to a script with no
+comments and an unguarded `--delete`, and outranked the model that caught it.

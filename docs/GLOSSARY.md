@@ -71,7 +71,7 @@ the previous one's context. Deleted and rewritten, never appended.
 
 ## hot file
 
-A file listed in `TASKS.md` § Cross-session hazards — recently touched by
+A file listed in `docs/SESSIONS.md` § Cross-session hazards — recently touched by
 more than one session. Editing one without a claim line is a Class C
 incident.
 
