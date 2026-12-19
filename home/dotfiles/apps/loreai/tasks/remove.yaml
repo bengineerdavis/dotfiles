@@ -13,9 +13,11 @@
 #   the lore binary                → deleted below
 #   ~/.config/loreai/env.zsh       → deleted below (the per-machine answers)
 #   files/zsh/path.zsh PATH entry  → self-guarding; nothing to do
-#   opencode plugin registration   → `opencode plugin remove` when opencode is
-#                                    present; an empty legacy opencode.json
-#                                    artifact is deleted
+#   opencode plugin registration   → lives in the chezmoi-rendered
+#                                    opencode.jsonc; the render drops it while
+#                                    this topic is absent (decision-9), so no
+#                                    `plugin remove` here. An empty legacy
+#                                    opencode.json artifact is deleted
 #   opencode plugin package cache  → loreai_opencode_plugin_cache removed
 #   opencode stale service plugin  → a running service still reporting the
 #                                    plugin is restarted and re-checked; a
@@ -106,22 +108,16 @@
   failed_when: false
   check_mode: false
 
-- name: "loreai: remove the opencode plugin registration"
-  # `opencode plugin remove` removes only the global-config entry; it exits 0
-  # when the plugin is not configured, so a nonzero exit is a real failure and
-  # must surface rather than hide behind failed_when: false.
-  ansible.builtin.command:
-    argv: [opencode, plugin, remove, "@loreai/opencode"]
-  register: loreai_opencode_plugin_remove
-  changed_when: false
-  when:
-    - loreai_opencode_probe.rc == 0
-    - not ansible_check_mode
+# No `opencode plugin remove` here (decision-9). The registration lives in
+# the chezmoi-rendered opencode.jsonc, and the scoped apply drops it once this
+# topic's state is absent. `plugin remove` would edit that rendered file in
+# place (measured v2.5.1, 2026-12-17), so the apply would see a local edit
+# and refuse to touch it.
 
 - name: "loreai: remove the opencode plugin package cache"
-  # `plugin remove` edits config only; the installed package remains under
-  # <cache>/opencode/npm/@loreai (measured v2.2.5). This is reproducible
-  # artifact state owned by the plugin's install.
+  # The package `plugin add` downloaded stays under <cache>/opencode/npm/@loreai
+  # until something deletes it (measured v2.2.5 and v2.5.1). This topic's
+  # install put it there, so this topic removes it.
   ansible.builtin.file:
     path: "{{ loreai_opencode_plugin_cache }}"
     state: absent

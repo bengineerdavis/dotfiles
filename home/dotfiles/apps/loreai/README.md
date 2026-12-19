@@ -122,10 +122,11 @@ skip this contribution on the next `chezmoi apply`.
 
 Ansible installs `@loreai/opencode` with `opencode plugin add` when the
 package is absent; it does not rely on OpenCode's auto-install. Teardown
-removes the registration with `opencode plugin remove`, deletes the package
-cache `~/.cache/opencode/npm/@loreai` that `plugin remove` leaves behind
-(measured opencode v2.2.5), drops an empty legacy `opencode.json`, and
-restarts a running opencode service that still reports the plugin. The
+deletes the downloaded package under `~/.cache/opencode/npm/@loreai`, drops an
+empty legacy `opencode.json`, and restarts a running opencode service that
+still reports the plugin. It does not run `opencode plugin remove`: the
+registration lives in the chezmoi-rendered `opencode.jsonc`, and that command
+would edit the rendered file in place (decision-9, measured opencode v2.5.1). The
 deployed `opencode.jsonc` drops this contribution, including its gateway
 provider routes, when the topic state is absent and `chezmoi apply` runs
 against the disabled state.

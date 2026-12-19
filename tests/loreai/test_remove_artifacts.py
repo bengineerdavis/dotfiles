@@ -1,9 +1,12 @@
 """LoreAI removal cleans opencode and announces what it preserved.
 
-`opencode plugin remove` edits only the legacy opencode.json (measured
-v2.2.5, 2026-12-16); the installed package stays under the cache and a
-running service keeps reporting the plugin until restarted. These tests
-execute tasks/remove.yaml against an isolated HOME with fake binaries.
+Removal never runs `opencode plugin remove` (decision-9): the
+registration lives in the chezmoi-rendered opencode.jsonc, which the
+scoped apply owns, and `plugin remove` would edit that file in place
+(measured v2.5.1, 2026-12-17). The downloaded package stays under the
+cache until removal deletes it, and a running service keeps reporting
+the plugin until restarted. These tests execute tasks/remove.yaml
+against an isolated HOME with fake binaries.
 """
 
 from __future__ import annotations
@@ -40,7 +43,11 @@ def _fixture(tmp_path: Path) -> dict[str, Path]:
     (home / ".lore").mkdir(parents=True)
 
     legacy = home / ".config" / "opencode" / "opencode.json"
-    legacy.write_text('{"plugins": ["@loreai/opencode"]}\n')
+    legacy.write_text('{"plugins": []}\n')
+    rendered = home / ".config" / "opencode" / "opencode.jsonc"
+    rendered.write_text(
+        '{\n  // rendered by chezmoi\n  "plugins": ["@loreai/opencode"]\n}\n'
+    )
     cache = home / ".cache" / "opencode" / "npm" / "@loreai"
     (cache / "opencode@latest" / "dist").mkdir(parents=True)
     (cache / "opencode@latest" / "dist" / "index.js").write_text("// stub\n")
@@ -59,6 +66,7 @@ def _fixture(tmp_path: Path) -> dict[str, Path]:
     return {
         "home": home,
         "legacy": legacy,
+        "rendered": rendered,
         "cache": cache,
         "lore_binary": lore_binary,
         "config_dir": home / ".config" / "loreai",
@@ -121,6 +129,7 @@ def _run_remove(
 
 def test_remove_cleans_opencode_artifacts_and_preserves_data(tmp_path):
     paths = _fixture(tmp_path)
+    rendered_before = paths["rendered"].read_bytes()
     result = _run_remove(tmp_path, paths)
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
@@ -129,7 +138,10 @@ def test_remove_cleans_opencode_artifacts_and_preserves_data(tmp_path):
     assert "lore stop" in log
     for agent in ("claude-code", "codex", "pi", "hermes"):
         assert f"lore setup undo {agent}" in log
-    assert "opencode plugin remove @loreai/opencode" in log
+    assert "opencode plugin remove" not in log, "removal edits the rendered config"
+    assert paths["rendered"].read_bytes() == rendered_before, (
+        "the chezmoi-rendered opencode.jsonc was modified"
+    )
 
     assert not paths["cache"].exists(), "plugin package cache was left behind"
     assert not paths["legacy"].exists(), "empty legacy opencode.json remained"
@@ -155,20 +167,9 @@ def test_remove_is_idempotent(tmp_path):
     assert paths["kept_db"].exists()
 
 
-def test_remove_fails_when_opencode_plugin_removal_fails(tmp_path):
-    paths = _fixture(tmp_path)
-    result = _run_remove(tmp_path, paths, extra_env={"TEST_OPENCODE_FAIL": "1"})
-    output = result.stdout + result.stderr
-    assert result.returncode != 0, output
-    assert "remove the opencode plugin registration" in output
-    assert "plugin remove failed" in output
-
-
 def test_remove_keeps_non_empty_legacy_opencode_config(tmp_path):
     paths = _fixture(tmp_path)
-    paths["legacy"].write_text(
-        '{"plugins": ["@loreai/opencode"], "theme": "x"}\n', encoding="utf-8"
-    )
+    paths["legacy"].write_text('{"plugins": [], "theme": "x"}\n', encoding="utf-8")
     result = _run_remove(tmp_path, paths)
     assert result.returncode == 0, result.stdout + result.stderr
     saved = json.loads(paths["legacy"].read_text())

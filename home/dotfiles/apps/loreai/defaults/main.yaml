@@ -156,9 +156,11 @@ loreai_setup_agents:
 # OpenCode integration artifacts. Measured on opencode v2.2.5 (2026-12-16):
 # `opencode plugin add @loreai/opencode` installs the package under
 # <cache>/opencode/npm/@loreai/opencode@latest/ and writes the legacy
-# opencode.json registration; `plugin remove` removes only that config entry
-# and leaves the package cache behind. The chezmoi opencode.jsonc is the
-# winning config and drops the topic's contribution when its state is absent.
+# opencode.json registration. Removal deletes the package cache and never
+# runs `plugin remove`, which edits the rendered opencode.jsonc in place
+# (measured v2.5.1, 2026-12-17). The chezmoi opencode.jsonc is the winning
+# config and drops the topic's contribution when its state is absent
+# (decision-9).
 loreai_opencode_cache_root: >-
   {{ ansible_facts['env'].get('XDG_CACHE_HOME') | default(ansible_facts['env']['HOME'] ~ '/.cache', true) }}
 loreai_opencode_plugin_cache: >-

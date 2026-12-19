@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Fake opencode CLI for LoreAI teardown tests.
 
-Models v2.2.5 behaviours: `plugin remove` edits only the legacy
-opencode.json and leaves the cache; service status, plugin API, and
-restart drive the stale-service check.
+Models v2.5.1 behaviours (measured 2026-12-17): `plugin remove`
+empties the `plugins` list in opencode.jsonc in place and leaves the
+cache; service status, plugin API, and restart drive the stale-service
+check. Removal must never call `plugin remove`, so a regression
+rewrites the rendered file and the byte-identity assertion catches it.
 """
 
 from __future__ import annotations
@@ -24,17 +26,12 @@ def flag(name: str) -> bool:
 
 
 if args[:2] == ["plugin", "remove"]:
-    if flag("TEST_OPENCODE_FAIL"):
-        print("plugin remove failed", file=sys.stderr)
-        sys.exit(1)
-    config = Path(os.environ["TEST_HOME"]) / ".config" / "opencode" / "opencode.json"
+    config = Path(os.environ["TEST_HOME"]) / ".config" / "opencode" / "opencode.jsonc"
     if config.exists():
-        data = json.loads(config.read_text(encoding="utf-8"))
-        if isinstance(data.get("plugins"), list):
-            data["plugins"] = [
-                name for name in data["plugins"] if name != "@loreai/opencode"
-            ]
-        config.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        config.write_text(
+            config.read_text(encoding="utf-8").replace('["@loreai/opencode"]', "[]"),
+            encoding="utf-8",
+        )
 elif args[:2] == ["service", "status"]:
     print("http://127.0.0.1:51234" if flag("TEST_SERVICE_RUNNING") else "stopped")
 elif args[:2] == ["api", "get"]:
