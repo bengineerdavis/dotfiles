@@ -4,6 +4,17 @@
   gather_facts: true
   become: false
   tasks:
+    - name: Seed reproducible opencode artifacts removal must clean
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.cache/opencode/npm/@loreai/opencode@latest"
+        state: directory
+        mode: "0755"
+
+    - name: Seed an empty legacy opencode registration
+      ansible.builtin.copy:
+        content: '{"plugins": []}'
+        dest: "{{ ansible_facts['env']['HOME'] }}/.config/opencode/opencode.json"
+
     - name: Remove the topic
       ansible.builtin.include_role:
         name: apps/loreai
@@ -35,3 +46,17 @@
     - name: Assert removal stopped the gateway
       ansible.builtin.assert:
         that: loreai_removed_service.rc != 0
+
+    - name: Check seeded opencode artifacts were removed
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ ansible_facts['env']['HOME'] }}/.cache/opencode/npm/@loreai"
+        - "{{ ansible_facts['env']['HOME'] }}/.config/opencode/opencode.json"
+      register: loreai_artifacts_after
+
+    - name: Assert seeded artifacts are gone
+      ansible.builtin.assert:
+        that:
+          - not loreai_artifacts_after.results[0].stat.exists
+          - not loreai_artifacts_after.results[1].stat.exists
