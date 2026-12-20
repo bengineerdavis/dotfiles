@@ -22,15 +22,29 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 GATE = REPO / "scripts" / "check_suite_baseline.py"
 
 
+def _combine_junit(files: list[pathlib.Path], destination: pathlib.Path) -> None:
+    merged = ET.Element("testsuites")
+    for file in files:
+        root = ET.parse(file).getroot()
+        if root.tag == "testsuites":
+            merged.extend(list(root))
+        else:
+            merged.append(root)
+    ET.ElementTree(merged).write(destination, encoding="utf-8", xml_declaration=True)
+
+
 def main() -> int:
-    handle, log_path = tempfile.mkstemp(prefix="python-matrix-", suffix=".log")
-    log = pathlib.Path(log_path)
-    try:
+    for stale in (REPO / ".tox").glob("*/tmp/junit.xml"):
+        stale.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(prefix="python-matrix-") as directory:
+        log = pathlib.Path(directory) / "run.log"
+        junit = pathlib.Path(directory) / "junit.xml"
         run = subprocess.run(
             [
                 "uv",
@@ -49,13 +63,20 @@ def main() -> int:
         )
         log.write_text(run.stdout + run.stderr, encoding="utf-8")
 
+        junit_files = sorted((REPO / ".tox").glob("*/tmp/junit.xml"))
+        if not junit_files:
+            print(
+                "error: tox produced no JUnit XML; the baseline cannot judge skips.",
+                file=sys.stderr,
+            )
+            return 2
+        _combine_junit(junit_files, junit)
+
         gate = subprocess.run(
-            [sys.executable, str(GATE), str(log)],
+            [sys.executable, str(GATE), str(log), "--junit", str(junit)],
             cwd=REPO,
         )
         return gate.returncode
-    finally:
-        log.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
