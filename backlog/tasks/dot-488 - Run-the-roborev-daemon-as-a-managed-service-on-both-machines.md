@@ -4,6 +4,11 @@ title: Run the roborev daemon as a managed service on both machines
 status: To Do
 created_date: 2026-12-20 22:57
 updated_date: 2026-12-20 22:57
+priority: medium
+labels:
+  - roborev
+  - ansible
+  - cross-platform
 ---
 
 ## Description
@@ -48,6 +53,7 @@ topic-managed service on both machines rather than relying on auto-start.
 - [ ] #3 daemon survives reboot without a probe command on each machine (service restarts automatically)
 - [ ] #4 roborev remove stops and unloads the service on both platforms
 - [ ] #5 on-demand auto-start still works with the units installed (doctor probe path unaffected)
+
 <!-- AC:END -->
 
 ## Implementation Notes
