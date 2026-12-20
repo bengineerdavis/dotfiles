@@ -3,7 +3,9 @@ id: DOT-240
 title: Decide and scope the capture trigger for symlinked chezmoi-managed files
 status: To Do
 created_date: 2026-10-27 20:17
-updated_date: 2026-10-27 22:22
+updated_date: 2026-12-20 22:31
+dependencies:
+- DOT-446
 ---
 
 ## Description
@@ -14,6 +16,7 @@ Changes to symlinked managed files (the mise global config is the common case) a
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
+- [ ] #1 Before deciding, DOT-446's findings and any references added since are re-read; the stale 'symlinked' premise is corrected against DOT-276's copy deployment
 <!-- AC:END -->
 
 ## Implementation Notes
