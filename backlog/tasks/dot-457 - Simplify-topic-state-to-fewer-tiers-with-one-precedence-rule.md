@@ -4,8 +4,13 @@ title: Simplify topic state to fewer tiers with one precedence rule
 status: To Do
 created_date: 2026-12-19 00:23
 labels:
-  - refactor
+- refactor
 priority: high
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode@L37V3P6GQ3
+  lease_expires_at: '2026-12-21T02:37:14.861352Z'
+  version: 1
 ---
 
 ## Description
@@ -63,3 +68,22 @@ Prior-art notes (local scratch on L37V3P6GQ3, not committed; the ADR carries the
 <!-- DOD:BEGIN -->
 
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-11ab5ceaa63b47e4a67b34a5f8011b1c
+type: claim_task
+actor: opencode@L37V3P6GQ3
+timestamp: '2026-12-20T22:37:14.861412Z'
+result: succeeded
+task_id: DOT-457
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '14400'
+```
+author directed 2026-12-20
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->

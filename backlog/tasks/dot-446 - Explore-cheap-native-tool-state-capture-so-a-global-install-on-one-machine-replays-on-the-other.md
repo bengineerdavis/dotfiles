@@ -15,6 +15,7 @@ references:
 - backlog/tasks/dot-240 - Decide-and-scope-the-capture-trigger-for-symlinked-chezmoi-managed-files.md
 - backlog/tasks/dot-276 - Deploy-the-mise-global-config-as-a-chezmoi-managed-copy.md
 - docs/TOPICS.md
+updated_date: 2026-12-18 19:09
 ---
 
 ## Description
@@ -49,6 +50,7 @@ Constraints:
 - [ ] #4 Manifest-versus-topic placement rule is written into docs/TOPICS.md or proposed as a decision record for author review
 - [ ] #5 Relationship to DOT-240 and DOT-276 is recorded: reused, extended, or superseded
 - [ ] #6 One follow-up backlog task exists per approved mechanism, each with the build-ladder outcome stated
+- [ ] #7 Follow-up tasks carry the agreed links: the dotagents capture task depends on DOT-410 and DOT-212; the mise capture task references DOT-225 without depending on it
 <!-- AC:END -->
 
 ## Implementation Notes
