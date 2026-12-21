@@ -3,6 +3,7 @@ id: DOT-306
 title: Adopt a per-machine repo catalogue so one committed list serves both layouts
 status: To Do
 created_date: 2026-11-08 16:54
+updated_date: 2026-12-21 02:29
 ---
 
 ## Description
@@ -31,9 +32,8 @@ The author asked on 2026-11-07 for "a default catalogue that can be customized p
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-21: closed PR #175 carried a branch-local follow-up DOT-351 (read-only reconciliation report); lifted to DOT-476 and depends on this task. Also a branch-local DOT-350 (VM verification) was lifted to DOT-475 depending on DOT-173.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->

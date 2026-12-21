@@ -3,6 +3,7 @@ id: DOT-392
 title: 'retro: capture findings from the DOT-343 launchd and service-role session'
 status: To Do
 created_date: 2026-11-19 21:30
+updated_date: 2026-12-21 02:28
 ---
 
 ## Description
@@ -134,9 +135,8 @@ this session leaves behind.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-21: closed PR #195 carried a parallel retro record for the same DOT-343 session period (branch-local DOT-394, absent from main). Lifted to DOT-479; merge or cross-reference both retros when closed.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
