@@ -37,6 +37,8 @@ Constraints:
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Implemented on branch dot-410-version, PR #225. Four surfaces found (the task named three; update.sh line 42 is the fourth) — guard_dotagents_list_cmd, mise tasks dau/dau-sync, update.sh skill-trust pre-flight — now all run the pinned binary by name through the mise shims they already carry; the pin is the only version source. New drift test tests/topics/test_dotagents_version_owner.py (4 tests). Mutations seen to fail: @latest restored in update.sh (3 tests), pin=latest (1 test). Deliberately left out: the pre-existing guard-wiring relocation failure — filed as DOT-401 (originally filed as DOT-439, closed as duplicate 2026-12-21). DOT-414 generalizes after this lands (pip-constraints shape: pin controls which version, not whether).
+
+Claim push-pending on pop-os: ses_d7b527f79ffekyj15L8lIXWcvo's claim is committed locally at 230b6bc4c. The claim push awaits the author because the python-matrix pre-push gate reports the machine-local antigravity failure owned by DOT-401.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 
