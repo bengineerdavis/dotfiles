@@ -3,6 +3,9 @@ id: DOT-436
 title: Roll decision-8 test classes to every existing topic
 status: To Do
 created_date: 2026-12-17 05:04
+dependencies:
+- DOT-435
+updated_date: 2026-12-21 02:49
 ---
 
 ## Description
@@ -10,9 +13,10 @@ created_date: 2026-12-17 05:04
 <!-- SECTION:DESCRIPTION:BEGIN -->
 decision-8 requires every topic to reverse its owned state, leave consumers
 working, surface teardown failures, and cover the use/edge-case classes in
-docs/TOPICS.md including a VM scenario. DOT-432 proves the classes for
-loreai + opencode; the other topics predate the contract and have uneven
-teardown/removal tests and no VM scenarios.
+docs/TOPICS.md including a VM scenario. DOT-432's PR #218 landed the policy
+and loreai + opencode baseline (remaining gaps stay in DOT-432); the other
+topics predate the contract and have uneven teardown/removal tests and no VM
+scenarios.
 
 Ship:
 
@@ -33,7 +37,7 @@ Constraints:
 - Record mutations for new/changed tests; VM runs report unverified OS gaps
   honestly.
 
-Related: decision-8, DOT-432, DOT-435, DOT-415.
+Related: decision-8, decision-9, DOT-432, DOT-435, DOT-415, DOT-451, DOT-454.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
