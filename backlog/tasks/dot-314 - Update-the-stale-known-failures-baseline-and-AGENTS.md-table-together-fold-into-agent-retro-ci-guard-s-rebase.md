@@ -2,9 +2,9 @@
 id: DOT-314
 title: Update the stale known-failures baseline and AGENTS.md table together — fold
   into agent/retro-ci-guard's rebase
-status: To Do
+status: Done
 created_date: 2026-11-08 20:55
-updated_date: 2026-12-17 04:39
+updated_date: 2026-12-21 02:28
 ---
 
 ## Description
@@ -26,6 +26,7 @@ Split of the 11 failures: only 2 are trunk red and CI-visible (tests/docs, confi
 
 Shipped instead as PR #201 (branch dot314-baseline): empty-selection hole closed ('no tests ran' IS a summary line, so the gate passed a run that executed nothing); node-id truncation fixed (\S+ cut parametrize ids at the first space and the baseline was hand-edited to match — a silent-pass shape); AGENTS.md table now separates trunk red from the three local-only classes. 14 tests, 3 mutations caught.
 2026-12-16: implemented on branch dot314-junit, PR #202 (replaces closed #201). Final state: JUnit XML gate (xunit1, required exit status and completion marker), 31 gate tests + 6 workflow shell tests, 14 mutation checks all caught, final roborev review job 1050 'no issues found', CI passed on 33c9f0df and d3f8640b. Baseline: 12 stale clipped/restart_stale entries removed (82 passed, 13 skipped measured); 2 tests/docs trunk-red entries remain (DOT-305). AGENTS.md table refreshed and local-only failure classes documented.
+Shipped as PR #202, merged to main 2026-12-21 (merge commit ba2b2eaa; pushed manually because the gh token lacks workflow scope for .github/workflows/tests.yml). Gate now reads JUnit XML (xunit1) + required pytest exit status + required completion marker; baseline refreshed to 2 docs entries; AGENTS table updated and drift test green. En route resolved conflicts with main's independent baseline regex fix and adapted scripts/check_python_matrix.py + tox.toml to the new JUnit interface.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 
