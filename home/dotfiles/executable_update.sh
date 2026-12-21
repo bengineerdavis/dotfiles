@@ -39,7 +39,10 @@ if command -v skill-trust >/dev/null 2>&1 && [ -f "$rules" ] && [ -d "$skills_di
   # Explicit X-template: `mktemp -t prefix` needs X's appended on GNU and is
   # a different flag shape on BSD; the long form is identical on both.
   inventory_file="$(mktemp "${TMPDIR:-/tmp}/skill-trust-inventory.XXXXXXXX")"
-  if npx -y @sentry/dotagents@latest --user list --json >"$inventory_file" 2>/dev/null; then
+  # The pinned binary, not npx@latest — mirrors guard_dotagents_list_cmd
+  # above: one version owns the state (DOT-410). The if-wrapper keeps the
+  # not-blocking degradation when the tool is not installed yet.
+  if dotagents --user list --json >"$inventory_file" 2>/dev/null; then
     rc=0
     skill-trust --offline --config "$rules" audit \
       --skills-dir "$skills_dir" --declared-json "$inventory_file" >/dev/null 2>&1 || rc=$?
