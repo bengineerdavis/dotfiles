@@ -4,10 +4,12 @@ title: Run a guarded, scoped chezmoi apply from run-role.sh and update.sh
 status: To Do
 created_date: 2026-12-18 03:31
 dependencies:
+- DOT-432
 - DOT-451
 - DOT-452
 - DOT-447
 priority: high
+updated_date: 2026-12-21 02:49
 ---
 
 ## Description
@@ -26,7 +28,7 @@ Ship:
 Constraints:
 
 - the playbook never calls chezmoi
-- waits on DOT-447: a `plugin add` that edits the rendered file would make every run exit 3
+- waits on DOT-432 (render `plugins` so `plugin add` leaves the rendered file byte-identical) and DOT-447 (settled path): a `plugin add` that edits the rendered file would make every run exit 3
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
