@@ -60,6 +60,34 @@ topic-managed service on both machines rather than relying on auto-start.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
+Measured 2026-12-20 (this Mac, roborev v0.79.0): the daemon's environment is
+what decides codex auth. The daemon must see OPENROUTER_API_KEY in its own
+environment — a bare `codex` under the daemon still 401s against the Lore
+gateway even with the key exported in the shell, because the daemon was
+started before the export. `roborev daemon restart` after exporting the key
+fixed it; a launchd/systemd unit that inherits the key fixes it permanently,
+which is part of this task's case for units.
+
+Codex-through-OpenRouter works via `ori codex`, not bare codex:
+
+- `~/.local/bin/codex-ori` (unmanaged wrapper, created 2026-12-20):
+  `exec ori codex --model openai/gpt-5.3-codex "$@"`
+- `roborev config set codex_cmd codex-ori --global` points the daemon at it.
+- `roborev agent check --agent codex` → OK; `roborev run --agent codex`
+  verified output; roborev job 233 reviewed the DOT-488 commit cleanly.
+- Daemon restart was required once for the key to reach the daemon env; a
+  service unit restart covers that on every boot.
+
+Bare codex is still broken on this machine (401, gateway wants a bearer the
+bare client never sends; no codex login exists). `codex_cmd` was re-set to
+`codex` after the codex-ori experiment and then set back to `codex-ori` —
+current live value: `codex_cmd = codex-ori` (global config).
+
+When the topic work lands, this wrapper + codex_cmd keying becomes a managed
+artifact of apps/roborev (or apps/ori, see the dependency question in the
+description's decision record path) — the hand-maintained copy here is the
+reference behavior, not the ship shape.
+
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
