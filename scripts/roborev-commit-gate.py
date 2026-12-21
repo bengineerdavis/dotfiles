@@ -61,7 +61,7 @@ def main() -> int:
             )
             return 1
         diff = subprocess.run(
-            ["git", "diff", "--cached", "--binary"],
+            ["git", "diff", "--cached", "--binary", "--no-ext-diff"],
             env=outer,
             capture_output=True,
             check=False,

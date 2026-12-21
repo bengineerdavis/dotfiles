@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -30,6 +31,14 @@ def env(name: str) -> str:
 def current_branch() -> str:
     head = git("symbolic-ref", "--short", "-q", "HEAD")
     return head.stdout.strip() if head.returncode == 0 else ""
+
+
+def rebase_in_progress() -> bool:
+    gitdir = git("rev-parse", "--absolute-git-dir")
+    if gitdir.returncode:
+        return False
+    base = Path(gitdir.stdout.strip())
+    return any((base / name).is_dir() for name in ("rebase-merge", "rebase-apply"))
 
 
 def pushed_commit() -> str:
@@ -64,6 +73,12 @@ def main() -> int:
     sha = pushed_commit()
     if not sha:
         return 0
+    if rebase_in_progress():
+        print(
+            "roborev branch gate: rebase in progress; finish it before pushing",
+            file=sys.stderr,
+        )
+        return 1
     base = "origin/main"
     if git("rev-parse", "--verify", "--quiet", base).returncode:
         base = "main"

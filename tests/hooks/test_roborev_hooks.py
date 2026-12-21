@@ -323,6 +323,27 @@ def test_commit_gate_does_not_send_untracked_files(tmp_path: Path) -> None:
     assert "probe-present:change.txt" in present_args
 
 
+def test_commit_gate_ignores_external_diff_helpers(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path)
+    (repo / "change.txt").write_text("x\n")
+    subprocess.run(["git", "-C", str(repo), "add", "change.txt"], check=True)
+    helper = tmp_path / "extdiff"
+    helper.write_text("#!/bin/sh\necho not-a-patch\n")
+    helper.chmod(0o755)
+
+    result, args = run_commit_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "GIT_EXTERNAL_DIFF": str(helper),
+            "ROBOREV_PROBE": "change.txt",
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "probe-present:change.txt" in args
+
+
 def test_commit_gate_ignores_an_inherited_git_index(tmp_path: Path) -> None:
     """Prek's GIT_INDEX_FILE must not leak into the linked worktree."""
     repo = git_repo(tmp_path)
@@ -375,6 +396,18 @@ def test_commit_gate_fails_when_worktree_add_fails(tmp_path: Path) -> None:
 
     assert result.returncode != 0
     assert "worktree add failed" in result.stderr
+    assert args == []
+
+
+def test_branch_gate_refuses_during_a_paused_rebase(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path)
+    add_commit(repo)
+    (repo / ".git" / "rebase-merge").mkdir()
+
+    result, args = run_branch_gate(repo, tmp_path)
+
+    assert result.returncode != 0
+    assert "rebase in progress" in result.stderr
     assert args == []
 
 
