@@ -30,7 +30,11 @@ env_list = ["3.12", "3.13", "3.14", "3.15"]
 runner = "uv-venv-lock-runner"
 # PEP 735 groups, matching CI's `uv sync --frozen --group test`.
 dependency_groups = ["test"]
-commands = [["pytest", "tests", "tools", "-q"]]
+# The baseline gate reads JUnit XML and a completion marker, not the log
+# (scripts/check_suite_baseline.py). Write both per interpreter into the
+# gitignored .tox/junit/ so scripts/check_python_matrix.py can merge them.
+set_env = { PYTEST_COMPLETION_MARKER = "{tox_root}/.tox/junit/{env_name}.complete", JUNIT_XML = "{tox_root}/.tox/junit/{env_name}.xml" }
+commands = [["pytest", "tests", "tools", "-q", "--junitxml={env:JUNIT_XML}", "-o", "junit_family=xunit1"]]
 
 # The RC lane. A lock resolved for stable releases cannot describe a 3.x alpha,
 # and the project cannot be built for an interpreter that does not exist yet —
