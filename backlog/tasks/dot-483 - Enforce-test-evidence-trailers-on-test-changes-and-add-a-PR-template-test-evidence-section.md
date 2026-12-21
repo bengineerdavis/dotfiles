@@ -7,6 +7,11 @@ created_date: 2026-12-21 02:45
 labels:
 - testing
 priority: medium
+orchestration:
+  status_key: inprogress
+  lease_owner: coordinator
+  lease_expires_at: '2026-12-21T04:03:00.685140Z'
+  version: 1
 ---
 
 ## Description
@@ -71,3 +76,22 @@ Decision record 2026-12-18: approved retro item 2 (hook + PR-template prompt).
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-de918049b9944693bca8c66419d91d15
+type: claim_task
+actor: coordinator
+timestamp: '2026-12-21T03:03:00.685204Z'
+result: succeeded
+task_id: DOT-483
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+retro item 2: test-evidence hook + PR template
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
