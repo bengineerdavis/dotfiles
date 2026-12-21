@@ -2,8 +2,9 @@
 id: DOT-439
 title: Add the refreshed dotagents cache's new skills-relocation target to the guard's
   known list
-status: To Do
+status: Done
 created_date: 2026-12-17 15:46
+updated_date: 2026-12-21 02:28
 ---
 
 ## Description
@@ -29,9 +30,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Closed 2026-12-21 as a duplicate of DOT-401: both are the same antigravity relocation gap (dotagents antigravity target `userSkillsParentDirs: [join(homedir(), ".gemini", "config")]`, observed in the cached @sentry/dotagents 3.5.0 package; 3.3.0 has no antigravity definition). Merged into DOT-401; its requirement to name the introducing dotagents version in KNOWN_RELOCATION_TARGETS is noted there.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
