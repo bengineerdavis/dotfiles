@@ -6,6 +6,7 @@ created_date: 2026-11-24 06:43
 labels:
 - bug
 priority: high
+updated_date: 2026-12-21 02:28
 ---
 
 ## Description
@@ -37,9 +38,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Merged duplicate DOT-439 (2026-12-21): the refreshed cached @sentry/dotagents 3.5.0 package contains antigravity.js with userSkillsParentDirs [join(homedir(), ".gemini", "config")]; 3.3.0 has no antigravity definition. When adding KNOWN_RELOCATION_TARGETS, name the introducing dotagents version (3.5.0) in the comment.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
