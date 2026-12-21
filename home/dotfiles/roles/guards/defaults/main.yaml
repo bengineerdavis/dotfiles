@@ -11,18 +11,20 @@ guard_agents_skills_dir: "{{ ansible_facts['env']['HOME'] }}/.agents/skills"
 
 # The agent homes dotagents will try to relocate at user scope. This is not a
 # guess: it is `userSkillsParentDirs` in the dotagents target registry
-# (dist/targets/definitions/*.js), which as of @sentry/dotagents 3.1.0 is set
-# only for claude (~/.claude), cursor (which reuses ~/.claude) and copilot
-# ($COPILOT_HOME, default ~/.copilot). codex, opencode and vscode declare
-# `userSkillsParentDirs: undefined` and are never relocated — which is why
-# ~/.codex/skills can sit there as a real directory forever without tripping
-# this guard.
+# (dist/targets/definitions/*.js), which as of @sentry/dotagents 3.5.0 is set
+# for claude (~/.claude), cursor (which reuses ~/.claude), copilot
+# ($COPILOT_HOME, default ~/.copilot) and antigravity (~/.gemini/config,
+# added in 3.5.0). codex and opencode declare `userSkillsParentDirs: undefined`,
+# and pi and vscode do not declare it, so they are never relocated — which is
+# why ~/.codex/skills can sit there as a real directory forever without
+# tripping this guard.
 #
 # Re-read that registry when dotagents is upgraded. A new agent gaining a
 # userSkillsParentDir is a new way for this to fire.
 guard_agent_homes:
   - "{{ ansible_facts['env']['HOME'] }}/.claude"
   - "{{ ansible_facts['env']['COPILOT_HOME'] | default(ansible_facts['env']['HOME'] ~ '/.copilot', true) }}"
+  - "{{ ansible_facts['env']['HOME'] }}/.gemini/config"
 
 # Accept the conflict for one run. Off by default: the resolution is a judgement
 # about which copy of a skill is the real one, and that is not a decision a
