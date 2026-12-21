@@ -278,3 +278,26 @@ entry = "python3 scripts/check_untracked.py"
 pass_filenames = false
 always_run = true
 stages = ["pre-commit"]
+
+# 6. Main-commit guard: agent sessions do not commit directly on main.
+#    AGENTS.md § Everything is branched, as a gate instead of an
+#    instruction. A merge commit on main (MERGE_HEAD) passes — that is
+#    work landing by merge. A human shell passes: no agent marker env
+#    var is set, so the commit is the human's own decision. An agent
+#    session is blocked unless every staged path is covered by
+#    .main-commit-allowlist (gitignore-style carve-outs for tools and
+#    programs such as backlog) or the human approved this one commit
+#    with MAIN_COMMIT_APPROVED=1 in its environment. The failure message
+#    leads with the worktree route, because branch work landing by
+#    merge is the normal fix, not an exception.
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "main-commit-guard"
+name = "main-commit guard — agents branch, humans decide"
+language = "system"
+entry = "python3 scripts/check_main_commit.py"
+pass_filenames = false
+always_run = true
+stages = ["pre-commit"]

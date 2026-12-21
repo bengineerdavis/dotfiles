@@ -1,0 +1,24 @@
+# Paths that may be committed directly on main, gitignore-style.
+#
+# Read by scripts/check_main_commit.py (prek pre-commit hook
+# `main-commit-guard`). Supported syntax: comments (#), blank lines,
+# trailing-slash directory prefixes (backlog/), and globs against the
+# repo-relative path where `*` stays within one path segment, `**`
+# crosses segments, and `?` is one non-separator character
+# (CHANGELOG.md, docs/*.md). Anchoring rules and negation are out of
+# scope; keep entries simple.
+#
+# Standing carve-outs:
+#   backlog/                   — queue writes go straight to main
+#                                (author ruling 2026-10-23): task edits,
+#                                claims, releases
+#   changelog.d/, CHANGELOG.md — the changelog collector's one commit per
+#                                merged PR (author ruling 2026-10-28)
+#   this file                  — allowlist edits are themselves visible
+#                                main commits; an entry sneaked in to land
+#                                other work is recorded in git history and
+#                                read by per-commit review
+backlog/
+changelog.d/
+CHANGELOG.md
+.main-commit-allowlist

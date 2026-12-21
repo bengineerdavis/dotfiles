@@ -1,0 +1,192 @@
+"""Block agent sessions from committing directly on main; point to worktrees.
+
+AGENTS.md § Everything is branched says no session commits to main
+directly — work lands by merge — with one carve-out: backlog/ queue
+writes go straight to main. Until 2026-12-21 the rule was enforced only
+by instruction; this check makes it a gate.
+
+What passes, in order:
+
+- a branch other than `main` — every worktree and feature checkout, and
+  a detached HEAD, which this gate cannot attribute and so does not
+  block;
+- a merge commit on main (`MERGE_HEAD` present) — that is work landing
+  by merge, the thing the rule exists to route toward;
+- a human shell: no agent marker env var is set, so the commit itself is
+  the human's decision;
+- one human-approved commit: `MAIN_COMMIT_APPROVED` set in the
+  environment of that single command;
+- staged paths fully covered by `.main-commit-allowlist`
+  (gitignore-style), which is how tools and programs — backlog queue
+  writes, the changelog collector — keep their standing carve-out.
+
+Everything else on main from an agent session is blocked, and the
+failure message leads with the worktree route, because branch work
+landing by merge is the normal fix rather than an exception.
+
+The gate prevents accidental and unilateral main commits, not a
+determined one: the override is a deliberate shell action, visible in
+the history of the command that ran it.
+
+Usage:
+    python3 scripts/check_main_commit.py        # prek pre-commit, always run
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ALLOWLIST_PATH = ".main-commit-allowlist"
+
+# Agent-session markers observed in the harnesses that work this repo.
+# Presence in the environment marks the commit as agent-made, whatever
+# the value.
+AGENT_ENV_VARS = ("OPENCODE", "AI_AGENT", "AGENT", "CLAUDECODE", "CLAUDE_CODE")
+
+# Set by a human in the environment of ONE commit command to approve it.
+APPROVAL_ENV_VAR = "MAIN_COMMIT_APPROVED"
+
+MAIN_BRANCH = "main"
+
+
+def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
+
+
+def current_branch() -> str | None:
+    """Short branch name, or None on a detached HEAD."""
+    result = git("symbolic-ref", "--short", "--quiet", "HEAD", check=False)
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
+def is_merge() -> bool:
+    """True when MERGE_HEAD resolves — a merge commit is being made."""
+    return (
+        git("rev-parse", "--quiet", "--verify", "MERGE_HEAD", check=False).returncode
+        == 0
+    )
+
+
+def staged_paths() -> list[str]:
+    result = git("diff", "--cached", "--name-only")
+    return [line for line in result.stdout.splitlines() if line]
+
+
+def load_allowlist() -> list[str]:
+    path = Path(ALLOWLIST_PATH)
+    if not path.is_file():
+        return []
+    patterns: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        patterns.append(stripped)
+    return patterns
+
+
+_GLOB_RE: dict[str, re.Pattern[str]] = {}
+
+
+def _glob_to_regex(pattern: str) -> str:
+    # Documented subset: `*` stays within one path segment, `**` crosses
+    # segments (`**/` also matches zero directories), `?` is one
+    # non-separator character; everything else is literal.
+    out: list[str] = []
+    i = 0
+    while i < len(pattern):
+        chunk = pattern[i:]
+        if chunk.startswith("**/"):
+            out.append("(?:[^/]+/)*")
+            i += 3
+        elif chunk.startswith("**"):
+            out.append(".*")
+            i += 2
+        elif chunk[0] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif chunk[0] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(chunk[0]))
+            i += 1
+    return "^" + "".join(out) + "$"
+
+
+def is_allowed(path: str, patterns: list[str]) -> bool:
+    for pattern in patterns:
+        if pattern.endswith("/"):
+            prefix = pattern[:-1]
+            if path == prefix or path.startswith(prefix + "/"):
+                return True
+        else:
+            compiled = _GLOB_RE.get(pattern)
+            if compiled is None:
+                compiled = re.compile(_glob_to_regex(pattern))
+                _GLOB_RE[pattern] = compiled
+            if compiled.match(path):
+                return True
+    return False
+
+
+def blocked_message(offending: list[str], markers: list[str]) -> str:
+    plural = "s" if len(markers) != 1 else ""
+    lines = [
+        "BLOCKED: agent session committing directly on main.",
+        f"  (agent marker{plural} in environment: {', '.join(markers)})",
+        "",
+        "  Staged paths outside .main-commit-allowlist:",
+    ]
+    lines += [f"    {path}" for path in offending]
+    lines += [
+        "",
+        "  The normal fix is a worktree — branch work lands by merge, not",
+        "  by a direct commit to main:",
+        "    git worktree add .worktrees/<slug> -b <branch-name>",
+        "",
+        "  Deliberate main writes stay available two ways:",
+        "    - add the paths to .main-commit-allowlist (the standing",
+        "      carve-out file for tools and programs, e.g. backlog queue",
+        "      writes), or",
+        f"    - have a human approve this one commit by running it with",
+        f"      {APPROVAL_ENV_VAR}=1 in its environment:",
+        f"        {APPROVAL_ENV_VAR}=1 git commit ...",
+    ]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    branch = current_branch()
+    if branch != MAIN_BRANCH:
+        return 0
+    if is_merge():
+        return 0
+    if os.environ.get(APPROVAL_ENV_VAR) is not None:
+        print(
+            f"main-commit guard: {APPROVAL_ENV_VAR} is set — "
+            "human-approved main commit, allowing."
+        )
+        return 0
+    markers = [name for name in AGENT_ENV_VARS if name in os.environ]
+    if not markers:
+        return 0
+    staged = staged_paths()
+    if not staged:
+        return 0
+    patterns = load_allowlist()
+    offending = [path for path in staged if not is_allowed(path, patterns)]
+    if not offending:
+        return 0
+    print(blocked_message(offending, markers), file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
