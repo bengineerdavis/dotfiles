@@ -2,11 +2,16 @@
 id: DOT-484
 title: Document how a PR's CI verdict arrives (branch-sync dispatch, action_required,
   concurrency)
-status: To Do
+status: In Progress
 created_date: 2026-12-21 02:45
 labels:
 - process
 priority: medium
+orchestration:
+  status_key: inprogress
+  lease_owner: coordinator
+  lease_expires_at: '2026-12-21T05:16:28.571552Z'
+  version: 1
 ---
 
 ## Description
@@ -44,6 +49,9 @@ Decision record 2026-12-18: approved retro item 3.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Implemented by a fresh execution session (subagent ses_d692f1587ffeWrMYawC8fMezht) in worktree `.worktrees/dot-484-ci-docs`, branch `dot-484-ci-docs`; PR #244.
+
+Commit b7580c7a4 adds `### Reading a PR's CI verdict` to AGENTS.md § Commands. Verified: scripts/check-docs-links.py 0 errors; pytest tests/docs 28 passed, 2 known baseline failures; skillet validate valid.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
@@ -56,3 +64,22 @@ Decision record 2026-12-18: approved retro item 3.
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-875b921a30984781b21728e54e45acaf
+type: claim_task
+actor: coordinator
+timestamp: '2026-12-21T04:16:28.571605Z'
+result: succeeded
+task_id: DOT-484
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+retro item 3: document PR CI verdict mechanics
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
