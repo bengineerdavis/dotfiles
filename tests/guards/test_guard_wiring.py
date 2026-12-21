@@ -284,6 +284,8 @@ def test_the_rule_has_something_to_check():
 KNOWN_RELOCATION_TARGETS = {
     '[join(homedir(), ".claude")]': "/.claude",
     "[copilotHome]": "COPILOT_HOME",
+    # Antigravity's target, introduced in @sentry/dotagents 3.5.0.
+    '[join(homedir(), ".gemini", "config")]': "/.gemini/config",
 }
 
 DEFINITIONS_GLOB = (
