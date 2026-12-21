@@ -6,12 +6,12 @@ created_date: 2026-11-24 06:43
 labels:
 - bug
 priority: high
-updated_date: 2026-12-21 02:28
+updated_date: 2026-12-21 03:53
 orchestration:
   status_key: inprogress
+  version: 3
   lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
-  lease_expires_at: '2026-12-21T03:35:25.839938Z'
-  version: 1
+  lease_expires_at: '2026-12-21T05:53:29.288771Z'
 ---
 
 ## Description
@@ -44,6 +44,7 @@ Constraints:
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Merged duplicate DOT-439 (2026-12-21): the refreshed cached @sentry/dotagents 3.5.0 package contains antigravity.js with userSkillsParentDirs [join(homedir(), ".gemini", "config")]; 3.3.0 has no antigravity definition. When adding KNOWN_RELOCATION_TARGETS, name the introducing dotagents version (3.5.0) in the comment.
+Implemented on branch dot-401-antigravity, PR #242 (https://github.com/bengineerdavis/dotfiles/pull/242). guard_agent_homes now includes {{ HOME }}/.gemini/config (dotagents 3.5.0 antigravity target) and KNOWN_RELOCATION_TARGETS maps [join(homedir(), ".gemini", "config")] -> /.gemini/config. Verified: target test passes, pytest tests/guards 33 passed, mutation removing the entry made the target test fail (trailers on commit 134e213f), full suite 2 failed (known tests/docs baseline) / 1809 passed / 25 skipped, pre-push python matrix passed across all four tox interpreters, skillet validate valid.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 
@@ -71,5 +72,33 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 Antigravity relocation guard fix (DOT-401), author-directed next task
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-340080c231614f60bd5512f26f753609
+type: release_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-21T03:53:22.946377Z'
+result: succeeded
+task_id: DOT-401
+from_status: inprogress
+to_status: todo
+```
+renew expired lease while PR #242 is open
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-cf6047d7c27e462db69b100d498b0c30
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-21T03:53:29.288830Z'
+result: succeeded
+task_id: DOT-401
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+DOT-401 implemented in PR #242; keeping claim until merge
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
