@@ -81,9 +81,11 @@ It lives with the pii-redaction skill, not in this dotfiles repo:
 
   ai-prompt-library/skills/pii-redaction/scripts/pii-redactor
 
-Install the skill with:
+Install the skill with the pinned dotagents binary (the apps/dotagents
+topic installs it — never an unpinned npx, which selects the registry's
+latest):
 
-  npx @sentry/dotagents --project install
+  dotagents --project install
 
 or point at a checkout explicitly:
 

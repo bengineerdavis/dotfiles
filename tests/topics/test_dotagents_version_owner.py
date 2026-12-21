@@ -7,6 +7,14 @@ sync driven by a different version than the one that installed the state is an
 audit judging a different world (measured 2026-12-09: the topic installed
 3.4.0 while the guard audited through @latest with 3.5.0 published).
 
+DOT-486 extended this from three hardcoded files to a scan: any executable
+file under the payload, tools/, or scripts/ that spells the package spec
+`@sentry/dotagents` must either be the mise pin declaration (`npm:`-prefixed)
+or pin the exact mise version — an unversioned spelling selects the registry's
+default dist-tag, which is @latest by another name. Comments, changelogs, and
+markdown prose name the package without running it and are not scanned, the
+same command-not-word split the stderr caller guard drew (237d7be85).
+
 Run:
     uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q
 """
@@ -96,3 +104,82 @@ def _guard_list_cmd() -> str:
     cmd = defaults["guard_dotagents_list_cmd"]
     assert isinstance(cmd, str)
     return cmd
+
+
+# ── DOT-486: discovery, not a hardcoded list ─────────────────────────────────
+# A caller list that only names known files cannot catch a newly discovered
+# caller. The scan below walks every executable file in the trees where
+# dotagents can be invoked and rules on each package-spec spelling it finds.
+
+SCAN_TREES = (PAYLOAD_ROOT, REPO / "tools", REPO / "scripts")
+_SKIP_PARTS = {"tests", "docs", "changelog.d", ".git", "node_modules"}
+_SCAN_SUFFIXES = {".sh", ".py", ".toml", ".yaml", ".yml"}
+_SPEC = re.compile(r"(npm:)?@sentry/dotagents(?:@(\S+))?")
+
+
+def _scanned_files():
+    for tree in SCAN_TREES:
+        if not tree.is_dir():
+            continue
+        for path in sorted(tree.rglob("*")):
+            if not path.is_file():
+                continue
+            if set(path.parts) & _SKIP_PARTS:
+                continue
+            if path.suffix == ".md" or path.name.startswith("CHANGELOG"):
+                continue  # prose and changelogs name the package; they run nothing
+            if path.suffix in _SCAN_SUFFIXES or path.name.startswith("executable_"):
+                yield path
+
+
+def test_no_surface_picks_an_unpinned_package_spec() -> None:
+    """Every `@sentry/dotagents` spelling in an executable file is either the
+    mise pin declaration (`npm:`-prefixed) or carries the exact pin.
+
+    An unversioned spelling selects the registry's default dist-tag and an
+    explicit `@latest` follows it — both install a version the pin does not
+    own, so both fail. Comments, changelogs, and markdown prose are not
+    scanned: they name the package without running it.
+    """
+    pin = _pin()
+    problems: list[str] = []
+    for path in _scanned_files():
+        for lineno, line in enumerate(
+            path.read_text(errors="replace").splitlines(), start=1
+        ):
+            stripped = line.strip()
+            if stripped.startswith("#") or stripped.startswith("//"):
+                continue
+            for match in _SPEC.finditer(line):
+                where = f"{path.relative_to(REPO)}:{lineno}"
+                if match.group(1):  # `npm:` — the mise backend spelling
+                    if match.group(2) not in (None, pin):
+                        problems.append(
+                            f"{where} installs @sentry/dotagents@"
+                            f"{match.group(2)} through mise — only the pin "
+                            f"({pin}) may be invoked (DOT-486)"
+                        )
+                elif match.group(2) != pin:
+                    problems.append(
+                        f"{where} spells the package without the pin "
+                        f"({match.group(2) or 'no version at all'}) — run the "
+                        f"pinned binary by name, or npx at exactly {pin} "
+                        "(DOT-486)"
+                    )
+    assert not problems, "\n".join(problems)
+
+
+def test_skill_trust_default_inventory_mirrors_the_guard() -> None:
+    """skill-trust's own inventory default and the guard's list command are
+    one command. cli.py's comment promises the two stay in step; the promise
+    is enforced here because a default that drifts re-splits the audit from
+    the state it judges — the DOT-410 failure shape, one layer down.
+    """
+    cli = (REPO / "tools" / "skill-trust" / "skill_trust" / "cli.py").read_text()
+    match = re.search(r'_INVENTORY_CMD_DEFAULT = "([^"]*)"', cli)
+    assert match, "skill-trust no longer declares a default inventory command"
+    assert match.group(1) == _guard_list_cmd(), (
+        "skill-trust's default inventory command must mirror "
+        f"guard_dotagents_list_cmd ({_guard_list_cmd()!r}), "
+        f"got: {match.group(1)!r} (DOT-486)"
+    )

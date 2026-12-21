@@ -37,8 +37,10 @@ PERMITTED, DENIED, UNKNOWN, ERROR = 0, 1, 2, 3
 # The manager inventory command resolve runs for itself. Mirrors
 # guard_dotagents_list_cmd in dotfiles/roles/guards/defaults/main.yaml — keep
 # the two in step; it is a parameter there and a flag (--inventory-cmd) here
-# precisely so a different manager can be wired in from either side.
-_INVENTORY_CMD_DEFAULT = "npx -y @sentry/dotagents@latest --user list --json"
+# precisely so a different manager can be wired in from either side. The bare
+# binary is the pinned one, resolved through the mise shims; spelling the
+# package here would pick a version the pin does not own (DOT-410, DOT-486).
+_INVENTORY_CMD_DEFAULT = "dotagents --user list --json"
 
 
 class ConfigError(Exception):

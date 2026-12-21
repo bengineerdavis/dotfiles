@@ -75,8 +75,9 @@ def _resolve(tmp_path, *extra: str):
     """Run resolve with no manager inventory unless a test asks for one.
 
     `resolve` fetches the manager's inventory by default, and the default
-    command is `npx -y @sentry/dotagents@latest --user list --json` — a
-    network install. A machine that has npx answers it; CI has neither, so
+    command is the pinned `dotagents` binary — a network install only when a
+    caller overrides `--inventory-cmd` with one. A machine that has the binary
+    answers it; CI has neither, so
     these tests passed locally and failed there with `inventory command
     output is not JSON`. The tests that care about inventory pass
     `--inventory-cmd` with a local stub, so defaulting to `--no-inventory`
