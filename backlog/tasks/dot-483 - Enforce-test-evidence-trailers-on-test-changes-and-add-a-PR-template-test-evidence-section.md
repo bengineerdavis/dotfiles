@@ -1,0 +1,73 @@
+---
+id: DOT-483
+title: Enforce test-evidence trailers on test changes and add a PR-template test-evidence
+  section
+status: To Do
+created_date: 2026-12-21 02:45
+labels:
+- testing
+priority: medium
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+AGENTS.md § Prove the test fails requires mutation evidence in commit trailers
+(`Mutation:`, `Failing-test:`), but no hook enforces them: PR #222 changed six
+test files with no such trailers. Retro item 2.
+
+A per-commit mutation runner was rejected on measured cost (2026-12-20):
+scripts/ 11 files → 2557 mutants; 251-line script → 281 mutants; focused test
+run 0.56s → ≈6.6 min per small module; full fast suite 194.6s → ≈138 hours for
+2557 mutants; mutmut could not evaluate two sampled modules without harness
+changes. The hook is a commit-msg presence gate; the PR template asks for the
+concrete evidence.
+
+Ship:
+
+- `scripts/check_test_evidence.py` commit-msg hook.
+- `prek.toml` hook entry at commit-msg.
+- `.github/pull_request_template.md` "Test evidence" section.
+- Tests for the hook; AGENTS pointer to the hook if the trailer doc lives
+  elsewhere.
+
+Constraints:
+
+- Trigger when staged diff touches a test path (tests/**, **/test_*.py,
+  ***_test.py, *.bats).
+- Require `Mutation:` and `Failing-test:` trailers; accept the escape
+  `Mutation: none — <reason>` for pure refactors; skip merge commits.
+- Presence and shape only — it cannot verify the mutation was real; the
+  reviewer reads the content (DCO analogy).
+- Keep the trailer convention already documented in AGENTS § Prove the test
+  fails.
+
+Related: DOT-340, DOT-339, DOT-481, DOT-482. PRs #204, #211, #222.
+Decision record 2026-12-18: approved retro item 2 (hook + PR-template prompt).
+
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A commit that changes a test path without a Mutation:/Failing-test: trailer (or Mutation: none — reason) fails the commit-msg hook with a message naming the paths.
+- [ ] #2 Commits without test-path changes and merge commits pass.
+- [ ] #3 Tests cover each acceptance/refusal path and the escape hatch.
+- [ ] #4 prek.toml wires the hook at commit-msg and the hook is tested through the real script.
+- [ ] #5 The PR template carries a Test evidence section that names what to record when tests changed.
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+
+<!-- SECTION:IMPLEMENTATION_NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
+<!-- SECTION:FINAL_SUMMARY:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+<!-- DOD:END -->
