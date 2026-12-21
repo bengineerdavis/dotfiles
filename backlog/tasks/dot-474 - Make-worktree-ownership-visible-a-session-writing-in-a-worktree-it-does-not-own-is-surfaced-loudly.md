@@ -21,6 +21,13 @@ Constraints:
 - Surface-and-override, never a silent pass or a silent block (AGENTS.md build-ladder contract for determinant functions).
 - The merge-shepherd worktree convention (branch_merge_N) is legitimate use, not a violation; the check must distinguish it.
 - Not a build-by-default: record rejected placements with reasons.
+
+Decision pending (owner: author, raised 2026-12-20 in session):
+
+- (a) Fold into worktrunk or the topical CLI when they land — the standing rule: enforcement functions land with the tool, or the author decides otherwise.
+- (b) Deliberate exception: a thin prek hook in this repo now, accepting the config-with-embedded-logic trade.
+- (c) Park until DOT-434 lands a worktree-managing tool, then decide with it in hand.
+- Safe default if untouched: (c) park. The incident record above survives whichever way the decision goes.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
