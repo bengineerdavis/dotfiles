@@ -27,11 +27,11 @@ Starting from bare hardware, all four must be true:
 
 1. **Packages and dotfiles are installed and configured.** Shell, editor, CLI
    tools. This is what chezmoi and Ansible already do.
-2. **Secrets are reachable.** Password manager signed in, SSH keys and tokens
+1. **Secrets are reachable.** Password manager signed in, SSH keys and tokens
    working. Most tooling is inert without this.
-3. **Tools are initialized.** The things that need starting state have generated
+1. **Tools are initialized.** The things that need starting state have generated
    it — model weights pulled, indexes built.
-4. **Prior state is restored.** Expensive machine-specific state is recovered
+1. **Prior state is restored.** Expensive machine-specific state is recovered
    from backup rather than regenerated.
 
 A build that stops after step 1 is not finished. Initialization is required, not
@@ -62,6 +62,17 @@ Everything else is a branch, including the AI and LLM tooling — the policy
 resolver, the eval harness, the usage profiler, the research tool. That tooling
 is currently the most active area of the repository, and that is a distortion to
 correct rather than a fact to enshrine.
+
+## What it is also for
+
+A testing-and-development ground for the principles agentic repository work
+runs on. A principle is stated here, applied here, and stamped into the
+fleet's agentic projects once it holds (author directive, 2026-12-17). The
+first named principle is [heavy work takes turns](docs/GLOSSARY.md#heavy-work-takes-turns):
+when two heavy jobs would run at once, they take turns, and when a recurring
+constraint has a classic solution, that solution rides in the artifact's
+default behavior rather than a checklist anyone must remember. Its first
+mechanized instance is the pytest-busy adoption (DOT-431).
 
 ## Architecture: provision, initialize, state
 
@@ -265,11 +276,11 @@ Four failure modes, all named by the author, all treated as equally real:
 
 1. **Too complex to change.** The process outgrows the value and the author
    avoids their own repository. The governor above exists for this.
-2. **Employer entanglement.** Something lands here that is not provably the
+1. **Employer entanglement.** Something lands here that is not provably the
    author's, or that creates exposure.
-3. **Abandoned and drifted.** Deployed machines diverge until the repository is
+1. **Abandoned and drifted.** Deployed machines diverge until the repository is
    decorative and `chezmoi apply` is no longer trusted.
-4. **Locked to one machine.** So tuned to current hardware that a new machine
+1. **Locked to one machine.** So tuned to current hardware that a new machine
    cannot be provisioned from it.
 
 Any change that makes one of these more likely needs a reason that is written
