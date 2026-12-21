@@ -3,12 +3,12 @@ id: DOT-461
 title: Stamp heavy-work-takes-turns into the repo's governing docs
 status: To Do
 created_date: 2026-12-20 22:37
-updated_date: 2026-12-20 22:38
+updated_date: 2026-12-21 21:10
 orchestration:
-  status_key: inprogress
+  status_key: complete
   lease_owner: opencode-session-dot-461
   lease_expires_at: '2026-12-21T22:00:42.168544Z'
-  version: 1
+  version: 3
 ---
 
 ## Description
@@ -39,11 +39,11 @@ Decision record: Agreed with the author 2026-12-17: principle named heavy-work-t
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 PRD.md carries the purpose-expansion paragraph naming the testing-and-development ground idea
-- [ ] #2 AGENTS.md states the principle, named heavy-work-takes-turns, with the mechanism sentence
-- [ ] #3 docs/GLOSSARY.md defines the mechanism term and cross-references consumer/provisioner
-- [ ] #4 skillet validate . exits 0 and the doc-link/doc-integrity tests pass (docs-only merge gate)
-- [ ] #5 None of the three docs uses guard in the principle's name (grep evidence)
+- [x] #1 PRD.md carries the purpose-expansion paragraph naming the testing-and-development ground idea
+- [x] #2 AGENTS.md states the principle, named heavy-work-takes-turns, with the mechanism sentence
+- [x] #3 docs/GLOSSARY.md defines the mechanism term and cross-references consumer/provisioner
+- [x] #4 skillet validate . exits 0 and the doc-link/doc-integrity tests pass (docs-only merge gate)
+- [x] #5 None of the three docs uses guard in the principle's name (grep evidence)
 
 <!-- AC:END -->
 
@@ -56,7 +56,7 @@ Decision record: Agreed with the author 2026-12-17: principle named heavy-work-t
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Stamped 2026-12-21 on agent/dot-461 (commits eb7f9dca, b0b619bb, a9897eba): docs/GLOSSARY.md defines heavy-work-takes-turns and cross-references consumer/provisioner; PRD.md gains What-it-is-also-for naming the testing-and-development ground; AGENTS.md fast-loop comment names the principle and points at DOT-431. Docs-only gate: skillet validate exit 0; tests/docs+policy 67 passed, 2 failed = documented baseline pair (test_lore_md_rules_survive, red on pristine trunk). AC5 grep: no 'guard' in any added line.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
@@ -88,4 +88,30 @@ metadata:
 
 <!-- RUN_HISTORY_ENTRY:END -->
 
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-dd22234de1f84cfc9718314e45ca846a
+type: transition_task
+actor: opencode-session-dot-461
+timestamp: '2026-12-21T21:10:04.912891Z'
+result: succeeded
+task_id: DOT-461
+from_status: inprogress
+to_status: review
+```
+docs stamped on agent/dot-461: glossary eb7f9dca, PRD b0b619bb, AGENTS+changelog a9897eba; PR next
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-903d6c2b509b456b801df267a31da285
+type: transition_task
+actor: opencode-session-dot-461
+timestamp: '2026-12-21T21:10:38.087530Z'
+result: succeeded
+task_id: DOT-461
+from_status: review
+to_status: complete
+```
+docs stamped on agent/dot-461: glossary eb7f9dca, PRD b0b619bb, AGENTS+changelog a9897eba; branch push + PR pending author
+<!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
