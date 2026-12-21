@@ -357,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
         # corrected in the same commit.
         print(
             f"note: {len(absent)} baseline entr(ies) did not fail. If this change "
-            "fixed them, remove them here and from AGENTS.md § Known failures:",
+            "fixed them, remove them from EXPECTED_FAILURES:",
             file=sys.stderr,
         )
         for nodeid in sorted(absent):
@@ -371,8 +371,8 @@ def main(argv: list[str] | None = None) -> int:
         for nodeid in sorted(unexpected):
             print(f"  {nodeid}", file=sys.stderr)
         print(
-            "\nEither fix it, or add the exact node ID to EXPECTED_FAILURES here "
-            "and to AGENTS.md § Known failures in the same commit.",
+            "\nEither fix it, or add the exact node ID to EXPECTED_FAILURES here. "
+            "Local-only failures must not enter the baseline.",
             file=sys.stderr,
         )
         return 1
