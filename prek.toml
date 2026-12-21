@@ -291,6 +291,9 @@ stages = ["pre-commit"]
 #    base. The repo's automatic post-commit reviews use review_reasoning =
 #    'low' in .roborev.toml so per-commit work stays cheap. Both reviews
 #    pass --quiet, so roborev does not auto-install or rewrite git hooks.
+#    prek 0.5.7 runs pre-push hooks only for the first pushed ref with
+#    commits (prek #2842), so `git push origin a b` reviews only the first
+#    branch; push branches separately until the hooks move to CI/Dagger.
 [[repos]]
 repo = "local"
 

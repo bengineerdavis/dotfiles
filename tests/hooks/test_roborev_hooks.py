@@ -260,6 +260,36 @@ def test_commit_gate_handles_non_utf8_staged_file(tmp_path: Path) -> None:
     assert args
 
 
+def test_commit_gate_fails_when_worktree_add_fails(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path)
+    (repo / "change.txt").write_text("x\n")
+    subprocess.run(["git", "-C", str(repo), "add", "change.txt"], check=True)
+    bindir = tmp_path / "gitbin"
+    bindir.mkdir()
+    wrapper = bindir / "git"
+    real_git = shutil.which("git")
+    assert real_git is not None
+    wrapper.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = worktree ] && [ "$2" = add ]; then\n'
+        "  echo 'simulated worktree failure' >&2\n"
+        "  exit 1\n"
+        "fi\n"
+        f'exec "{real_git}" "$@"\n'
+    )
+    wrapper.chmod(0o755)
+
+    result, args = run_commit_gate(
+        repo,
+        tmp_path,
+        env_extra={"PATH": f"{bindir}:{tmp_path / 'bin'}:{os.environ['PATH']}"},
+    )
+
+    assert result.returncode != 0
+    assert "worktree add failed" in result.stderr
+    assert args == []
+
+
 def test_branch_review_is_the_expensive_gate(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
     add_commit(repo)
@@ -353,6 +383,69 @@ def test_branch_deletion_is_skipped(tmp_path: Path) -> None:
     assert args == []
 
 
+def test_explicit_sha_push_to_a_new_remote_branch_is_reviewed(
+    tmp_path: Path,
+) -> None:
+    repo = git_repo(tmp_path)
+    add_commit(repo)
+    feature_sha = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "feature"],
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "main"], check=True)
+
+    result, args = run_branch_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "PRE_COMMIT_LOCAL_BRANCH": feature_sha,
+            "PRE_COMMIT_REMOTE_BRANCH": "refs/heads/remote-only",
+            "PRE_COMMIT_TO_REF": feature_sha,
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert args == [
+        "review",
+        f"--branch={feature_sha}",
+        "--base",
+        "main",
+        "--wait",
+        "--reasoning",
+        "high",
+        "--min-severity",
+        "medium",
+        "--quiet",
+    ]
+
+
+def test_explicit_sha_push_to_main_is_skipped(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path)
+    add_commit(repo)
+    feature_sha = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "feature"],
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "main"], check=True)
+
+    result, args = run_branch_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "PRE_COMMIT_LOCAL_BRANCH": feature_sha,
+            "PRE_COMMIT_REMOTE_BRANCH": "refs/heads/main",
+            "PRE_COMMIT_TO_REF": feature_sha,
+        },
+    )
+
+    assert result.returncode == 0
+    assert args == []
+
+
 def test_empty_branch_is_skipped_without_a_review(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
 
@@ -403,6 +496,8 @@ def test_failed_branch_review_blocks_the_push(tmp_path: Path) -> None:
 def test_gates_skip_a_host_without_roborev(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
     add_commit(repo)
+    (repo / "staged.txt").write_text("x\n")
+    subprocess.run(["git", "-C", str(repo), "add", "staged.txt"], check=True)
     for runner in (run_commit_gate, run_branch_gate):
         result, args = runner(repo, tmp_path, with_roborev=False)
         assert result.returncode == 0

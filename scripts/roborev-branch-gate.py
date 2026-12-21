@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Gate a push with roborev's whole-branch review.
 
-pre-push supplies the pushed local branch and commit
-(PRE_COMMIT_LOCAL_BRANCH, PRE_COMMIT_TO_REF); those win over the checked-out
-HEAD, so `git push origin feature` from main still reviews feature. Skips a
+pre-push supplies the pushed ref and commit (PRE_COMMIT_LOCAL_BRANCH,
+PRE_COMMIT_REMOTE_BRANCH, PRE_COMMIT_TO_REF); those win over the checked-out
+HEAD, so `git push origin feature` from main still reviews feature and an
+explicit `<sha>:refs/heads/feature` push reviews the pushed commit. Skips a
 host without roborev, main, a detached HEAD, tags, deletions, and a branch
-with no commits beyond its review base (roborev `review --branch` exits 1
-on an empty range).
+with no commits beyond its review base (roborev `review --branch` exits 1 on
+an empty range). prek 0.5.7 runs pre-push hooks only for the first ref in a
+multi-ref push (prek #2842), so push branches separately.
 """
 
 from __future__ import annotations
@@ -21,26 +23,54 @@ def git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], text=True, capture_output=True, check=False)
 
 
-def pushed_branch() -> str:
-    local = os.environ.get("PRE_COMMIT_LOCAL_BRANCH", "").strip()
+def env(name: str) -> str:
+    return os.environ.get(name, "").strip()
+
+
+def current_branch() -> str:
+    head = git("symbolic-ref", "--short", "-q", "HEAD")
+    return head.stdout.strip() if head.returncode == 0 else ""
+
+
+def push_target() -> tuple[str, str]:
+    """Return (roborev branch ref, pushed commit), or ("", "") to skip."""
+    local = env("PRE_COMMIT_LOCAL_BRANCH")
+    remote = env("PRE_COMMIT_REMOTE_BRANCH")
+    target = env("PRE_COMMIT_TO_REF") or "HEAD"
+    if local.startswith("refs/tags/") or remote.startswith("refs/tags/"):
+        return "", ""
+    if local == "refs/heads/main" or remote == "refs/heads/main":
+        return "", ""
+    if set(target) == {"0"}:
+        return "", ""
+    target_ref = git("rev-parse", "--verify", "--quiet", f"{target}^{{commit}}")
+    if target_ref.returncode:
+        return "", ""
+    sha = target_ref.stdout.strip()
     if local.startswith("refs/heads/"):
-        return local.removeprefix("refs/heads/")
-    if local in ("", "HEAD"):
-        head = git("symbolic-ref", "--short", "-q", "HEAD")
-        return head.stdout.strip() if head.returncode == 0 else ""
-    return ""
+        return local.removeprefix("refs/heads/"), target
+    head = current_branch()
+    if not head:
+        return "", ""  # genuine detached HEAD (or unborn branch)
+    if remote.startswith("refs/heads/"):
+        branch = remote.removeprefix("refs/heads/")
+    else:
+        branch = head
+    if branch == "main":
+        return "", ""
+    # Name the branch only when it resolves to the pushed commit; an explicit
+    # `<sha>:refs/heads/new` push has no local branch with that name to review.
+    resolved = git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
+    if resolved.returncode == 0 and resolved.stdout.strip() == sha:
+        return branch, target
+    return sha, target
 
 
 def main() -> int:
     if shutil.which("roborev") is None:
         return 0
-    branch = pushed_branch()
-    if not branch or branch == "main":
-        return 0
-    target = os.environ.get("PRE_COMMIT_TO_REF", "").strip() or "HEAD"
-    if set(target) == {"0"}:
-        return 0
-    if git("rev-parse", "--verify", "--quiet", f"{target}^{{commit}}").returncode:
+    review_ref, target = push_target()
+    if not review_ref:
         return 0
     base = "origin/main"
     if git("rev-parse", "--verify", "--quiet", base).returncode:
@@ -54,7 +84,7 @@ def main() -> int:
         [
             "roborev",
             "review",
-            f"--branch={branch}",
+            f"--branch={review_ref}",
             "--base",
             base,
             "--wait",

@@ -47,8 +47,14 @@ def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="roborev-commit-"))
     worktree = tmp / "wt"
     try:
-        if git("worktree", "add", "--detach", str(worktree), "HEAD").returncode:
-            return 0
+        added = git("worktree", "add", "--detach", str(worktree), "HEAD")
+        if added.returncode:
+            message = added.stderr.strip() or added.stdout.strip()
+            print(
+                f"roborev commit gate: git worktree add failed: {message}",
+                file=sys.stderr,
+            )
+            return 1
         diff = subprocess.run(
             ["git", "diff", "--cached", "--binary"],
             env=clean_env(),
