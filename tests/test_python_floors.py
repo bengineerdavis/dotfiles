@@ -174,14 +174,23 @@ def test_file_parses_at_its_declared_floor(path: pathlib.Path):
 
 
 def test_feature_version_is_actually_enforced():
-    """`ast.parse` without `feature_version` accepts 3.14 anywhere.
+    """`ast.parse` without `feature_version` accepts the running python.
 
     Mutation measured 2026-11-04: dropping the argument left the whole
-    sweep green while a payload script carried PEP 758 syntax. The
+    sweep green while a payload script carried newer syntax. The
     parameter is the entire mechanism, so it gets its own assertion
     rather than trusting that the sweep still passes.
+
+    The probe uses PEP 695 type parameters (3.12), not PEP 758's bare
+    `except A, B:` (3.14). `feature_version` can only make the running
+    parser stricter: it cannot teach a 3.12 parser 3.14 grammar. A
+    3.14-only probe therefore asserts that this test runs on 3.14, not
+    that the argument is honoured, and it broke the 3.12 tox env with a
+    SyntaxError unrelated to what it guards. PEP 695 is rejected below
+    3.12 and accepted at 3.12 on both interpreters, so the assertion
+    holds wherever the suite runs.
     """
-    newer = "try:\n    pass\nexcept OSError, ValueError:\n    pass\n"
+    newer = "def f[T](x: T) -> T:\n    return x\n"
     with pytest.raises(SyntaxError):
-        ast.parse(newer, feature_version=(3, 10))
-    ast.parse(newer, feature_version=(3, 14))
+        ast.parse(newer, feature_version=(3, 11))
+    ast.parse(newer, feature_version=(3, 12))

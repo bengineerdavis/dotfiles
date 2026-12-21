@@ -1,0 +1,48 @@
+# tox.toml — prove the Python this repo ships actually runs on every version
+# it claims.
+#
+# One population is tested: the project suite, which needs the project
+# installed and is therefore bounded by requires-python (>=3.12) and by
+# ansible-core in the test-vm group, which also requires >=3.12. 3.11 does not
+# resolve; that is measured, not assumed.
+#
+# Deployed payload scripts (`#!/usr/bin/env python3`, run on whatever the host
+# provides) were considered as a second population and deliberately left out:
+# every one of them passes at the 3.12 floor, so a separate env would run the
+# same assertions with a smaller interpreter and prove nothing extra.
+#
+# 3.10 is end-of-life (2026-10-01) and is not tested.
+
+requires = ["tox>=4.22", "tox-uv>=1.37"]
+
+# 3.12 is the declared floor; 3.13-3.15 round out the versions still receiving
+# upstream fixes. A claim that is not tested is a guess, which is the whole
+# reason this file exists.
+#
+# `dev` is deliberately NOT listed: it runs against a pre-release interpreter
+# on demand, so the default run stays on released versions.
+env_list = ["3.12", "3.13", "3.14", "3.15"]
+
+[env_run_base]
+# uv-venv-lock-runner runs `uv sync`, which passes --locked by default: the
+# committed uv.lock is authoritative and a stale lock fails loudly instead of
+# silently re-resolving against whatever index this machine is configured with.
+runner = "uv-venv-lock-runner"
+# PEP 735 groups, matching CI's `uv sync --frozen --group test`.
+dependency_groups = ["test"]
+# The baseline gate reads JUnit XML and a completion marker, not the log
+# (scripts/check_suite_baseline.py). Write both per interpreter into the
+# gitignored .tox/junit/ so scripts/check_python_matrix.py can merge them.
+set_env = { PYTEST_COMPLETION_MARKER = "{tox_root}/.tox/junit/{env_name}.complete", JUNIT_XML = "{tox_root}/.tox/junit/{env_name}.xml" }
+commands = [["pytest", "tests", "tools", "-q", "--junitxml={env:JUNIT_XML}", "-o", "junit_family=xunit1"]]
+
+# The RC lane. A lock resolved for stable releases cannot describe a 3.x alpha,
+# and the project cannot be built for an interpreter that does not exist yet —
+# so this env installs the test dependencies only and skips the package.
+#
+# Run it explicitly: `tox run -e dev`. It is not in env_list.
+[env."dev"]
+runner = "uv-venv-runner"
+skip_install = true
+dependency_groups = ["test"]
+commands = [["pytest", "tests", "-q"]]

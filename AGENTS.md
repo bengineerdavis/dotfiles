@@ -158,6 +158,16 @@ deployed tree, and one machine. Most work never collides — in practice the onl
 real conflict so far came from two sessions rewriting the same large file at once.
 These are the cases that do need care.
 
+**A background command starts with an explicit `cd <dir> &&`.** Background
+launches ignore the session's workdir parameter: the command runs in the
+session's default directory — here the shared checkout — no matter which
+worktree the foreground calls were using. Three full-suite runs on 2026-12-16
+landed in the shared checkout instead of the worktree they were meant for, and
+two were nearly reported as branch evidence before an `lsof` check caught it.
+When a background command's results will be cited as evidence, prefix the
+command with `cd <dir> && pwd &&` and verify the spawned process's cwd with
+`lsof -p <pid>` before reading its output as evidence from that directory.
+
 **Check the tool surface before asserting what a tool does.** A named tool in
 working memory can be stale three ways: retired (`.pre-commit-config.yaml` →
 `prek.toml`), versioned past its docs (Lima's `sudo`/`ssh` subcommands never
@@ -296,11 +306,14 @@ first.
 - `home/bin/executable_fetchurl` — actively developed; caused the only real merge
   conflict so far.
 
-- `home/bin/executable_pii-redactor` — ported to Python, then extended with layered
-  redaction by another session. Suite is 63 tests; run it after any change.
-  Its conftest default mock is a *working* model, not `cat`: a pass-through mock
-  plus exit-status assertions is green exactly when the tool leaks, which is the
-  defect the layers exist to prevent. Ask for `mock_llm("cat")` explicitly.
+- `home/bin/executable_pii-redactor` — a shim. The implementation and its suite
+  moved to the `pii-redaction` skill in `ai-prompt-library`
+  (`skills/pii-redaction/scripts/pii-redactor`), because the skill specifies the
+  tool. This repo keeps only the wrapper that makes it callable as
+  `pii-redactor`; run the suite from that repository. Its conftest default mock
+  is a *working* model, not `cat`: a pass-through mock plus exit-status
+  assertions is green exactly when the tool leaks, which is the defect the
+  layers exist to prevent. Ask for `mock_llm("cat")` explicitly.
 
 - `home/bin/executable_model-bench` — multi-case judge suite; the reference scorecards
   in `CASES` must be re-derived if a case script changes.
@@ -407,8 +420,18 @@ the same class PROCESS.md gives coordination's merge-backs. Per-task files only
 collide when two sessions edit the *same* task, and that case is delegated to
 the tool's version check, which fails the second claim cleanly. Code, docs,
 and policy stay branched. A claim committed on one machine is visible on the
-other only after a pull — the old § Claimed gap with a new shape, documented
-rather than solved.
+other only after a push and a pull — the old § Claimed gap with a new shape,
+documented rather than solved.
+
+**A claim commit is pushed before the work starts.** An unpushed claim on
+local main coordinates nothing: the other machine's queue never sees it, and
+the race it was meant to prevent runs anyway. Measured 2026-12-16 on DOT-280:
+two machines claimed the same task; the local claim sat unpushed while the
+other machine verified, review-fixed, and merged the work. A session that
+cannot push (agents are denied `git push` at the permission layer) marks the
+claim push-pending in the task file instead — the claim line names the
+machine and says the push awaits the author — so the next reader knows the
+claim exists only locally.
 
 **The changelog collector is a separate, narrower exception (author ruling
 2026-10-28).** After a PR merges, its default-branch workflow may push one
@@ -737,14 +760,16 @@ almost nothing — the `binned_module` fixture skips without `typer`/`questionar
 
 `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` is the single source for
 the node IDs CI tolerates on a clean checkout. There is no copy of that list in
-this file. CI feeds the captured log to the script: an unexpected `FAILED` or
-`ERROR` rejects the run, an expected-but-absent entry is reported nonfatal, and
-a log with no pytest summary is an unknown result, not a pass. Entries are
-exact node IDs (the parser stops an id at its first space), never directories.
+this file. CI passes a JUnit XML report, pytest's exit status and a completion
+marker to the script: an unexpected failure or error rejects the run, an
+expected-but-absent entry is reported nonfatal, and a report that is missing,
+malformed, empty, interrupted or incomplete is not a pass. Entries are exact
+node IDs, never directories.
 
 A change is green when the failure list matches, not when the count does. The
-environment traps, the fast-loop advice and the baseline's history live in
-`docs/TESTING.md` — read it before treating a failure as pre-existing.
+gate's contract, the environment traps, the fast-loop advice and the baseline's
+history live in `docs/TESTING.md` — read it before treating a failure as
+pre-existing. Local-only failures must never enter the baseline.
 
 ## Commits
 
@@ -860,6 +885,8 @@ Read by name when the work touches them:
 - **`docs/TOPICS.md`** — topic structure, lifecycle, dependency and ownership.
 - **`docs/TRUST-LADDER.md`** — rungs, incident classes, promotion and ageing.
 - **`docs/TESTING.md`** — mutation proving, properties and fuzzing.
+- **`docs/REPORT-SUITE-RESULTS.md`** — why the suite gate reads JUnit XML
+  rather than the pytest log, and the result formats rejected.
 - **`docs/CROSS-PLATFORM.md`** — traps that have bitten on macOS and Debian.
 - **`docs/BACKLOG-MIGRATION.md`** — the queue's migration record.
 - **`docs/BACKLOG-UPSTREAM-CONFIG.md`** — upstream backlog configuration.
@@ -884,7 +911,7 @@ Layout: `tests/<script>/conftest.py` plus `test_*.py` split by concern. Mark tes
 that call real models with `llm_judge` so they stay out of the default run.
 
 A port is a chance to test what bash could not. `default_output()` in
-`home/bin/pii-redactor` was previously only reachable by running the whole CLI and seeing
+`pii-redactor` was previously only reachable by running the whole CLI and seeing
 which file appeared; called directly, the path edge cases became explicit. Platform
 dispatch in `home/bin/clipped` could only be exercised by mocking `uname` on `PATH`, so
 in practice only the host platform was ever tested.

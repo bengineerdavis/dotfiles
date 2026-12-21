@@ -132,6 +132,18 @@ on `main` (`git show main:<path>`), or `git cherry main <branch>` — every
 line starting `-` means that patch is already on `main`. Crash recovery is
 `git worktree remove --force <path>` plus `git worktree prune`.
 
+## Scratch directory
+
+Each worktree has a `.scratch/` directory at its root for probe scripts,
+captured output and other throwaway files. `.gitignore` excludes it, so
+nothing in it can be committed by accident, and chezmoi never sees it because
+the source state is `home/`. Create it when you need it (`mkdir -p .scratch`).
+
+Use it instead of the repo root, which refuses untracked scratch
+(`scripts/check_untracked.py`), and instead of a system temp directory, which
+another session cannot find. It goes away with the worktree at Reap; delete a
+file sooner when its job is done.
+
 ## Arriving from a PR
 
 A session can be summoned by a PR instead of the queue — a review comment, a
@@ -240,6 +252,12 @@ mix of branches, and the source of truth for the other files is still `main`.
 Before removing an orphan, confirm it is yours: check its mtime against the time
 of your apply, and check `chezmoi managed` — an unmanaged file was created by
 something else and is not yours to delete.
+
+To list everything in `~/dotfiles` that chezmoi does not manage, and the
+`.yml` files that shadow a source `.yaml` (Ansible loads `.yml` before
+`.yaml`), run `scripts/check-deployed-drift.py` — read-only, report only.
+Measured 2026-12-17: 238 unmanaged files, 48 shadows across 16 topics
+(DOT-438).
 
 Measured 2026-11-19: an agent ran `chezmoi apply ~/dotfiles/apps/opencode` from
 a worktree, deploying a branch-only template into the shared tree. Restoring the

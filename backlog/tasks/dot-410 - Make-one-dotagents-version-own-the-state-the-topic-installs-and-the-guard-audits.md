@@ -5,9 +5,9 @@ status: To Do
 created_date: 2026-12-10 04:40
 orchestration:
   status_key: inprogress
-  lease_owner: dot-410-version-owner
-  lease_expires_at: '2026-12-17T16:42:38.184224Z'
-  version: 1
+  version: 3
+  lease_owner: ses_d7b527f79ffekyj15L8lIXWcvo
+  lease_expires_at: '2026-12-21T03:33:56.987015Z'
 updated_date: 2026-12-17 15:59
 ---
 
@@ -36,7 +36,7 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-Implemented on branch dot-410-version, PR #225. Four surfaces found (the task named three; update.sh line 42 is the fourth) — guard_dotagents_list_cmd, mise tasks dau/dau-sync, update.sh skill-trust pre-flight — now all run the pinned binary by name through the mise shims they already carry; the pin is the only version source. New drift test tests/topics/test_dotagents_version_owner.py (4 tests). Mutations seen to fail: @latest restored in update.sh (3 tests), pin=latest (1 test). Deliberately left out: the pre-existing guard-wiring relocation failure — filed as DOT-439. DOT-414 generalizes after this lands (pip-constraints shape: pin controls which version, not whether).
+Implemented on branch dot-410-version, PR #225. Four surfaces found (the task named three; update.sh line 42 is the fourth) — guard_dotagents_list_cmd, mise tasks dau/dau-sync, update.sh skill-trust pre-flight — now all run the pinned binary by name through the mise shims they already carry; the pin is the only version source. New drift test tests/topics/test_dotagents_version_owner.py (4 tests). Mutations seen to fail: @latest restored in update.sh (3 tests), pin=latest (1 test). Deliberately left out: the pre-existing guard-wiring relocation failure — filed as DOT-401 (originally filed as DOT-439, closed as duplicate 2026-12-21). DOT-414 generalizes after this lands (pip-constraints shape: pin controls which version, not whether).
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 
@@ -63,5 +63,33 @@ to_status: inprogress
 metadata:
   lease_ttl_seconds: '3600'
 ```
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-2a2eef2cbe264dc2900b7bab8e8dc213
+type: release_task
+actor: ses_d7b527f79ffekyj15L8lIXWcvo
+timestamp: '2026-12-21T02:33:56.178103Z'
+result: succeeded
+task_id: DOT-410
+from_status: inprogress
+to_status: todo
+```
+Replace the expired lease after preserving its implementation in the original and integration worktrees; the author assigned this session as owner.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-05c4e62ab1f445b29229ea5422f9ae1c
+type: claim_task
+actor: ses_d7b527f79ffekyj15L8lIXWcvo
+timestamp: '2026-12-21T02:33:56.987064Z'
+result: succeeded
+task_id: DOT-410
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Author confirmed this session takes ownership to integrate PR #225, resolve its gate, merge, and run the retrospective.
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->

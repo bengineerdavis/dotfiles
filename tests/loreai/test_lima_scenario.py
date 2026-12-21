@@ -9,6 +9,7 @@ from payload_seam import PAYLOAD_ROOT
 
 LIMA = PAYLOAD_ROOT / "dotfiles/apps/lima/molecule"
 LOREAI = PAYLOAD_ROOT / "dotfiles/apps/loreai/molecule/debian-lima"
+COMBINED = PAYLOAD_ROOT / "dotfiles/apps/loreai/molecule/debian-lima-opencode"
 SHARED = LIMA / "shared"
 
 
@@ -19,7 +20,7 @@ def load_scenario(path: Path) -> dict:
 
 def test_both_scenarios_reference_the_same_lima_adapter():
     """Provider lifecycle has one owner, not two shallow copies."""
-    for scenario in (LIMA / "debian", LOREAI):
+    for scenario in (LIMA / "debian", LOREAI, COMBINED):
         config = load_scenario(scenario)
         assert config["driver"] == {
             "name": "default",
@@ -88,3 +89,23 @@ def test_loreai_platform_has_a_distinct_short_scoped_name():
     assert platform["name"] == "lore-mol"
     assert platform["image"].startswith("https://cloud.debian.org/")
     assert platform["arm64_image"].startswith("https://cloud.debian.org/")
+
+
+def test_combined_scenario_previews_loreai_then_opencode_together():
+    """Combined preview runs the lifecycle with real opencode inside."""
+    config = load_scenario(COMBINED)
+    assert config["platforms"][0]["name"] == "lore-oc-mol"
+    prepare = (COMBINED / "prepare.yml").read_text()
+    assert "opencode-linux-x64.tar.gz" in prepare
+    assert "opencode-linux-arm64.tar.gz" in prepare
+    assert "https://github.com/anomalyco/opencode/releases/download/v2.5.1/" in prepare
+    assert "apps/loreai" in (COMBINED / "converge.yml").read_text()
+    verify = (COMBINED / "verify.yml").read_text()
+    assert "[opencode, --standalone, plugin, list]" in verify
+    side_effect = (COMBINED / "side_effect.yml").read_text()
+    assert side_effect.count("ansible.builtin.include_role") == 2
+    assert "opencode" in side_effect and "plugin" in side_effect
+    assert "loreai: absent" in side_effect
+    assert ".cache/opencode/npm/@loreai" in side_effect
+    assert "[opencode, --standalone, plugin, list]" in side_effect
+    assert "molecule-test-preserved" in verify

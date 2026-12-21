@@ -7,7 +7,9 @@ created_date: 2026-10-27 02:59
 labels:
 - planned
 - group:refactor-b-factor-the-ai-llm-tooling-out-of-this-repo
-updated_date: 2026-10-27 22:22
+updated_date: 2026-12-18 19:09
+references:
+- backlog/tasks/dot-446 - Explore-cheap-native-tool-state-capture-so-a-global-install-on-one-machine-replays-on-the-other.md
 ---
 
 ## Description
@@ -27,6 +29,7 @@ updated_date: 2026-10-27 22:22
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
+- [ ] #1 Before starting and again before merge, DOT-446's status and findings and any references added since are re-read; any that change this task's scope are recorded in notes and the description is updated
 <!-- AC:END -->
 
 ## Implementation Notes

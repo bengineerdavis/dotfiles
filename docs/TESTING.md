@@ -124,23 +124,38 @@ and watch the property go red, the same as any other test.
 
 `scripts/check_suite_baseline.py` carries the one baseline: `EXPECTED_FAILURES`,
 a set of exact node IDs that fail on a clean checkout. `AGENTS.md` § Known
-failures points here instead of keeping a second list.
+failures points to it instead of keeping a second list.
 
-The gate reads the captured log from `.github/workflows/tests.yml`:
+The gate reads the JUnit XML report `.github/workflows/tests.yml` writes, plus
+pytest's recorded exit status and a completion marker. Both extra inputs are
+required arguments, so a hand-run gate cannot fail open by omitting them. It
+compares failure node IDs against `EXPECTED_FAILURES`:
 
-- every `FAILED` or `ERROR` node ID not in `EXPECTED_FAILURES` fails the run;
-- an `EXPECTED_FAILURES` entry that did not fail is reported as stale —
-  nonfatal, deliberately: a baseline too generous is a lesser fault than a gate
-  nobody can run;
-- a log with no pytest summary line is unknown, not green;
-- `ERROR` outcomes are parsed too: a collection or fixture error does not appear
-  in the summary's "N failed" count.
+- an unexpected failure or error fails the run;
+- an `EXPECTED_FAILURES` entry that did not fail is reported stale — nonfatal,
+  deliberately: a baseline too generous is a lesser fault than a gate nobody
+  can run;
+- a malformed or missing report, zero test cases, an exit status other than 0
+  or 1, a missing or short completion marker, or tallies that exceed the
+  failure detail are refused as untrustworthy, not passed;
+- `ERROR` outcomes count too: a collection or fixture error does not appear in
+  the summary's "N failed" count.
 
-Entries carry the parser's truncation where a parametrize id contains spaces
-(`OUTCOME_LINE` captures `\S+`), so
-`test_rule_survives_redistillation[requires_map undefined skips removal]` is
-stored as `...test_rule_survives_redistillation[requires_map`. That truncated
-form is what CI compares against.
+`junit_family=xunit1` is required: it emits the `file` attribute that turns a
+testcase back into a repository-relative node ID. Under xunit2 the id has to be
+inferred from a dotted classname, which breaks on a test file with a dot in its
+name, so the gate refuses that report instead of guessing. Class-scoped node
+IDs keep their `::` separators, and an empty classname means a collection error.
+
+An earlier log-parsing version was wrong in four ways (roborev job 853,
+measured 2026-11-24): a parametrize id containing ` - ` was truncated, `1
+failed, 10 passed, 1 error` hid the error, a test failing in its body and
+erroring in teardown was rejected as incomplete, and captured output resembling
+`=== 999 failed` claimed 999 outcomes. Reading XML removed all four.
+
+The workflow lints only the files a change touches: a whole-tree `ruff check`
+reports pre-existing debt the hooks never see, and a gate red on arrival teaches
+everyone to ignore it.
 
 Local-only failures must not enter the baseline: they would blind the gate on a
 machine where the cause is fixed. Measured 2026-11:
@@ -177,4 +192,6 @@ uv run --frozen --group test-llm pytest tests/policy -q
 Without `pillow` it is louder but worse: `tests/ollama_evals` produces 53
 collection ERRORS instead of 52 passes, because its `conftest.py` imports the
 eval harness, which imports Pillow at module level. An error is not a skip —
-the suite aborts rather than running what it can.
+the suite aborts rather than running what it can. That the documented command
+omitted `pillow` for as long as it did is the argument for running the command
+as written now and then, rather than the one in your shell history.

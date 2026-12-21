@@ -25,21 +25,33 @@
 # were: probed every run, template-owned.
 
 - name: "loreai: require the facts this loader reads"
-  # This file reads `env.HOME` and `hostname` from ansible_facts. Under
-  # `gather_facts: false` those are absent, and a direct read would die on a
-  # bare "dict object has no attribute" that names neither the file nor the
-  # fix. Probed 2026-12-09: with `ansible_facts: {}` the assert below reports
-  # the message instead. The loader is imported by tests with a hand-built
-  # fact set, so it cannot simply demand a gather it does not control.
+  # This file reads `hostname`, and reads `env.HOME` only when it has to
+  # derive the local overlay path. Under `gather_facts: false` those are
+  # absent, and a direct read would die on a bare "dict object has no
+  # attribute" that names neither the file nor the fix. Probed 2026-12-09:
+  # with `ansible_facts: {}` the assert below reports the message instead.
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['hostname'] is defined
+    fail_msg: >-
+      loreai's registry loader needs ansible_facts['hostname']. This play
+      neither gathered facts nor supplied them; add gather_facts: true, or
+      set ansible_facts['hostname'] in the calling harness.
+    quiet: true
+
+- name: "loreai: require the HOME fact before deriving the overlay path"
+  # Roborev job 956: the first guard demanded env.HOME unconditionally, so a
+  # facts-less harness that supplies an explicit loreai_local_overlay_file
+  # and only hostname failed on a fact nothing else reads.
   ansible.builtin.assert:
     that:
       - ansible_facts['env']['HOME'] is defined
-      - ansible_facts['hostname'] is defined
     fail_msg: >-
-      loreai's registry loader needs ansible_facts['env']['HOME'] and
-      ansible_facts['hostname']. This play neither gathered facts nor supplied
-      them; add gather_facts: true, or set both in the calling harness.
+      loreai's registry loader derives the local overlay path from
+      ansible_facts['env']['HOME']. Supply it, or pass
+      loreai_local_overlay_file explicitly in this harness.
     quiet: true
+  when: loreai_local_overlay_file is not defined
 
 - name: "loreai: resolve the registry directory"
   # Overridable for tests; the default is the dotfiles root that contains

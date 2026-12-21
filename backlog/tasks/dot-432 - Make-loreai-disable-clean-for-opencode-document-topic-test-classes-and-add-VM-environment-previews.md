@@ -6,9 +6,9 @@ status: In Progress
 created_date: 2026-12-17 02:58
 orchestration:
   status_key: inprogress
-  lease_owner: opencode
-  lease_expires_at: '2026-12-17T03:59:03.832393Z'
-  version: 1
+  version: 3
+  lease_owner: opencode@L37V3P6GQ3
+  lease_expires_at: '2026-12-19T04:42:40.457348Z'
 updated_date: 2026-12-17 05:48
 ---
 
@@ -106,5 +106,33 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 fresh worktree .worktrees/backlog-DOT-432; author approved loreai/opencode removal policy + VM environment tests 2026-12-16
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-0a3429bc5007464e8ce88d9db84385ea
+type: release_task
+actor: opencode@L37V3P6GQ3
+timestamp: '2026-12-19T00:42:39.758163Z'
+result: succeeded
+task_id: DOT-432
+from_status: inprogress
+to_status: todo
+```
+stale lease (expired 2026-12-17T03:59Z); author-directed takeover
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-86bf60df9096460fa22c3aa1101378b3
+type: claim_task
+actor: opencode@L37V3P6GQ3
+timestamp: '2026-12-19T00:42:40.457413Z'
+result: succeeded
+task_id: DOT-432
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '14400'
+```
+author directed ownership 2026-12-18: land the decision-9 plugin change on PR #218
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->

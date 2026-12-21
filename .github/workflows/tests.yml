@@ -60,16 +60,25 @@ jobs:
       - name: Install the locked environment
         run: uv sync --frozen --group test
 
-      # The interpreter the project declares. Asserting it here means a
-      # requires-python bump that CI cannot satisfy fails loudly, instead of
-      # quietly running everybody's tests on a different Python.
+      # The interpreter the project declares. `requires-python` is a MINIMUM,
+      # so what matters is that CI's interpreter is not below it: a floor bump
+      # CI cannot satisfy must fail loudly here rather than quietly running
+      # everybody's tests on a different Python. Equality was the right test
+      # only while there was one interpreter; with a declared floor and a tox
+      # matrix (3.12-3.15) the floor and the runner are allowed to differ.
       - name: Assert the declared interpreter
         run: |
           set -euo pipefail
           declared="$(sed -n 's/^requires-python = ">=\s*\([0-9.]*\)".*/\1/p' pyproject.toml)"
           actual="$(uv run --frozen python -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
           echo "declared >=${declared}, running ${actual}"
-          test "${actual}" = "${declared}"
+          python3 - "$declared" "$actual" <<'PY'
+          import sys
+          declared, actual = (
+              tuple(int(p) for p in v.split(".")) for v in sys.argv[1:3]
+          )
+          sys.exit(0 if actual >= declared else 1)
+          PY
 
       # Lint only the files this change touches. The repository has pre-existing
       # ruff debt that the prek hooks never see: hooks lint staged files
@@ -108,16 +117,19 @@ jobs:
       # Ansible lint, over the payload files this change touches.
       #
       # Same shape as the ruff step above and for the same reason: the tree
-      # carries 49 pre-existing findings after the convention skips in
-      # `home/dotfiles/.ansible-lint`, so a whole-tree gate would be red on
-      # arrival and teach everyone to ignore it.
+      # carries 49 pre-existing findings after the convention skips in the
+      # repo-root `.ansible-lint`, so a whole-tree gate would be red on arrival
+      # and teach everyone to ignore it.
       #
-      # The version is pinned hard. mise's `pipx:ansible` bundles ansible-lint
-      # through `--with ansible-lint` with no version of its own, so the local
-      # hook floats while this gate does not. That asymmetry is deliberate: a
+      # The version is pinned hard, and the whole resolved environment with
+      # it: `.github/ansible-lint-constraints.txt` pins ansible-core,
+      # ansible-compat, yamllint and the rest. Pinning ansible-lint alone still
+      # lets a new ansible-core change lint results for an unchanged commit
+      # (roborev job 875). `--python 3.14` pins the interpreter too. mise's
+      # `pipx:ansible` bundles ansible-lint with no version of its own, so the
+      # local hook floats while this gate does not — deliberate, because a
       # floating tool in a gate means a green commit and a red re-run of the
-      # same commit. When mise's bundle moves far enough that the two disagree,
-      # this pin is what makes the disagreement visible.
+      # same commit.
       #
       # `--offline` is deliberate: CI cannot reach this repo's collections, and
       # without it ansible-lint tries to install from Galaxy and the
@@ -127,7 +139,11 @@ jobs:
       # the requested package's entry points by default, so `ansible-galaxy`
       # would be absent and the collection install below would fail.
       - name: Install ansible-lint for the payload gate
-        run: uv tool install --with-executables-from ansible-core "ansible-lint==26.11.0"
+        run: |
+          uv tool install --python 3.14 \
+            --with-executables-from ansible-core \
+            --constraints .github/ansible-lint-constraints.txt \
+            "ansible-lint==26.11.0"
 
       # `--offline` suppresses Galaxy installs, so the collections must already
       # be here. Without this step `syntax-check` cannot resolve
@@ -193,17 +209,37 @@ jobs:
           tar --extract --gzip --file "$archive" chezmoi
           sudo install chezmoi /usr/local/bin/chezmoi
 
-      # pytest's exit status is nonzero for the known failures, so the run is
-      # allowed to finish and the RESULT is judged by which tests failed rather
-      # than by the exit code. See `AGENTS.md` § Known failures: green means the
-      # failure LIST matches. The compare step below is the gate.
+      # pytest's exit status decides whether the run COMPLETED: 0 and 1 do,
+      # anything else means it was interrupted, and no XML can say so. The
+      # status is written to a file because the steps are separate shells.
+      #
+      # `set +e` is required: GitHub runs every `run:` under `bash -e` with
+      # pipefail, and pytest exits 1 on the NORMAL path where only known
+      # failures occur. With errexit left on, the pipeline aborts before the
+      # status is recorded and the comparison never runs — measured, the job
+      # died with neither file written (roborev job 871).
       - name: Tests
         run: |
-          set -o pipefail
-          uv run --frozen pytest tests tools -q 2>&1 | tee "$RUNNER_TEMP/pytest.log" || true
+          set +e
+          PYTEST_COMPLETION_MARKER="$RUNNER_TEMP/pytest.complete" \
+          uv run --frozen pytest tests tools -q \
+            --junitxml "$RUNNER_TEMP/pytest.xml" \
+            -o junit_family=xunit1 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          if [ "${statuses[1]}" -ne 0 ]; then
+            echo "::error::could not write $RUNNER_TEMP/pytest.log (tee exited ${statuses[1]}); the run's output is gone, so this job cannot be diagnosed and is not green."
+            exit 1
+          fi
+          echo "${statuses[0]}" > "$RUNNER_TEMP/pytest.status"
+          exit 0
 
       - name: Compare failures against the known-failure baseline
-        run: uv run --frozen python scripts/check_suite_baseline.py "$RUNNER_TEMP/pytest.log"
+        run: |
+          uv run --frozen python scripts/check_suite_baseline.py \
+            "$RUNNER_TEMP/pytest.xml" \
+            --pytest-exit-code "$(cat "$RUNNER_TEMP/pytest.status")" \
+            --completion-marker "$RUNNER_TEMP/pytest.complete"
 
       # Attach the full log either way. A red job whose output is gone sends the
       # next person back to a laptop to reproduce a failure CI already saw.

@@ -109,6 +109,31 @@ entry = "python3 scripts/check-docs-links.py"
 pass_filenames = false
 stages = ["pre-push"]
 
+# 2c. The python matrix, at push time.
+#
+#     The measured reason this is affordable: running all four environments in
+#     parallel costs 8m17s against 7m22s for one — the interpreters are the
+#     cheap part, the suite's ansible and subprocess work dominates either way.
+#     So the whole matrix fits in one push hook instead of a per-version choice.
+#
+#     Deliberately a separate hook from the pre-commit stage: a push is the
+#     point where a bad branch leaves the machine, and `tox` reports per-env
+#     pass/fail rather than a single opaque pytest exit.
+#
+#     --parallel (-p) matters: serially this is ~30 minutes.
+#
+#     tox is invoked through `uv tool run` rather than assumed on PATH. The
+#     versions are pinned in tox.toml (requires =), so the hook does not
+#     re-declare them.
+[[repos.hooks]]
+id = "python-matrix"
+name = "Python matrix - every supported interpreter"
+language = "system"
+entry = "python3 scripts/check_python_matrix.py"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+
 # 2d. Branch sync: a push whose branch no longer merges with main lands a
 #     conflict on whoever merges next. Checking here makes it the pusher's
 #     problem, while the fix is still small.
@@ -203,11 +228,15 @@ language = "system"
 # home/dotfiles/home/dotfiles/... — load-failure[not-found], a wiring bug
 # wearing a lint finding's clothes. Measured 2026-12-10.
 #
-# The sed also drops a leading `./`, which prek adds to some path forms, and
-# the guard keeps a no-file run from linting the whole tree (ansible-lint
-# ignores its arguments when it has none). Both measured 2026-12-11, the one
-# session later, on the same hook.
-entry = "bash -c 'cd home/dotfiles && [ \"$#\" -gt 0 ] || exit 0; printf \"%s\\n\" \"$@\" | sed \"s|^\\./||; s|^home/dotfiles/||\" | xargs ansible-lint -f pep8' --"
+# Three more edges, from the roborev review (jobs 955/960) and fixed together:
+# - `cd … && [ "$#" -gt 0 ] || exit 0` exits 0 when the cd FAILS, because `&&`
+#   and `||` associate left to right. The guard now sits after `cd || exit 1`.
+# - a newline/printf/xargs pipeline splits paths with spaces and treats
+#   quotes and backslashes as xargs quoting. Normalising into a bash array and
+#   exec'ing ansible-lint directly preserves every argument boundary.
+# - a no-file run makes ansible-lint ignore its arguments and lint the whole
+#   tree; the `[ "$#" -gt 0 ]` guard keeps that a no-op.
+entry = "bash -c 'cd home/dotfiles || exit 1; [ \"$#\" -gt 0 ] || exit 0; paths=(); for f in \"$@\"; do f=\"${f#./}\"; f=\"${f#home/dotfiles/}\"; paths+=(\"$f\"); done; exec ansible-lint -f pep8 -- \"${paths[@]}\"' --"
 files = '^home/dotfiles/.*\.(ya?ml|j2)$'
 types = ["file"]
 pass_filenames = true
