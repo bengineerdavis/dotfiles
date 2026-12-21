@@ -6,7 +6,7 @@ created_date: 2026-10-27 02:58
 labels:
 - planned
 - group:gita-and-machine-file-backup-approved-2026-09-23
-updated_date: 2026-10-27 22:22
+updated_date: 2026-12-21 02:29
 ---
 
 ## Description
@@ -41,9 +41,8 @@ updated_date: 2026-10-27 22:22
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-21: closed PR #175 carried branch-local follow-ups DOT-350 (isolation VM verification) and DOT-351 (reconciliation report). Lifted to DOT-475 and DOT-476; this task's dependency link remains their upstream.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
