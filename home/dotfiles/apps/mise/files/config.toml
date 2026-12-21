@@ -253,13 +253,18 @@ run = "npx -y @sentry/skillet@latest validate {{args}}"
 description = "Run skillet eval cases"
 run = "npx -y @sentry/skillet@latest eval {{args}}"
 
+# The pinned binary (see [tools]), resolved through the shims mise tasks run
+# with — no task surface picks a version of its own (DOT-410). To bootstrap
+# the tool itself before the pin has installed it, run npx with the pinned
+# version explicitly, e.g.
+#   npx -y @sentry/dotagents@3.4.0 --user init
 [tasks.dau]
 description = "Core dotagents user-scoped command"
-run = "npx -y @sentry/dotagents@latest --user {{args}}"
+run = "dotagents --user {{args}}"
 
 [tasks.dau-sync]
 description = "Install or refresh user-scoped tools"
-run = "npx -y @sentry/dotagents@latest --user install"
+run = "dotagents --user install"
 
 # [tools."pipx:mycroft-mimic3-tts"]
 # version = "latest"
