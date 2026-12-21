@@ -7,6 +7,11 @@ labels:
 - bug
 priority: high
 updated_date: 2026-12-21 02:28
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+  lease_expires_at: '2026-12-21T03:35:25.839938Z'
+  version: 1
 ---
 
 ## Description
@@ -49,3 +54,22 @@ Merged duplicate DOT-439 (2026-12-21): the refreshed cached @sentry/dotagents 3.
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-a8cc5ad87a894e7d935ead103bcb6e46
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-21T02:35:25.839994Z'
+result: succeeded
+task_id: DOT-401
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Antigravity relocation guard fix (DOT-401), author-directed next task
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
