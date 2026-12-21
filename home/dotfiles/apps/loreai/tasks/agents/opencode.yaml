@@ -4,8 +4,8 @@
 # (dot_config/opencode/), and when both opencode.json and .jsonc exist the
 # .jsonc wins (measured 2026-09-12, recorded in that file's header) — setup's
 # writes would be shadowed or reverted. The integration is instead the
-# plugin fragment the chezmoi template includes from this topic
-# (files/opencode/lore-plugin.jsonc).
+# plugin fragment the chezmoi template includes from this topic's
+# contribs/opencode.config.json while the topic state is enabled.
 #
 # Registration in the deployed config is only the first of three states:
 # registered, installed, loading. Measured 2026-10-27 (opencode 2.0.32 and
@@ -170,7 +170,8 @@
       {% if loreai_opencode_plugin_check.rc != 0 %}
       opencode is installed, but @loreai/opencode is NOT in the deployed
       ~/.config/opencode/opencode.jsonc yet. The chezmoi template includes
-      this topic's files/opencode/lore-plugin.jsonc behind a stat guard —
+      this topic's contribs/opencode.config.json while the topic state is
+      enabled —
       run `chezmoi apply ~/.config/opencode` once the topic's commit is
       merged and deployed. Nothing on this machine is broken meanwhile;
       opencode's provider routes remain managed by chezmoi; the V1 plugin

@@ -2,16 +2,15 @@
 id: DOT-447
 title: Settle how loreai's opencode plugin is registered without editing the chezmoi-deployed
   opencode.jsonc
-status: To Do
+status: Done
 created_date: 2026-12-18 03:24
 labels:
 - research
 priority: high
 orchestration:
-  status_key: inprogress
-  lease_owner: opencode@L37V3P6GQ3
-  lease_expires_at: '2026-12-18T07:58:21.512371Z'
-  version: 1
+  status_key: todo
+  version: 2
+updated_date: 2026-12-18 17:59
 ---
 
 ## Description
@@ -37,10 +36,10 @@ Agreed with the author 2026-12-17: settle the registration path with a probe bef
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 opencode v2 loading a plugin listed under `plugins` without `plugin add` is measured and recorded
-- [ ] #2 `plugin add` behaviour against an already-listed entry is measured and recorded
-- [ ] #3 Whether v2's loader reads the singular `plugin` key is measured and recorded
-- [ ] #4 decision-9 records the chosen registration path and its status is updated
+- [x] #1 opencode v2 loading a plugin listed under `plugins` without `plugin add` is measured and recorded
+- [x] #2 `plugin add` behaviour against an already-listed entry is measured and recorded
+- [x] #3 Whether v2's loader reads the singular `plugin` key is measured and recorded
+- [x] #4 decision-9 records the chosen registration path and its status is updated
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -52,7 +51,7 @@ Agreed with the author 2026-12-17: settle the registration path with a probe bef
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Probed on disposable Lima Debian guests, opencode v2.5.1, 2026-12-17/18. (1) A plugin under `plugins` loads without `plugin add` only when its package is already downloaded; listing alone downloads nothing. (2) `plugin add` with the entry already under `plugins` prints 'already configured', exits 0, file checksum unchanged. (3) v2's loader reads singular `plugin` too, but `plugin remove` ignores it. Chosen path (author, 2026-12-18): render `plugins`, run `plugin add` only to download, never `plugin remove` against the rendered file. Recorded in decision-9 (f2dec3b9 on agent/topic-ownership-adr-v2), now accepted. `/api/plugin --standalone` is not load-state evidence. Raw output kept in the worktree's .scratch/.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
@@ -75,5 +74,18 @@ metadata:
   lease_ttl_seconds: '14400'
 ```
 decision-9 blocker; PR held until this settles (option b)
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-ad18b501cf4a429bac5bfcf02520eb27
+type: release_task
+actor: opencode@L37V3P6GQ3
+timestamp: '2026-12-18T17:59:17.725626Z'
+result: succeeded
+task_id: DOT-447
+from_status: inprogress
+to_status: todo
+```
+done; decision-9 accepted
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->

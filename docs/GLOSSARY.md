@@ -137,11 +137,65 @@ self-merge code in a blast radius, work unattended. Doc of record: `AGENTS.md`
 The vetting a skill passes before this project depends on it — licence,
 provenance, behaviour. Lives in `tools/skill-trust/`.
 
+## agent extension
+
+One coding agent's integration inside a topic: the env fragment, config key,
+or plugin package the topic writes for that agent. Each extension has an
+install test and an undo/removal test. Doc of record: `docs/TOPICS.md` § Use
+and edge-case test classes.
+
+## owned state
+
+Reproducible state a topic creates through its lifecycle — files, config
+keys, services, plugin registrations, package caches — that its `remove.yaml`
+reverses. Not preserved data. Doc of record: `spec.md` § Behavior: Topics —
+removal leaves consumers working.
+
+## preserved data
+
+Expensive state a topic keeps through removal (for example LoreAI's memory
+database and `.lore` metadata), printed loudly with the command to purge it.
+Excluded from "artifacts" when removal is checked. Doc of record:
+`docs/TOPICS.md` § CRUD ownership invariant.
+
+## topic state
+
+The combined enablement state for a topic: committed intent in
+`dotfiles/machines.yml` (`topics.state`) merged with the machine-local
+override file, where the local file wins on disagreement. `latest` runs the
+topic; `absent` skips it and converges its removal. Doc of record:
+`docs/TOPICS.md` § Per-machine topic enablement.
+
 ## topic
 
 The unit of machine configuration: a directory under `home/dotfiles/apps/` carrying a
 `topic.yml`, Ansible tasks, and chezmoi-managed files, with one concern per
 layer. Doc of record: `docs/TOPICS.md`.
+
+## owning topic
+
+The one topic a deployed path belongs to. It renders, installs and removes that
+path; no other topic touches it. Paths no topic lists have no owning topic.
+Doc of record: `backlog/decisions/decision-9`.
+
+## extension point
+
+The only route by which one topic adds to another topic's files:
+`apps/<extender>/contribs/<host>.*`, merged by the host's template. The host
+never names its extenders. Doc of record: `backlog/decisions/decision-9`.
+
+## extends edge
+
+The ordering link from an extending topic to its host, read from the
+`contribs/<host>.*` file names. Hosts install first and are removed last. The
+edge sets order only and never fails a run. Doc of record:
+`backlog/decisions/decision-9`.
+
+## topic_chezmoi
+
+The `topic.yml` list of every chezmoi target path a topic owns, each tagged
+rendered, seeded, patched or human-owned. Removal guards and the scoped apply
+read it. Doc of record: `backlog/decisions/decision-9`.
 
 ## worktree
 
