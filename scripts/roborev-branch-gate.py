@@ -32,59 +32,51 @@ def current_branch() -> str:
     return head.stdout.strip() if head.returncode == 0 else ""
 
 
-def push_target() -> tuple[str, str]:
-    """Return (roborev branch ref, pushed commit), or ("", "") to skip."""
+def pushed_commit() -> str:
+    """The immutable pushed commit to review, or "" when the push is skipped."""
     local = env("PRE_COMMIT_LOCAL_BRANCH")
     remote = env("PRE_COMMIT_REMOTE_BRANCH")
     target = env("PRE_COMMIT_TO_REF") or "HEAD"
-    if local.startswith("refs/tags/") or remote.startswith("refs/tags/"):
-        return "", ""
-    if local == "refs/heads/main" or remote == "refs/heads/main":
-        return "", ""
+    destination = remote or local
+    if destination.startswith("refs/tags/"):
+        return ""
+    if destination == "refs/heads/main":
+        return ""
     if set(target) == {"0"}:
-        return "", ""
-    target_ref = git("rev-parse", "--verify", "--quiet", f"{target}^{{commit}}")
-    if target_ref.returncode:
-        return "", ""
-    sha = target_ref.stdout.strip()
+        return ""
+    resolved = git("rev-parse", "--verify", "--quiet", f"{target}^{{commit}}")
+    if resolved.returncode:
+        return ""
+    sha = resolved.stdout.strip()
+    if remote:
+        return sha if remote.startswith("refs/heads/") else ""
     if local.startswith("refs/heads/"):
-        return local.removeprefix("refs/heads/"), target
+        return "" if local == "refs/heads/main" else sha
     head = current_branch()
-    if not head:
-        return "", ""  # genuine detached HEAD (or unborn branch)
-    if remote.startswith("refs/heads/"):
-        branch = remote.removeprefix("refs/heads/")
-    else:
-        branch = head
-    if branch == "main":
-        return "", ""
-    # Name the branch only when it resolves to the pushed commit; an explicit
-    # `<sha>:refs/heads/new` push has no local branch with that name to review.
-    resolved = git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
-    if resolved.returncode == 0 and resolved.stdout.strip() == sha:
-        return branch, target
-    return sha, target
+    if not head or head == "main":
+        return ""  # genuine detached HEAD (or on main)
+    return sha
 
 
 def main() -> int:
     if shutil.which("roborev") is None:
         return 0
-    review_ref, target = push_target()
-    if not review_ref:
+    sha = pushed_commit()
+    if not sha:
         return 0
     base = "origin/main"
     if git("rev-parse", "--verify", "--quiet", base).returncode:
         base = "main"
     if git("rev-parse", "--verify", "--quiet", base).returncode:
         return 0
-    count = git("rev-list", "--count", f"{base}..{target}")
+    count = git("rev-list", "--count", f"{base}..{sha}")
     if count.returncode == 0 and count.stdout.strip() == "0":
         return 0
     return subprocess.run(
         [
             "roborev",
             "review",
-            f"--branch={review_ref}",
+            f"--branch={sha}",
             "--base",
             base,
             "--wait",

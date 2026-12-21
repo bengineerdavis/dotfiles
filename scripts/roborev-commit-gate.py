@@ -26,11 +26,13 @@ def clean_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if k not in GIT_ENV_STRIP}
 
 
-def git(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
+def git(
+    *args: str, cwd: str | None = None, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
         cwd=cwd,
-        env=clean_env(),
+        env=clean_env() if env is None else env,
         text=True,
         capture_output=True,
         check=False,
@@ -40,7 +42,10 @@ def git(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
 def main() -> int:
     if shutil.which("roborev") is None:
         return 0
-    if git("diff", "--cached", "--quiet").returncode == 0:
+    # Read the candidate diff through the caller's index: `git commit -o`
+    # and `git commit <paths>` pass the commit candidate in GIT_INDEX_FILE.
+    outer = dict(os.environ)
+    if git("diff", "--cached", "--quiet", env=outer).returncode == 0:
         return 0
     if git("rev-parse", "--verify", "--quiet", "HEAD").returncode:
         return 0
@@ -57,7 +62,7 @@ def main() -> int:
             return 1
         diff = subprocess.run(
             ["git", "diff", "--cached", "--binary"],
-            env=clean_env(),
+            env=outer,
             capture_output=True,
             check=False,
         )
@@ -74,7 +79,7 @@ def main() -> int:
         if applied.returncode:
             print(applied.stderr.decode("utf-8", "replace").strip(), file=sys.stderr)
             return 1
-        return subprocess.run(
+        review = subprocess.run(
             [
                 "roborev",
                 "review",
@@ -88,8 +93,22 @@ def main() -> int:
             ],
             cwd=worktree,
             env=clean_env(),
+            text=True,
+            capture_output=True,
             check=False,
-        ).returncode
+        )
+        if review.returncode == 0:
+            return 0
+        # A completed FAIL verdict is silent; stderr means roborev could not
+        # run the review (daemon down, agent error), which is not a finding.
+        if review.stderr.strip():
+            print(
+                f"roborev commit gate: review did not complete: "
+                f"{review.stderr.strip()}",
+                file=sys.stderr,
+            )
+            return 0
+        return review.returncode
     finally:
         if worktree.exists():
             git("worktree", "remove", "--force", str(worktree))

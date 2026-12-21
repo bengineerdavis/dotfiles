@@ -7,8 +7,11 @@
   high --min-severity medium` after roborev-flush (whole branch, before a PR).
   Both skip a host without roborev; the branch hook skips main, a detached
   HEAD, tags, deletions and empty ranges, and reviews the pushed commit for an
-  explicit `<sha>:refs/heads/<branch>` push. prek 0.5.7 runs pre-push hooks
-  only for the first ref in a multi-ref push, so push branches separately.
+  explicit `<sha>:refs/heads/<branch>` push. The commit gate reads the index
+  Git supplies (so `git commit -o` is reviewed), blocks only a completed
+  high/critical verdict, and warns and allows a runtime failure. prek 0.5.7
+  runs pre-push hooks only for the first ref in a multi-ref push, so push
+  branches separately.
 
 ### Changed
 

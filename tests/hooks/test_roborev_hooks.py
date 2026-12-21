@@ -55,6 +55,15 @@ def add_commit(repo: Path, name: str = "change.txt") -> None:
     subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", name], check=True)
 
 
+def git_sha(repo: Path, ref: str = "HEAD") -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", ref],
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+
+
 def roborev_env(
     tmp_path: Path,
     *,
@@ -73,6 +82,9 @@ def roborev_env(
             'printf "%s\\n" "$@" > "$ROBOREV_LOG"\n'
             'if [ -n "$ROBOREV_PROBE" ] && [ -e "$ROBOREV_PROBE" ]; then\n'
             '  echo "probe-present:$ROBOREV_PROBE" >> "$ROBOREV_LOG"\n'
+            "fi\n"
+            'if [ -n "${ROBOREV_STDERR:-}" ]; then\n'
+            '  printf "%s\\n" "$ROBOREV_STDERR" >&2\n'
             "fi\n"
             'exit "${ROBOREV_EXIT:-0}"\n'
         )
@@ -216,6 +228,64 @@ def test_commit_gate_blocks_the_commit_on_failure(tmp_path: Path) -> None:
     assert args
 
 
+def test_commit_gate_warns_and_allows_when_roborev_fails_to_run(
+    tmp_path: Path,
+) -> None:
+    repo = git_repo(tmp_path)
+    (repo / "change.txt").write_text("x\n")
+    subprocess.run(["git", "-C", str(repo), "add", "change.txt"], check=True)
+
+    result, args = run_commit_gate(
+        repo,
+        tmp_path,
+        roborev_exit=1,
+        env_extra={"ROBOREV_STDERR": "daemon unreachable"},
+    )
+
+    assert result.returncode == 0
+    assert "review did not complete" in result.stderr
+    assert args
+
+
+def test_commit_gate_reviews_the_alternate_index_for_commit_paths(
+    tmp_path: Path,
+) -> None:
+    repo = git_repo(tmp_path)
+    (repo / "candidate.txt").write_text("candidate\n")
+    (repo / "unrelated.txt").write_text("unrelated\n")
+    subprocess.run(["git", "-C", str(repo), "add", "unrelated.txt"], check=True)
+    alternate = tmp_path / "alternate.index"
+    index_env = {**os.environ, "GIT_INDEX_FILE": str(alternate)}
+    subprocess.run(
+        ["git", "-C", str(repo), "read-tree", "HEAD"], env=index_env, check=True
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "candidate.txt"], env=index_env, check=True
+    )
+
+    candidate, candidate_args = run_commit_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "GIT_INDEX_FILE": str(alternate),
+            "ROBOREV_PROBE": "candidate.txt",
+        },
+    )
+    unrelated, unrelated_args = run_commit_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "GIT_INDEX_FILE": str(alternate),
+            "ROBOREV_PROBE": "unrelated.txt",
+        },
+    )
+
+    assert candidate.returncode == 0, candidate.stderr
+    assert "probe-present:candidate.txt" in candidate_args
+    assert unrelated.returncode == 0, unrelated.stderr
+    assert "probe-present:unrelated.txt" not in unrelated_args
+
+
 def test_commit_gate_does_not_send_untracked_files(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
     (repo / "change.txt").write_text("x\n")
@@ -293,13 +363,14 @@ def test_commit_gate_fails_when_worktree_add_fails(tmp_path: Path) -> None:
 def test_branch_review_is_the_expensive_gate(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
     add_commit(repo)
+    sha = git_sha(repo, "feature")
 
     result, args = run_branch_gate(repo, tmp_path)
 
     assert result.returncode == 0, result.stderr
     assert args == [
         "review",
-        "--branch=feature",
+        f"--branch={sha}",
         "--base",
         "main",
         "--wait",
@@ -328,12 +399,7 @@ def test_branch_review_uses_origin_main_when_present(tmp_path: Path) -> None:
 def test_pushed_branch_is_reviewed_when_main_is_checked_out(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
     add_commit(repo)
-    feature_sha = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "feature"],
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout.strip()
+    feature_sha = git_sha(repo, "feature")
     subprocess.run(["git", "-C", str(repo), "checkout", "-q", "main"], check=True)
 
     result, args = run_branch_gate(
@@ -346,7 +412,7 @@ def test_pushed_branch_is_reviewed_when_main_is_checked_out(tmp_path: Path) -> N
     )
 
     assert result.returncode == 0, result.stderr
-    assert args[:3] == ["review", "--branch=feature", "--base"]
+    assert args[:3] == ["review", f"--branch={feature_sha}", "--base"]
 
 
 def test_tag_push_is_skipped(tmp_path: Path) -> None:
@@ -388,12 +454,7 @@ def test_explicit_sha_push_to_a_new_remote_branch_is_reviewed(
 ) -> None:
     repo = git_repo(tmp_path)
     add_commit(repo)
-    feature_sha = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "feature"],
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout.strip()
+    feature_sha = git_sha(repo, "feature")
     subprocess.run(["git", "-C", str(repo), "checkout", "-q", "main"], check=True)
 
     result, args = run_branch_gate(
@@ -424,12 +485,7 @@ def test_explicit_sha_push_to_a_new_remote_branch_is_reviewed(
 def test_explicit_sha_push_to_main_is_skipped(tmp_path: Path) -> None:
     repo = git_repo(tmp_path)
     add_commit(repo)
-    feature_sha = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "feature"],
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout.strip()
+    feature_sha = git_sha(repo, "feature")
     subprocess.run(["git", "-C", str(repo), "checkout", "-q", "main"], check=True)
 
     result, args = run_branch_gate(
@@ -444,6 +500,71 @@ def test_explicit_sha_push_to_main_is_skipped(tmp_path: Path) -> None:
 
     assert result.returncode == 0
     assert args == []
+
+
+def test_named_main_pushed_to_feature_is_reviewed(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path, branch="main")
+    add_commit(repo)
+    subprocess.run(
+        ["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD~1"],
+        check=True,
+    )
+    sha = git_sha(repo, "main")
+
+    result, args = run_branch_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "PRE_COMMIT_LOCAL_BRANCH": "refs/heads/main",
+            "PRE_COMMIT_REMOTE_BRANCH": "refs/heads/feature",
+            "PRE_COMMIT_TO_REF": sha,
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert args[:3] == ["review", f"--branch={sha}", "--base"]
+    assert args[args.index("--base") + 1] == "origin/main"
+
+
+def test_named_feature_pushed_to_main_is_skipped(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path)
+    add_commit(repo)
+    sha = git_sha(repo, "feature")
+
+    result, args = run_branch_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "PRE_COMMIT_LOCAL_BRANCH": "refs/heads/feature",
+            "PRE_COMMIT_REMOTE_BRANCH": "refs/heads/main",
+            "PRE_COMMIT_TO_REF": sha,
+        },
+    )
+
+    assert result.returncode == 0
+    assert args == []
+
+
+def test_branch_review_uses_the_pushed_sha_not_the_moved_branch(
+    tmp_path: Path,
+) -> None:
+    repo = git_repo(tmp_path)
+    add_commit(repo, "old.txt")
+    old_sha = git_sha(repo, "feature")
+    add_commit(repo, "new.txt")
+
+    result, args = run_branch_gate(
+        repo,
+        tmp_path,
+        env_extra={
+            "PRE_COMMIT_LOCAL_BRANCH": "refs/heads/feature",
+            "PRE_COMMIT_REMOTE_BRANCH": "refs/heads/feature",
+            "PRE_COMMIT_TO_REF": old_sha,
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert args[:2] == ["review", f"--branch={old_sha}"]
 
 
 def test_empty_branch_is_skipped_without_a_review(tmp_path: Path) -> None:
