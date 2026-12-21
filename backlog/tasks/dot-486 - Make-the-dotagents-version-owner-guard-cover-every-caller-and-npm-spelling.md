@@ -4,6 +4,13 @@ title: Make the dotagents version-owner guard cover every caller and npm spellin
 status: To Do
 created_date: 2026-12-21 04:29
 updated_date: 2026-12-21 04:29
+orchestration:
+  status_key: inprogress
+  # Claim push-pending on pop-os (2026-12-21T05:40Z, ses_d68f32276ffe4Xb4zrAA7P5Bss):
+  # agents cannot push, so this claim is local until the author pushes main.
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-21T06:34:39.191763Z'
+  version: 1
 ---
 
 ## Description
@@ -47,3 +54,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-e570c8991c8b43809ccd62badd70a3c7
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-21T05:34:39.191821Z'
+result: succeeded
+task_id: DOT-486
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+DOT-486 implementation from the dot-410 retro handoff; worktree dot-410-semantic-closeout-retro, branch renamed dot-486-guard-callers; maintainer chose this slice
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
