@@ -33,16 +33,22 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Standalone skill-trust resolve uses the pinned executable, and every executable inventory or sync surface is covered without comment or changelog false positives
-- [ ] #2 An unversioned npm package spec fails, while the bare pinned executable and an explicit spec equal to the mise pin remain valid
-- [ ] #3 Removing a caller from the hardcoded surface list and inserting unversioned npx are both seen to fail the guard
-- [ ] #4 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
+- [x] #1 Standalone skill-trust resolve uses the pinned executable, and every executable inventory or sync surface is covered without comment or changelog false positives
+- [x] #2 An unversioned npm package spec fails, while the bare pinned executable and an explicit spec equal to the mise pin remain valid
+- [x] #3 Removing a caller from the hardcoded surface list and inserting unversioned npx are both seen to fail the guard
+- [x] #4 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Implemented on branch `dot-486-guard-callers` (worktree `dot-410-semantic-closeout-retro`, reused at the maintainer's direction), commit bb480fbf: skill-trust's default inventory is the bare pinned binary mirroring `guard_dotagents_list_cmd` (mirror enforced by a test reading both); the pii-redactor shim's not-found message points at the pinned binary instead of unpinned npx; the version-owner test now discovers callers by scanning executable files under the payload, `tools/`, and `scripts/` — only the mise pin declaration (`npm:`-prefixed) or an explicit version equal to the pin is accepted.
 
+Mutation evidence, each seen to fail before the fix commit: a newly created executable invoking `npx @sentry/dotagents@latest` fails `test_no_surface_picks_an_unpinned_package_spec` (a hardcoded list could never have seen it), and restoring the unversioned npx spelling in the pii-redactor message fails the same test. AC #3's "remove a caller from the hardcoded list" is structurally vacuous under discovery — there is no gating list left — so the stronger equivalent (a caller outside any list) was proven instead.
+
+Scope decisions: the pii-redactor line is heredoc prose but a command spelling instructing an install, so it is in scope and fixed rather than exempted; markdown, changelogs, and comment lines stay excluded per the command-not-word split. The task constraint's "PR #187" pointer is stale — 187 is the ADHD loader merge; the actual prose false-positive fix is 237d7be85. CI does not invoke skill-trust (no workflow references it), and the pinned bootstrap npx path in the mise config comment is preserved.
+
+Focused verification: 6 passed (was 4). `tools/skill-trust` suite: 122 passed. Full suite deferred at implementation time: three other sessions' python-matrix runs held the machine (load 25); CI runs the authoritative suite on the PR. Deployed-copy note: `~/bin/pii-redactor` still carries the pre-shim Python (source is ahead; apply pending with the author) — observed, not caused by this change.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
