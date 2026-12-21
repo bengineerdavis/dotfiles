@@ -8,7 +8,7 @@ orchestration:
   lease_owner: opencode
   lease_expires_at: '2026-12-09T18:41:30.339354Z'
   version: 1
-updated_date: 2026-12-17 16:06
+updated_date: 2026-12-21 02:28
 ---
 
 ## Description
@@ -57,9 +57,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-21 follow-up: the merge of PR #208 left duplicate identical definitions of _staged_numstat and _lines_in_index in scripts/check_commit_proportionality.py on main. Queued as DOT-480; this task's acceptance criteria are met but the duplicate cleanup remains there.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
