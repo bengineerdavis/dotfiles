@@ -2,7 +2,7 @@
 id: DOT-483
 title: Enforce test-evidence trailers on test changes and add a PR-template test-evidence
   section
-status: To Do
+status: In Progress
 created_date: 2026-12-21 02:45
 labels:
 - testing
@@ -64,6 +64,11 @@ Decision record 2026-12-18: approved retro item 2 (hook + PR-template prompt).
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Implemented by a fresh execution session (subagent ses_d69722ccfffeYExy90HHN0vtFf) in worktree `.worktrees/dot-483-test-evidence`, branch `dot-483-test-evidence`; PR #243.
+
+Commits: a0213c7dc (hook + tests + prek), 99087ac85 (PR template), 13b085cba (AGENTS pointer).
+Tests: tests/test_evidence/test_test_evidence.py 29 passed; mutations: is_test_path False -> 14 failed, empty-reason escape accepted -> 3 failed. ruff/format/pyrefly clean; prek validate-config OK.
+Measurement record (2026-12-20): scripts/ 2557 mutants; 251-line script 281 mutants; focused tests 0.56s; fast xdist 194.6s; single-process 342-478s; CI 6-9 min; per-commit mutation runner rejected on this cost.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
