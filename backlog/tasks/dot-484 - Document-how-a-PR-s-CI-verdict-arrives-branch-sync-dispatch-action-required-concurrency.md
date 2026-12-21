@@ -2,7 +2,7 @@
 id: DOT-484
 title: Document how a PR's CI verdict arrives (branch-sync dispatch, action_required,
   concurrency)
-status: To Do
+status: In Progress
 created_date: 2026-12-21 02:45
 labels:
 - process
@@ -49,6 +49,9 @@ Decision record 2026-12-18: approved retro item 3.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Implemented by a fresh execution session (subagent ses_d692f1587ffeWrMYawC8fMezht) in worktree `.worktrees/dot-484-ci-docs`, branch `dot-484-ci-docs`; PR #244.
+
+Commit b7580c7a4 adds `### Reading a PR's CI verdict` to AGENTS.md § Commands. Verified: scripts/check-docs-links.py 0 errors; pytest tests/docs 28 passed, 2 known baseline failures; skillet validate valid.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
