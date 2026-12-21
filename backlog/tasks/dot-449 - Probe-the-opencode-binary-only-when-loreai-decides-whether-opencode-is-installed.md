@@ -21,7 +21,7 @@ Ship:
 Constraints:
 
 - decision-9: the extender re-checks by probing the host's binary, never its config
-- check open PR #218 for overlap before starting
+- PR #218 is merged (including decision-9 commit 5ff316a3c); check DOT-432's remaining work before starting
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
