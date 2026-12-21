@@ -4,10 +4,8 @@ title: Make one dotagents version own the state the topic installs and the guard
 status: To Do
 created_date: 2026-12-10 04:40
 orchestration:
-  status_key: inprogress
-  version: 3
-  lease_owner: ses_d7b527f79ffekyj15L8lIXWcvo
-  lease_expires_at: '2026-12-21T03:33:56.987015Z'
+  status_key: todo
+  version: 4
 updated_date: 2026-12-17 15:59
 ---
 
@@ -93,5 +91,18 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 Author confirmed this session takes ownership to integrate PR #225, resolve its gate, merge, and run the retrospective.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-efb5bbfa48ed43a1b9a2b903cf543a4a
+type: release_task
+actor: ses_d7b527f79ffekyj15L8lIXWcvo
+timestamp: '2026-12-21T04:30:16.596988Z'
+result: succeeded
+task_id: DOT-410
+from_status: inprogress
+to_status: todo
+```
+Close this session without merging PR #225. The author-directed shepherd will merge the PR as-is; the pre-flight has its own follow-up branch and DOT-486 records the remaining version-guard gaps.
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
