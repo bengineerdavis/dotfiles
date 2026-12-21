@@ -99,9 +99,14 @@ def main() -> int:
         )
         if review.returncode == 0:
             return 0
-        # A completed FAIL verdict is silent; stderr means roborev could not
-        # run the review (daemon down, agent error), which is not a finding.
-        if review.stderr.strip():
+        # A completed FAIL verdict exits 1 with no error line (warnings may
+        # still appear on stderr). Cobra prints "Error: ..." for runtime
+        # failures such as daemon down or an agent error; those are not
+        # findings, so warn and allow the commit.
+        has_error = any(
+            line.startswith("Error:") for line in review.stderr.splitlines()
+        )
+        if has_error:
             print(
                 f"roborev commit gate: review did not complete: "
                 f"{review.stderr.strip()}",

@@ -239,11 +239,29 @@ def test_commit_gate_warns_and_allows_when_roborev_fails_to_run(
         repo,
         tmp_path,
         roborev_exit=1,
-        env_extra={"ROBOREV_STDERR": "daemon unreachable"},
+        env_extra={"ROBOREV_STDERR": "Error: failed to connect to daemon"},
     )
 
     assert result.returncode == 0
     assert "review did not complete" in result.stderr
+    assert args
+
+
+def test_commit_gate_blocks_a_failed_verdict_even_with_a_warning(
+    tmp_path: Path,
+) -> None:
+    repo = git_repo(tmp_path)
+    (repo / "change.txt").write_text("x\n")
+    subprocess.run(["git", "-C", str(repo), "add", "change.txt"], check=True)
+
+    result, args = run_commit_gate(
+        repo,
+        tmp_path,
+        roborev_exit=1,
+        env_extra={"ROBOREV_STDERR": "Warning: ignoring invalid daemon config"},
+    )
+
+    assert result.returncode != 0
     assert args
 
 
