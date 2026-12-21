@@ -12,8 +12,9 @@ decision-8 made the use/edge-case test classes and VM integration a
 requirement for every topic (spec.md § Behavior: Topics — removal leaves
 consumers working; docs/TOPICS.md § Use and edge-case test classes). The
 current topic template and `topical new` scaffold only lifecycle stubs, so new
-topics arrive without the required test classes or a VM scenario (DOT-432
-implements the policy for loreai + opencode first).
+topics arrive without the required test classes or a VM scenario (DOT-432's
+PR #218 landed the policy and the loreai + opencode baseline; DOT-432 still
+tracks the remaining decision-9 gaps).
 
 Ship:
 
@@ -31,11 +32,11 @@ Ship:
 Constraints:
 
 - Format/template only; rolling the classes onto existing topics is DOT-436.
-- Follow decision-8, spec.md, and docs/TOPICS.md; do not add topic-specific
-  logic to the template.
+- Follow decision-8, decision-9, spec.md, and docs/TOPICS.md; do not add
+  topic-specific logic to the template.
 - Verify the generator's options/docs before changing them (tool surface).
 
-Related: decision-8, DOT-432, DOT-415, DOT-78, DOT-291.
+Related: decision-8, decision-9, DOT-432, DOT-415, DOT-78, DOT-291, DOT-451.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
