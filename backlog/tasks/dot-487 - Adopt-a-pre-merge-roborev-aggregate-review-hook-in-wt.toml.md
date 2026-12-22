@@ -29,7 +29,7 @@ Agreed with the maintainer 2026-12-21: adopt the pre-merge aggregate review now 
 <!-- AC:BEGIN -->
 - [ ] #1 wt hook show lists the pre-merge hook, and a failing aggregate review blocks wt merge
 - [ ] #2 On a host without roborev the hook exits 0 and the merge proceeds
-- [ ] #3 The hook's known limitations (empty review range fails closed; local wt merge coverage only) are recorded in the PR body and this task
+- [ ] #3 The hook's known limitations (an empty review range passes without a review — measured 2026-12-21; local wt merge coverage only) are recorded in the PR body and this task
 <!-- AC:END -->
 
 ## Implementation Notes
