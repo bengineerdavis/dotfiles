@@ -8,6 +8,8 @@ backup_agent = ''
 backup_model = ''
 # Number of related reviews to include as context for this repo.
 review_context_count = 0
+# Extra review instructions added to prompts for this repo.
+review_guidelines = 'When a change touches CI workflows or scripts that claim to verify a ref: require evidence that the result is eligible on the pull request itself. GitHub evaluates pull request checks only for runs triggered by push, pull_request, pull_request_review, pull_request_target, deployment, or deployment_status; checks from workflow_dispatch runs never appear in the pull request checks section and never satisfy required status checks, even on the exact head SHA. Acceptable PR-eligible evidence includes a commit status posted with statuses: write (for example branch-sync/tests), a pull_request run triggered by a non-GITHUB_TOKEN credential, or a check run from a GitHub App. Flag a workflow_dispatch run that claims to verify a pull request head without such evidence.'
 # Use repo review_guidelines instead of appending global review_guidelines.
 review_guidelines_supersede_global = false
 # Override the review job timeout in minutes for this repo.

@@ -758,124 +758,18 @@ almost nothing — the `binned_module` fixture skips without `typer`/`questionar
 
 ### Known failures
 
-**The table and `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` move
-together.** The table is the readable copy; the frozenset is the enforced one.
-`tests/docs/test_suite_baseline_matches_agents_table.py` makes drift a red
-suite, so edit both in one commit.
+`scripts/check_suite_baseline.py` `EXPECTED_FAILURES` is the single source for
+the node IDs CI tolerates on a clean checkout. There is no copy of that list in
+this file. CI passes a JUnit XML report, pytest's exit status and a completion
+marker to the script: an unexpected failure or error rejects the run, an
+expected-but-absent entry is reported nonfatal, and a report that is missing,
+malformed, empty, interrupted or incomplete is not a pass. Entries are exact
+node IDs, never directories.
 
-**One suite fails on a clean checkout.** Everything else in the old baseline now
-passes; those entries were removed on 2026-11-26 after measuring them green.
-
-| Suite        | Count | Why                                                                                                                                                        |
-| ------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/docs` | 2     | Only `test_lore_md_rules_survive.py` — trunk red after the 2026-11 `.lore.md` re-distillation rewrites; verified on pristine origin/main 2026-11-19 and in CI run 45331112024 (2026-11-24). Owning task refreshes or fixes the guard. |
-
-CI on 2026-11-24 measured **2 failed, 1658 passed, 109 skipped**, and the gate
-passed — both failures are the `tests/docs` pair above. The ten `tests/clipped`
-and two `tests/restart_stale` entries the baseline had carried since before
-DOT-73 were measured green on 2026-11-26 (82 passed, 13 skipped) and removed.
-
-The `claude_credentials` profile tests run the real shell fragment under bash.
-The fragment is deployed under `files/zsh/` because a zsh interactive session
-sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
-construct, so no zsh interpreter is needed to test or run it. Shell scripts in
-this repository are bash; CI does not provision zsh.
-
-**One failure class is local to a developer machine, not trunk, and must never
-be added to the baseline** — that would blind the gate wherever the cause is
-fixed:
-
-| Local-only class | Why it fails here | Fix the cause, not the baseline |
-|---|---|---|
-| `tests/guards` antigravity (1) | Drift test reads a cached npx dotagents that declares `~/.gemini/config` | DOT-401 |
-
-Keep the fast loop whole — no `--ignore`:
-
-```bash
-# Tests spread across CPUs. No --ignore: every suite runs, because every suite
-# is now expected to pass.
-uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal
-```
-
-An earlier version of this section recommended `--ignore=tests/clipped
---ignore=tests/restart_stale`. Those entries were removed on 2026-11-26 because
-both suites pass, so skipping them would silently drop 82 passing tests — the
-coverage the refresh exists to restore. If a suite fails on this machine, read
-the table above and fix the cause; do not add an `--ignore`.
-
-**A change is green when the failure LIST matches, not when the count does.**
-An empty failure list is green. Otherwise every failure must match a baseline
-entry, and any other node ID is a regression. Expected-but-absent entries are
-nonfatal (the baseline script's own ruling — a baseline too generous is a lesser
-fault than a gate nobody can run).
-
-**CI applies that rule mechanically.** `.github/workflows/tests.yml` runs the
-full suite on every pull request and every push to `main`, writes a JUnit XML
-report, and passes that report, pytest's recorded exit status, and the
-completion marker to `scripts/check_suite_baseline.py`. The script compares the
-failure node IDs against the table above and fails on anything outside it, so a
-count that holds steady while one suite is fixed and another regresses is
-caught.
-
-It refuses to judge a run it cannot trust, and each refusal has a reason:
-
-- **Malformed or missing XML** — the run did not finish, or the file is
-  truncated, so there is no result rather than a green one.
-- **Zero test cases** — a selection that matched nothing proves nothing.
-- **A status other than 0 or 1** — pytest was interrupted, and tests after the
-  interruption are absent from the report entirely.
-- **A missing completion marker, or one whose reported count is below its
-  collected count** — `pytest.exit(returncode=0)` stops the session with a
-  success status and a well-formed partial report, so the counts are the only
-  evidence that every collected test actually ran.
-- **Tallies that exceed the failure detail** — the report claims failures it
-  does not list.
-
-The status is a **required** argument, not an optional one: a default would read
-as "probably fine", so a hand-run gate would fail open on exactly the run it
-cannot judge.
-
-The baseline is a list of exact node IDs, never of directories. An earlier
-version matched `tests/clipped/` as a prefix, so a brand-new regression beside a
-known clipboard failure passed silently — the same silent-pass shape the script
-exists to prevent.
-
-**The gate reads JUnit XML, not the pytest log.** pytest's human-readable output
-has no reliable delimiter between a node ID and its explanation and no
-unambiguous summary line, which made a text-parsing gate wrong in four ways
-(roborev job 853, measured 2026-11-24): a parametrize id containing ` - ` was
-truncated to a baseline entry, `1 failed, 10 passed, 1 error` hid the error, a
-test failing in its body and erroring in teardown was rejected as incomplete,
-and captured output resembling `=== 999 failed` claimed 999 outcomes. The
-workflow now writes `--junitxml` and the gate reads structure.
-
-`junit_family=xunit1` is **required**: it is the family that emits a `file`
-attribute, which is what turns a testcase back into a repository-relative node
-ID. Under xunit2 the id has to be inferred from a dotted classname, which breaks
-on a test file with a dot in its name — so the gate refuses that report instead
-of guessing.
-
-Without `pyyaml`, `tests/policy` drops from 22 tests to 15 passed / 1 skipped, and
-the skipped module is the one asserting the policy layers grant no permissions —
-so the check that matters most is the one that disappears quietest.
-
-The `llm-ctx` half of `tests/policy/test_logging_guards.py` needs `--with llm --with files-to-prompt` on top, because it imports the script and the script
-declares those. Without them those five tests SKIP — quietly, and they are the
-ones proving a policy guard relents. They are left out of the command above
-because those two pull 34 transitive packages onto every run, which is a real
-cost against a suite already too slow to run per change. Run them deliberately
-when touching a policy caller:
-
-```bash
-uv run --frozen --group test-llm pytest tests/policy -q
-```
-
-Without `pillow` it is louder but worse: `tests/ollama_evals` produces 53 collection
-ERRORS instead of 52 passes, because its `conftest.py` imports the eval harness,
-which imports Pillow at module level. An error is not a skip — the suite aborts
-rather than running what it can. That the documented command omitted `pillow` for
-as long as it did is the argument for running the command as written now and then,
-rather than the one in your shell history.
+A change is green when the failure list matches, not when the count does. The
+gate's contract, the environment traps, the fast-loop advice and the baseline's
+history live in `docs/TESTING.md` — read it before treating a failure as
+pre-existing. Local-only failures must never enter the baseline.
 
 ## Commits
 

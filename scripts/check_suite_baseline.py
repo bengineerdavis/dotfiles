@@ -48,9 +48,10 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-# Suites that fail on a clean checkout, by exact node ID. Keep in step with
-# `AGENTS.md` § Known failures — that table is the readable copy, this is the
-# enforced one. A node ID here that stops failing is reported as stale.
+# The known-failures baseline, by exact node ID — the single source. CI
+# compares the JUnit XML report against this set; `AGENTS.md` § Known failures
+# points here and keeps no second copy. A node ID here that stops failing is
+# reported as stale (nonfatal).
 EXPECTED_FAILURES = frozenset(
     {
         # Known content loss in .lore.md, tracked by DOT-305. The guard is
@@ -356,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
         # corrected in the same commit.
         print(
             f"note: {len(absent)} baseline entr(ies) did not fail. If this change "
-            "fixed them, remove them here and from AGENTS.md § Known failures:",
+            "fixed them, remove them from EXPECTED_FAILURES:",
             file=sys.stderr,
         )
         for nodeid in sorted(absent):
@@ -370,8 +371,8 @@ def main(argv: list[str] | None = None) -> int:
         for nodeid in sorted(unexpected):
             print(f"  {nodeid}", file=sys.stderr)
         print(
-            "\nEither fix it, or add the exact node ID to EXPECTED_FAILURES here "
-            "and to AGENTS.md § Known failures in the same commit.",
+            "\nEither fix it, or add the exact node ID to EXPECTED_FAILURES here. "
+            "Local-only failures must not enter the baseline.",
             file=sys.stderr,
         )
         return 1
