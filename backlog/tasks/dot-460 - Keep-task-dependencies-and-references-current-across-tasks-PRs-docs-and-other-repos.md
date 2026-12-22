@@ -22,12 +22,13 @@ backlog-py 2.2.0 does not maintain links between tasks. Verified 2026-12-18 agai
 
 Ship:
 
-- A survey of what already does this: backlog-md upstream and backlog-md-py features, GitHub linked issues/PRs, Lychee (DOT-293), DOT-139's path validator, and practitioner patterns, with a ranked recommendation and rejected options.
+- A survey of what already does this: backlog-md upstream and backlog-md-py features, GitHub linked issues/PRs, Lychee (DOT-293), DOT-139's path validator, and practitioner patterns; plus change-register mechanisms (backlog-md upstream history features, git-native timelines, in-file revision conventions); with a ranked recommendation and rejected options.
 - A defined check: which link kinds are in scope (task to task, task to PR, task to repo doc, task to another local repo, task to third-party URL) and what "stale" means for each (missing target, closed or merged PR, done dependency, moved path, changed upstream).
 - A trigger decision: a prek hook on `backlog/` changes, a scheduled run, an on-demand skill, or a combination, with the reason each was kept or rejected.
 - A placement decision run through the AGENTS.md build ladder: upstream backlog-md-py feature, a skill in ai-prompt-library, or a check in this repo.
 - Follow-up tasks for the approved mechanism, filed in the repo that owns each.
-- An interim register practice this repo can adopt now, ahead of the survey: semantic decisions (scope, done-condition, ownership, supersession, evidence disposition) are recorded as dated decision records inside the task file itself, one commit per semantic revision; git carries the full content timeline and `orchestration record-run` the execution evidence; no parallel append-only feed is created.
+- An interim register practice this repo can adopt now, ahead of the survey: semantic decisions (scope, done-condition, ownership, supersession, evidence disposition) are recorded as dated revision notes inside the task file itself (not ADRs — those stay under `backlog/decisions/`), one commit per semantic revision; git carries the full content timeline and `orchestration record-run` the execution evidence; no parallel append-only feed is created.
+- An upstream verdict: whether stale-link detection belongs in backlog-md-py or upstream Backlog.md, so other users get it too. If yes, include a drafted issue or feature request; if no, the reason.
 
 Constraints:
 
@@ -36,6 +37,7 @@ Constraints:
 - Network checks of other repos and third-party URLs follow the Lychee security boundary (docs/LINK-CHECKING.md) and stay out of the default commit hook unless proven cheap and offline-safe.
 - Capability claims about backlog-py or any candidate tool cite a probe of the installed version.
 - The register stays limited to semantic decisions; it never becomes an append-only activity feed.
+- Upstream drafts follow the target project's contributor docs and conventions, not this repo's vocabulary. Check the target's existing issues for duplicates first. Nothing is filed upstream without the author's approval.
 
 Requested by the author 2026-12-18 while settling DOT-446's links: tasks that reference others must re-check them as new items arrive. Agreed with the maintainer 2026-12-21: this task also owns the artifact-register question; the interim practice ships as the patch until the survey picks a mechanism.
 <!-- SECTION:DESCRIPTION:END -->
@@ -47,7 +49,8 @@ Requested by the author 2026-12-18 while settling DOT-446's links: tasks that re
 - [ ] #3 Trigger decision names the chosen hook, schedule or skill and why the others were rejected
 - [ ] #4 Placement decision records the build-ladder outcome: upstream backlog-md-py, ai-prompt-library skill, or this repo
 - [ ] #5 Follow-up tasks exist in each owning repo, or the task closes with a recorded negative result
-- [ ] #6 The interim register practice is written into this task and adoptable before the survey concludes
+- [ ] #6 The interim register practice is written into this task and pointed to from docs/agents/issue-tracker.md, so sessions working other tasks can adopt it before the survey concludes
+- [ ] #7 Upstream verdict is recorded with its reason; if upstream work is warranted, a draft issue that follows the target project's conventions and has been checked for duplicates is ready for the author to approve
 <!-- AC:END -->
 
 ## Implementation Notes
