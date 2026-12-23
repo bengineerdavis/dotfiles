@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -87,22 +88,39 @@ def main() -> int:
     count = git("rev-list", "--count", f"{base}..{sha}")
     if count.returncode == 0 and count.stdout.strip() == "0":
         return 0
-    return subprocess.run(
-        [
-            "roborev",
-            "review",
-            f"--branch={sha}",
-            "--base",
-            base,
-            "--wait",
-            "--reasoning",
-            "high",
-            "--min-severity",
-            "medium",
-            "--quiet",
-        ],
-        check=False,
-    ).returncode
+    with tempfile.TemporaryDirectory(prefix="roborev-hooks-") as hooks_dir:
+        review_env = dict(os.environ)
+        review_env.update(
+            {
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "core.hooksPath",
+                "GIT_CONFIG_VALUE_0": hooks_dir,
+            }
+        )
+        review = subprocess.run(
+            [
+                "roborev",
+                "review",
+                f"--branch={sha}",
+                "--base",
+                base,
+                "--wait",
+                "--reasoning",
+                "high",
+                "--min-severity",
+                "medium",
+            ],
+            env=review_env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+    if review.returncode == 0:
+        return 0
+    output = review.stdout.strip() or review.stderr.strip()
+    if output:
+        print(output, file=sys.stderr)
+    return review.returncode
 
 
 if __name__ == "__main__":

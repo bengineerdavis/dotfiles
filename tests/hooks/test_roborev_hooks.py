@@ -83,6 +83,9 @@ def roborev_env(
             'if [ -n "$ROBOREV_PROBE" ] && [ -e "$ROBOREV_PROBE" ]; then\n'
             '  echo "probe-present:$ROBOREV_PROBE" >> "$ROBOREV_LOG"\n'
             "fi\n"
+            'if [ -n "${ROBOREV_STDOUT:-}" ]; then\n'
+            '  printf "%s\\n" "$ROBOREV_STDOUT"\n'
+            "fi\n"
             'if [ -n "${ROBOREV_STDERR:-}" ]; then\n'
             '  printf "%s\\n" "$ROBOREV_STDERR" >&2\n'
             "fi\n"
@@ -204,7 +207,6 @@ def test_commit_gate_is_the_cheap_staged_gate(tmp_path: Path) -> None:
         "low",
         "--min-severity",
         "high",
-        "--quiet",
     ]
 
 
@@ -222,10 +224,16 @@ def test_commit_gate_blocks_the_commit_on_failure(tmp_path: Path) -> None:
     (repo / "change.txt").write_text("x\n")
     subprocess.run(["git", "-C", str(repo), "add", "change.txt"], check=True)
 
-    result, args = run_commit_gate(repo, tmp_path, roborev_exit=1)
+    result, args = run_commit_gate(
+        repo,
+        tmp_path,
+        roborev_exit=1,
+        env_extra={"ROBOREV_STDOUT": "Finding: high issue in change.txt"},
+    )
 
     assert result.returncode != 0
     assert args
+    assert "Finding: high issue in change.txt" in result.stderr
 
 
 def test_commit_gate_warns_and_allows_when_roborev_fails_to_run(
@@ -344,6 +352,27 @@ def test_commit_gate_ignores_external_diff_helpers(tmp_path: Path) -> None:
     assert "probe-present:change.txt" in args
 
 
+def test_commit_gate_ignores_textconv_drivers(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path)
+    (repo / ".gitattributes").write_text("*.dat diff=upper\n")
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "diff.upper.textconv", "tr a-z A-Z"],
+        check=True,
+    )
+    (repo / "sample.dat").write_text("hello\n")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", ".gitattributes", "sample.dat"],
+        check=True,
+    )
+
+    result, args = run_commit_gate(
+        repo, tmp_path, env_extra={"ROBOREV_PROBE": "sample.dat"}
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "probe-present:sample.dat" in args
+
+
 def test_commit_gate_ignores_an_inherited_git_index(tmp_path: Path) -> None:
     """Prek's GIT_INDEX_FILE must not leak into the linked worktree."""
     repo = git_repo(tmp_path)
@@ -429,7 +458,6 @@ def test_branch_review_is_the_expensive_gate(tmp_path: Path) -> None:
         "high",
         "--min-severity",
         "medium",
-        "--quiet",
     ]
 
 
@@ -529,7 +557,6 @@ def test_explicit_sha_push_to_a_new_remote_branch_is_reviewed(
         "high",
         "--min-severity",
         "medium",
-        "--quiet",
     ]
 
 
