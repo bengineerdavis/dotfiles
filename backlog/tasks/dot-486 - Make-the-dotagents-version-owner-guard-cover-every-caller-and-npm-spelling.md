@@ -4,6 +4,13 @@ title: Make the dotagents version-owner guard cover every caller and npm spellin
 status: To Do
 created_date: 2026-12-21 04:29
 updated_date: 2026-12-21 04:29
+orchestration:
+  status_key: inprogress
+  # Claim push-pending on pop-os (2026-12-21T05:40Z, ses_d68f32276ffe4Xb4zrAA7P5Bss):
+  # agents cannot push, so this claim is local until the author pushes main.
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-21T06:34:39.191763Z'
+  version: 1
 ---
 
 ## Description
@@ -26,16 +33,22 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Standalone skill-trust resolve uses the pinned executable, and every executable inventory or sync surface is covered without comment or changelog false positives
-- [ ] #2 An unversioned npm package spec fails, while the bare pinned executable and an explicit spec equal to the mise pin remain valid
-- [ ] #3 Removing a caller from the hardcoded surface list and inserting unversioned npx are both seen to fail the guard
-- [ ] #4 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
+- [x] #1 Standalone skill-trust resolve uses the pinned executable, and every executable inventory or sync surface is covered without comment or changelog false positives
+- [x] #2 An unversioned npm package spec fails, while the bare pinned executable and an explicit spec equal to the mise pin remain valid
+- [x] #3 Removing a caller from the hardcoded surface list and inserting unversioned npx are both seen to fail the guard
+- [x] #4 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Implemented on branch `dot-486-guard-callers` (worktree `dot-410-semantic-closeout-retro`, reused at the maintainer's direction), commit bb480fbf: skill-trust's default inventory is the bare pinned binary mirroring `guard_dotagents_list_cmd` (mirror enforced by a test reading both); the pii-redactor shim's not-found message points at the pinned binary instead of unpinned npx; the version-owner test now discovers callers by scanning executable files under the payload, `tools/`, and `scripts/` — only the mise pin declaration (`npm:`-prefixed) or an explicit version equal to the pin is accepted.
 
+Mutation evidence, each seen to fail before the fix commit: a newly created executable invoking `npx @sentry/dotagents@latest` fails `test_no_surface_picks_an_unpinned_package_spec` (a hardcoded list could never have seen it), and restoring the unversioned npx spelling in the pii-redactor message fails the same test. AC #3's "remove a caller from the hardcoded list" is structurally vacuous under discovery — there is no gating list left — so the stronger equivalent (a caller outside any list) was proven instead.
+
+Scope decisions: the pii-redactor line is heredoc prose but a command spelling instructing an install, so it is in scope and fixed rather than exempted; markdown, changelogs, and comment lines stay excluded per the command-not-word split. The task constraint's "PR #187" pointer is stale — 187 is the ADHD loader merge; the actual prose false-positive fix is 237d7be85. CI does not invoke skill-trust (no workflow references it), and the pinned bootstrap npx path in the mise config comment is preserved.
+
+Focused verification: 6 passed (was 4). `tools/skill-trust` suite: 122 passed. Full suite deferred at implementation time: three other sessions' python-matrix runs held the machine (load 25); CI runs the authoritative suite on the PR. Deployed-copy note: `~/bin/pii-redactor` still carries the pre-shim Python (source is ahead; apply pending with the author) — observed, not caused by this change.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
@@ -47,3 +60,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-e570c8991c8b43809ccd62badd70a3c7
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-21T05:34:39.191821Z'
+result: succeeded
+task_id: DOT-486
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+DOT-486 implementation from the dot-410 retro handoff; worktree dot-410-semantic-closeout-retro, branch renamed dot-486-guard-callers; maintainer chose this slice
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
