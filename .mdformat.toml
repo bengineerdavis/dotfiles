@@ -1,0 +1,6 @@
+# mdformat reads this from the repo root (and any parent dir), so the
+# on-save formatter in opencode and any manual run agree with it.
+# Default numbering is off, which rewrites every ordered list to
+# "1. 1. 1." — destroying PRD.md's numbered requirements. Keep authors'
+# numbers.
+number = true
