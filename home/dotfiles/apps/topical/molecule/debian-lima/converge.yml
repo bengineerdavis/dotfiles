@@ -1,0 +1,11 @@
+---
+# Install the real topic in the disposable guest. The git remote is
+# reachable from the guest; no host credentials are used.
+- name: Converge apps/topical
+  hosts: all
+  gather_facts: true
+  become: false
+  tasks:
+    - name: Install the topical topic
+      ansible.builtin.include_role:
+        name: apps/topical
