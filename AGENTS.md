@@ -733,9 +733,12 @@ that deleted nothing.
 ```bash
 # Fast loop — the default for iteration. Tests spread across CPUs. Measured on
 # this machine 2026-09-23 (32 cores, 641 passed / 2 pre-existing failures):
-# 170s -> 47s. Run one suite at a time. Two at once contend on the uv cache lock
-# and Hypothesis starts reporting deadline failures that are CPU starvation, not
-# bugs — which is corrupted evidence, worse than a slow run.
+# 170s -> 47s. One suite at a time — heavy work takes turns
+# (docs/GLOSSARY.md); the pytest-busy adoption (DOT-431) mechanizes this so
+# nobody, including coding agents, has to remember it. Until then it is on
+# you: two at once contend on the uv cache lock and Hypothesis starts
+# reporting deadline failures that are CPU starvation, not bugs — which is
+# corrupted evidence, worse than a slow run.
 uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal
 
 # Merge gate — the full suite, unsplit, because a merge gate compares the whole
@@ -786,8 +789,8 @@ suite, so edit both in one commit.
 **One suite fails on a clean checkout.** Everything else in the old baseline now
 passes; those entries were removed on 2026-11-26 after measuring them green.
 
-| Suite        | Count | Why                                                                                                                                                        |
-| ------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Suite        | Count | Why                                                                                                                                                                                                                                   |
+| ------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tests/docs` | 2     | Only `test_lore_md_rules_survive.py` — trunk red after the 2026-11 `.lore.md` re-distillation rewrites; verified on pristine origin/main 2026-11-19 and in CI run 45331112024 (2026-11-24). Owning task refreshes or fixes the guard. |
 
 CI on 2026-11-24 measured **2 failed, 1658 passed, 109 skipped**, and the gate
@@ -805,9 +808,9 @@ this repository are bash; CI does not provision zsh.
 be added to the baseline** — that would blind the gate wherever the cause is
 fixed:
 
-| Local-only class | Why it fails here | Fix the cause, not the baseline |
-|---|---|---|
-| `tests/guards` antigravity (1) | Drift test reads a cached npx dotagents that declares `~/.gemini/config` | DOT-401 |
+| Local-only class               | Why it fails here                                                        | Fix the cause, not the baseline |
+| ------------------------------ | ------------------------------------------------------------------------ | ------------------------------- |
+| `tests/guards` antigravity (1) | Drift test reads a cached npx dotagents that declares `~/.gemini/config` | DOT-401                         |
 
 Keep the fast loop whole — no `--ignore`:
 
@@ -817,8 +820,7 @@ Keep the fast loop whole — no `--ignore`:
 uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal
 ```
 
-An earlier version of this section recommended `--ignore=tests/clipped
---ignore=tests/restart_stale`. Those entries were removed on 2026-11-26 because
+An earlier version of this section recommended `--ignore=tests/clipped --ignore=tests/restart_stale`. Those entries were removed on 2026-11-26 because
 both suites pass, so skipping them would silently drop 82 passing tests — the
 coverage the refresh exists to restore. If a suite fails on this machine, read
 the table above and fix the cause; do not add an `--ignore`.
@@ -863,7 +865,7 @@ exists to prevent.
 **The gate reads JUnit XML, not the pytest log.** pytest's human-readable output
 has no reliable delimiter between a node ID and its explanation and no
 unambiguous summary line, which made a text-parsing gate wrong in four ways
-(roborev job 853, measured 2026-11-24): a parametrize id containing ` - ` was
+(roborev job 853, measured 2026-11-24): a parametrize id containing `-` was
 truncated to a baseline entry, `1 failed, 10 passed, 1 error` hid the error, a
 test failing in its body and erroring in teardown was rejected as incomplete,
 and captured output resembling `=== 999 failed` claimed 999 outcomes. The
