@@ -63,6 +63,17 @@ resolver, the eval harness, the usage profiler, the research tool. That tooling
 is currently the most active area of the repository, and that is a distortion to
 correct rather than a fact to enshrine.
 
+## What it is also for
+
+A testing-and-development ground for the principles agentic repository work
+runs on. A principle is stated here, applied here, and stamped into the
+fleet's agentic projects once it holds (author directive, 2026-12-17). The
+first named principle is [heavy work takes turns](docs/GLOSSARY.md#heavy-work-takes-turns):
+when two heavy jobs would run at once, they take turns, and when a recurring
+constraint has a classic solution, that solution rides in the artifact's
+default behavior rather than a checklist anyone must remember. Its first
+mechanized instance is the pytest-busy adoption (DOT-431).
+
 ## Architecture: provision, initialize, state
 
 Three layers, and one rule that joins them.

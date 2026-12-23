@@ -1,17 +1,15 @@
 ---
 id: DOT-401
 title: Cover the antigravity skill relocation in the guard's agent homes
-status: To Do
+status: Done
 created_date: 2026-11-24 06:43
 labels:
 - bug
 priority: high
-updated_date: 2026-12-21 03:53
+updated_date: 2026-12-21 05:32
 orchestration:
-  status_key: inprogress
-  version: 3
-  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
-  lease_expires_at: '2026-12-21T05:53:29.288771Z'
+  status_key: todo
+  version: 4
 ---
 
 ## Description
@@ -35,9 +33,9 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 tests/guards/test_guard_wiring.py::test_guard_covers_every_agent_dotagents_relocates passes where it previously failed
-- [ ] #2 guard_agent_homes contains a ~/.gemini/config entry
-- [ ] #3 A mutation removing the Gemini entry from guard defaults makes the test fail
+- [x] #1 tests/guards/test_guard_wiring.py::test_guard_covers_every_agent_dotagents_relocates passes where it previously failed
+- [x] #2 guard_agent_homes contains a ~/.gemini/config entry
+- [x] #3 A mutation removing the Gemini entry from guard defaults makes the test fail
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -45,13 +43,13 @@ Constraints:
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Merged duplicate DOT-439 (2026-12-21): the refreshed cached @sentry/dotagents 3.5.0 package contains antigravity.js with userSkillsParentDirs [join(homedir(), ".gemini", "config")]; 3.3.0 has no antigravity definition. When adding KNOWN_RELOCATION_TARGETS, name the introducing dotagents version (3.5.0) in the comment.
 Implemented on branch dot-401-antigravity, PR #242 (https://github.com/bengineerdavis/dotfiles/pull/242). guard_agent_homes now includes {{ HOME }}/.gemini/config (dotagents 3.5.0 antigravity target) and KNOWN_RELOCATION_TARGETS maps [join(homedir(), ".gemini", "config")] -> /.gemini/config. Verified: target test passes, pytest tests/guards 33 passed, mutation removing the entry made the target test fail (trailers on commit 134e213f), full suite 2 failed (known tests/docs baseline) / 1809 passed / 25 skipped, pre-push python matrix passed across all four tox interpreters, skillet validate valid.
+Merged via PR #242 as c47e51bd7 (PR #242 merged 2026-12-21; changelog collected in 41b89257c). Worktree .worktrees/dot-401-antigravity and local branch dot-401-antigravity reaped after verifying c06310e2a is an ancestor of origin/main; remote branch ref dot-401-antigravity remains on origin.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+PR #242 merged: guard_agent_homes covers Google Antigravity's ~/.gemini/config skills directory introduced in @sentry/dotagents 3.5.0, and KNOWN_RELOCATION_TARGETS maps its relocation expression to /.gemini/config. Verified with tests/guards (33 passed) and a mutation removing the entry (target test failed, trailers on 134e213f).
 <!-- SECTION:FINAL_SUMMARY:END -->
-
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
@@ -100,5 +98,18 @@ metadata:
   lease_ttl_seconds: '7200'
 ```
 DOT-401 implemented in PR #242; keeping claim until merge
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-1aef311a26794ac39be01b72eaa7b5c4
+type: release_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-21T05:32:46.447737Z'
+result: succeeded
+task_id: DOT-401
+from_status: inprogress
+to_status: todo
+```
+PR #242 merged (c47e51bd7); closing DOT-401
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
