@@ -1,12 +1,12 @@
 ---
 id: DOT-410
 title: Make one dotagents version own the state the topic installs and the guard audits
-status: To Do
+status: Done
 created_date: 2026-12-10 04:40
 orchestration:
   status_key: todo
   version: 4
-updated_date: 2026-12-17 15:59
+updated_date: 2026-12-21 05:20
 ---
 
 ## Description
@@ -41,9 +41,8 @@ Claim push-pending on pop-os: ses_d7b527f79ffekyj15L8lIXWcvo's claim is committe
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Merged: PR #225 (merge commit 61524d40c), merged by this session after the shepherd released its lease (orchestration version 4, no owner). The branch went through a shepherd rewrite on 2026-12-21 that dropped the fail-fast pre-flight (rebase casualty) and the two baseline commits (correctly superseded by DOT-314/PR #202). Re-land of the pre-flight is branch dot-410-preflight, commit 183609c6, push pending DOT-401 (machine-local antigravity relocation guard blocks the python-matrix hook). Full thread: keyword THREAD-410, handoff in .scratch/THREAD-410-handoff.md.
 <!-- SECTION:FINAL_SUMMARY:END -->
-
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
