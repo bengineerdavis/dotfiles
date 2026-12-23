@@ -683,6 +683,15 @@ hands over the agent's own reading and turns the check into a rubber stamp —
 the one thing it exists to prevent. Options stay neutral; the agent's reasoning
 belongs in the report it already wrote.
 
+### Answer the roborev reviews
+
+Every commit gets a roborev review. An open review with a failing verdict is a
+finding nobody answered: read it (`roborev job show <id>`), fix it or record
+why it is invalid (`roborev job comment <id> "..."`), then close it
+(`roborev job close <id>`). A pre-push hook fails the push when a commit in
+the push range has an open failing review; a daemon that is down does not
+block the push, the same rule as the flush hook.
+
 ## Trust ladder
 
 Autonomy is earned per task class and blast radius, never globally. The rungs,
@@ -759,6 +768,26 @@ bash home/dotfiles/executable_run-role.sh <topic> enable   # re-enable and insta
 A bare `pytest tests` reports "24 passed, 89 skipped" and looks green while testing
 almost nothing — the `binned_module` fixture skips without `typer`/`questionary`.
 
+### Reading a PR's CI verdict
+
+After `.github/workflows/branch-sync.yml` updates a PR branch, the
+`pull_request` run on the bot-updated head concludes `action_required` in 0s:
+GitHub holds it for approval and executes nothing. The real verdict is the
+`workflow_dispatch` run that `scripts/sync-pr-branches.py` dispatches on the new
+head. If `main` moves again, branch-sync updates the branch and dispatches
+again, and `tests.yml`'s concurrency group cancels the superseded dispatched
+run — so `gh pr checks` can sit pending or show no checks while the real run is
+elsewhere or cancelled. Ignore the `action_required` runs. The local stopgap is
+DOT-434; the observed behaviour is recorded in DOT-481.
+
+Find the newest `workflow_dispatch` run on the current head, then watch it
+instead of polling `gh pr checks`:
+
+```bash
+gh run list --repo bengineerdavis/dotfiles --branch <branch> --workflow Tests --event workflow_dispatch
+gh run watch --repo bengineerdavis/dotfiles <id>
+```
+
 ### Known failures
 
 **The table and `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` move
@@ -784,13 +813,9 @@ sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
 construct, so no zsh interpreter is needed to test or run it. Shell scripts in
 this repository are bash; CI does not provision zsh.
 
-**One failure class is local to a developer machine, not trunk, and must never
-be added to the baseline** — that would blind the gate wherever the cause is
-fixed:
-
-| Local-only class               | Why it fails here                                                        | Fix the cause, not the baseline |
-| ------------------------------ | ------------------------------------------------------------------------ | ------------------------------- |
-| `tests/guards` antigravity (1) | Drift test reads a cached npx dotagents that declares `~/.gemini/config` | DOT-401                         |
+**A failure caused by one developer machine's state is not trunk red and must
+never be added to the baseline** — that would blind the gate wherever the cause
+is fixed.
 
 Keep the fast loop whole — no `--ignore`:
 
@@ -1029,7 +1054,10 @@ in practice only the host platform was ever tested.
 A test is not finished until it has been seen to fail against a deliberately
 broken copy — `spec.md` § Verification makes this a SHALL. Record the evidence
 as commit trailers, `Mutation:` and `Failing-test:`; only trailers are
-greppable.
+greppable. `scripts/check_test_evidence.py` (the `test-evidence` commit-msg
+hook) requires them, or `Mutation: none — <reason>` for a pure refactor,
+whenever a commit changes a test path. It checks presence and shape only; the
+reviewer reads the content.
 
 `docs/TESTING.md` has the working detail: which mutations have actually bitten
 here, how to read WHICH tests failed, the harness traps, and when a property or
