@@ -114,7 +114,31 @@ def _guard_list_cmd() -> str:
 SCAN_TREES = (PAYLOAD_ROOT, REPO / "tools", REPO / "scripts")
 _SKIP_PARTS = {"tests", "docs", "changelog.d", ".git", "node_modules"}
 _SCAN_SUFFIXES = {".sh", ".py", ".toml", ".yaml", ".yml"}
-_SPEC = re.compile(r"(npm:)?@sentry/dotagents(?:@(\S+))?")
+# The version capture stops at quotes, whitespace, and shell metacharacters:
+# a quoted invocation (`npx -y "@sentry/dotagents@3.4.0" --user init`) must
+# read as the exact pin, not as `3.4.0"` (roborev review 1281).
+_SPEC = re.compile(r"(npm:)?@sentry/dotagents(?:@([\w.+-]+))?")
+
+
+def _spec_violations(line: str, where: str, pin: str) -> list[str]:
+    """The unpinned-spec problems one line carries, each with its fix."""
+    problems: list[str] = []
+    for match in _SPEC.finditer(line):
+        if match.group(1):  # `npm:` — the mise backend spelling
+            if match.group(2) not in (None, pin):
+                problems.append(
+                    f"{where} installs @sentry/dotagents@"
+                    f"{match.group(2)} through mise — only the pin "
+                    f"({pin}) may be invoked (DOT-486)"
+                )
+        elif match.group(2) != pin:
+            problems.append(
+                f"{where} spells the package without the pin "
+                f"({match.group(2) or 'no version at all'}) — run the "
+                f"pinned binary by name, or npx at exactly {pin} "
+                "(DOT-486)"
+            )
+    return problems
 
 
 def _scanned_files():
@@ -150,23 +174,33 @@ def test_no_surface_picks_an_unpinned_package_spec() -> None:
             stripped = line.strip()
             if stripped.startswith("#") or stripped.startswith("//"):
                 continue
-            for match in _SPEC.finditer(line):
-                where = f"{path.relative_to(REPO)}:{lineno}"
-                if match.group(1):  # `npm:` — the mise backend spelling
-                    if match.group(2) not in (None, pin):
-                        problems.append(
-                            f"{where} installs @sentry/dotagents@"
-                            f"{match.group(2)} through mise — only the pin "
-                            f"({pin}) may be invoked (DOT-486)"
-                        )
-                elif match.group(2) != pin:
-                    problems.append(
-                        f"{where} spells the package without the pin "
-                        f"({match.group(2) or 'no version at all'}) — run the "
-                        f"pinned binary by name, or npx at exactly {pin} "
-                        "(DOT-486)"
-                    )
+            problems.extend(
+                _spec_violations(line, f"{path.relative_to(REPO)}:{lineno}", pin)
+            )
     assert not problems, "\n".join(problems)
+
+
+def test_quoted_pinned_spec_is_accepted() -> None:
+    """A package spec inside shell quoting still reads as its version.
+
+    Quoting is command syntax, not part of the spec: `npx -y
+    "@sentry/dotagents@3.4.0"` selects the pin exactly as the unquoted
+    spelling does (roborev review 1281). Every quoting-mark-adjacent
+    rejection case must keep failing.
+    """
+    pin = _pin()
+    quoted = 'cmd: npx -y "@sentry/dotagents@3.4.0" --user init'.replace("3.4.0", pin)
+    assert _spec_violations(quoted, "t:1", pin) == [], quoted
+
+    single_quoted = f"cmd: npx -y '@sentry/dotagents@{pin}' --user list"
+    assert _spec_violations(single_quoted, "t:1", pin) == [], single_quoted
+
+    for line in (
+        'cmd: npx -y "@sentry/dotagents@latest" --user init',
+        "cmd: npx -y '@sentry/dotagents' --user init",
+        'cmd: npx -y "@sentry/dotagents@9.9.9" --user init',
+    ):
+        assert _spec_violations(line, "t:1", pin), line
 
 
 def test_skill_trust_default_inventory_mirrors_the_guard() -> None:
