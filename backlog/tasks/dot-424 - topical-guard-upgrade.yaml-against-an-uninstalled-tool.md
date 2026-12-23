@@ -5,6 +5,11 @@ status: To Do
 created_date: 2026-12-15 15:52
 dependencies:
 - DOT-415
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+  lease_expires_at: '2026-12-23T18:32:07.242651Z'
+  version: 1
 ---
 
 ## Description
@@ -43,3 +48,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-577a0752c0cd474cb7944df6cd90ec18
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-23T16:32:07.242706Z'
+result: succeeded
+task_id: DOT-424
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+Salvage topical upgrade guard and VM scenario from chezmoi sync for mcp and loreai session
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
