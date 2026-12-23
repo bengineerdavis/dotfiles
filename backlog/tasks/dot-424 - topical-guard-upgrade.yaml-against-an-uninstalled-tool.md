@@ -10,6 +10,7 @@ orchestration:
   lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
   lease_expires_at: '2026-12-23T18:32:07.242651Z'
   version: 1
+updated_date: 2026-12-23 16:52
 ---
 
 ## Description
@@ -36,9 +37,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Salvaged from the uncommitted work of active session "chezmoi sync for mcp and loreai" (ses_e810fe670ffeuSppN8tjc9c1Zf) in stale worktree .worktrees/dot-242-2-state (branch topical-vm-scenario). Implemented on branch dot-424-topical-upgrade, PR #250 (https://github.com/bengineerdavis/dotfiles/pull/250): upgrade.yaml presence probe + uv no-op on stdout/stderr; topical debian-lima Molecule scenario (verify-before-side_effect order, shim path and shim-removal fixes); hermetic fake-uv tests in tests/topics/test_topical_upgrade.py. Verified: 3 tests pass; mutation reverting upgrade.yaml fails 2 of 3 (trailers ed2c194c); playbook --tags upgrade succeeds with topical absent (old task fails); ansible-lint 0 failures/0 warnings; pre-push ruff/pyrefly/docs/roborev gates passed; local python-matrix skipped while other tox matrices active, PR CI runs full suite; VM scenario not re-run end-to-end on this branch.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
