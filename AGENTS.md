@@ -213,6 +213,26 @@ bash home/dotfiles/executable_run-role.sh <topic> enable   # re-enable and insta
 A bare `pytest tests` reports "24 passed, 89 skipped" and looks green while testing
 almost nothing — the `binned_module` fixture skips without `typer`/`questionary`.
 
+### Reading a PR's CI verdict
+
+After `.github/workflows/branch-sync.yml` updates a PR branch, the
+`pull_request` run on the bot-updated head concludes `action_required` in 0s:
+GitHub holds it for approval and executes nothing. The real verdict is the
+`workflow_dispatch` run that `scripts/sync-pr-branches.py` dispatches on the new
+head. If `main` moves again, branch-sync updates the branch and dispatches
+again, and `tests.yml`'s concurrency group cancels the superseded dispatched
+run — so `gh pr checks` can sit pending or show no checks while the real run is
+elsewhere or cancelled. Ignore the `action_required` runs. The local stopgap is
+DOT-434; the observed behaviour is recorded in DOT-481.
+
+Find the newest `workflow_dispatch` run on the current head, then watch it
+instead of polling `gh pr checks`:
+
+```bash
+gh run list --repo bengineerdavis/dotfiles --branch <branch> --workflow Tests --event workflow_dispatch
+gh run watch --repo bengineerdavis/dotfiles <id>
+```
+
 ### Known failures
 
 **The table and `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` move
