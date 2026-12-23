@@ -303,3 +303,36 @@ entry = "python3 scripts/check_untracked.py"
 pass_filenames = false
 always_run = true
 stages = ["pre-commit"]
+
+# 5. roborev gates: cheap at commit, expensive before push.
+#    pre-commit runs scripts/roborev-commit-gate.py: a low-reasoning review
+#    of the staged diff in an isolated worktree (so untracked files are not
+#    sent), failing only on high or critical findings.
+#    pre-push runs the whole-branch review at high effort with a medium
+#    failure floor — after roborev-flush, so pending post-commit reviews
+#    have flushed first. Both hooks skip a host without roborev (it is
+#    per-machine state, not a repo dependency); the branch hook also skips
+#    main, a detached HEAD, and a branch with no commits beyond its review
+#    base. The repo's automatic post-commit reviews use review_reasoning =
+#    'low' in .roborev.toml so per-commit work stays cheap. Both reviews
+#    pass --quiet, so roborev does not auto-install or rewrite git hooks.
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "roborev-commit-review"
+name = "roborev — quick review of the change about to be committed"
+language = "system"
+entry = "python3 scripts/roborev-commit-gate.py"
+pass_filenames = false
+always_run = true
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "roborev-branch-review"
+name = "roborev — whole-branch review before push"
+language = "system"
+entry = "python3 scripts/roborev-branch-gate.py"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
