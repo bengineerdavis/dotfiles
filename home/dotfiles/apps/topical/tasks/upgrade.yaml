@@ -7,7 +7,20 @@
 # `uv tool upgrade` follows the install spec's ref; the changed_when reads
 # the verified "Nothing to upgrade" string rather than a guessed update one
 # (uv 0.9.x output, this machine, 2026-10-21).
+#
+# Presence-gated: the router runs upgrade BEFORE install, so on a fresh
+# machine this task would fail before the install ever gets its chance
+# (proven in the debian-lima VM, 2026-12-17 — roborev job 991-class). When
+# absent, install (immediately after) provides presence and this upgrade
+# provides currency on the next cycle.
+- name: "List installed uv tools"
+  ansible.builtin.command: uv tool list
+  register: topical_uv_tools_upgrade_probe
+  changed_when: false
+  check_mode: false
+
 - name: "Upgrade topical via uv tool"
   ansible.builtin.command: uv tool upgrade topical
   register: topical_upgrade_result
   changed_when: "'Nothing to upgrade' not in topical_upgrade_result.stdout"
+  when: topical_uv_tools_upgrade_probe.stdout is search("^topical v", multiline=True)
