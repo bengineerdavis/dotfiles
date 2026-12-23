@@ -1,3 +1,15 @@
 # Fresh task worktrees start from a fetched, fast-forwarded main.
 # Existing branches are left alone; dirty or diverged main fails closed.
 pre-switch = "python3 scripts/sync-task-base.py --default-branch {{ default_branch }} --target {{ branch }}"
+
+# Aggregate roborev review at the integration point: wt merge runs this before
+# a branch lands on main, and a failed review (exit 1) blocks the merge.
+# Extends the prek gates of PR #229 (cheap review at commit, whole-branch
+# review at pre-push) to the merge step they do not see. Skips a host without
+# roborev — it is per-machine state, not a repo dependency. Known limits: a
+# branch with no commits beyond its base passes without a review (measured
+# exit 0, 2026-12-21 — nothing to review), and only local `wt merge` is
+# covered; GitHub-side merges bypass worktrunk hooks. Full close-lifecycle
+# design: agentic-project-template APT-65; interim adoption authorized on
+# DOT-487.
+pre-merge = "command -v roborev >/dev/null 2>&1 || exit 0; roborev review --branch --wait --quiet --reasoning high --min-severity medium"

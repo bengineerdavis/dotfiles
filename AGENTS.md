@@ -683,6 +683,15 @@ hands over the agent's own reading and turns the check into a rubber stamp —
 the one thing it exists to prevent. Options stay neutral; the agent's reasoning
 belongs in the report it already wrote.
 
+### Answer the roborev reviews
+
+Every commit gets a roborev review. An open review with a failing verdict is a
+finding nobody answered: read it (`roborev job show <id>`), fix it or record
+why it is invalid (`roborev job comment <id> "..."`), then close it
+(`roborev job close <id>`). A pre-push hook fails the push when a commit in
+the push range has an open failing review; a daemon that is down does not
+block the push, the same rule as the flush hook.
+
 ## Trust ladder
 
 Autonomy is earned per task class and blast radius, never globally. The rungs,
@@ -733,9 +742,12 @@ that deleted nothing.
 ```bash
 # Fast loop — the default for iteration. Tests spread across CPUs. Measured on
 # this machine 2026-09-23 (32 cores, 641 passed / 2 pre-existing failures):
-# 170s -> 47s. Run one suite at a time. Two at once contend on the uv cache lock
-# and Hypothesis starts reporting deadline failures that are CPU starvation, not
-# bugs — which is corrupted evidence, worse than a slow run.
+# 170s -> 47s. One suite at a time — heavy work takes turns
+# (docs/GLOSSARY.md); the pytest-busy adoption (DOT-431) mechanizes this so
+# nobody, including coding agents, has to remember it. Until then it is on
+# you: two at once contend on the uv cache lock and Hypothesis starts
+# reporting deadline failures that are CPU starvation, not bugs — which is
+# corrupted evidence, worse than a slow run.
 uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal
 
 # Merge gate — the full suite, unsplit, because a merge gate compares the whole
@@ -756,6 +768,26 @@ bash home/dotfiles/executable_run-role.sh <topic> enable   # re-enable and insta
 A bare `pytest tests` reports "24 passed, 89 skipped" and looks green while testing
 almost nothing — the `binned_module` fixture skips without `typer`/`questionary`.
 
+### Reading a PR's CI verdict
+
+After `.github/workflows/branch-sync.yml` updates a PR branch, the
+`pull_request` run on the bot-updated head concludes `action_required` in 0s:
+GitHub holds it for approval and executes nothing. The real verdict is the
+`workflow_dispatch` run that `scripts/sync-pr-branches.py` dispatches on the new
+head. If `main` moves again, branch-sync updates the branch and dispatches
+again, and `tests.yml`'s concurrency group cancels the superseded dispatched
+run — so `gh pr checks` can sit pending or show no checks while the real run is
+elsewhere or cancelled. Ignore the `action_required` runs. The local stopgap is
+DOT-434; the observed behaviour is recorded in DOT-481.
+
+Find the newest `workflow_dispatch` run on the current head, then watch it
+instead of polling `gh pr checks`:
+
+```bash
+gh run list --repo bengineerdavis/dotfiles --branch <branch> --workflow Tests --event workflow_dispatch
+gh run watch --repo bengineerdavis/dotfiles <id>
+```
+
 ### Known failures
 
 **The table and `scripts/check_suite_baseline.py` `EXPECTED_FAILURES` move
@@ -766,8 +798,8 @@ suite, so edit both in one commit.
 **One suite fails on a clean checkout.** Everything else in the old baseline now
 passes; those entries were removed on 2026-11-26 after measuring them green.
 
-| Suite        | Count | Why                                                                                                                                                        |
-| ------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Suite        | Count | Why                                                                                                                                                                                                                                   |
+| ------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tests/docs` | 2     | Only `test_lore_md_rules_survive.py` — trunk red after the 2026-11 `.lore.md` re-distillation rewrites; verified on pristine origin/main 2026-11-19 and in CI run 45331112024 (2026-11-24). Owning task refreshes or fixes the guard. |
 
 CI on 2026-11-24 measured **2 failed, 1658 passed, 109 skipped**, and the gate
@@ -781,13 +813,9 @@ sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
 construct, so no zsh interpreter is needed to test or run it. Shell scripts in
 this repository are bash; CI does not provision zsh.
 
-**One failure class is local to a developer machine, not trunk, and must never
-be added to the baseline** — that would blind the gate wherever the cause is
-fixed:
-
-| Local-only class | Why it fails here | Fix the cause, not the baseline |
-|---|---|---|
-| `tests/guards` antigravity (1) | Drift test reads a cached npx dotagents that declares `~/.gemini/config` | DOT-401 |
+**A failure caused by one developer machine's state is not trunk red and must
+never be added to the baseline** — that would blind the gate wherever the cause
+is fixed.
 
 Keep the fast loop whole — no `--ignore`:
 
@@ -797,8 +825,7 @@ Keep the fast loop whole — no `--ignore`:
 uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal
 ```
 
-An earlier version of this section recommended `--ignore=tests/clipped
---ignore=tests/restart_stale`. Those entries were removed on 2026-11-26 because
+An earlier version of this section recommended `--ignore=tests/clipped --ignore=tests/restart_stale`. Those entries were removed on 2026-11-26 because
 both suites pass, so skipping them would silently drop 82 passing tests — the
 coverage the refresh exists to restore. If a suite fails on this machine, read
 the table above and fix the cause; do not add an `--ignore`.
@@ -843,7 +870,7 @@ exists to prevent.
 **The gate reads JUnit XML, not the pytest log.** pytest's human-readable output
 has no reliable delimiter between a node ID and its explanation and no
 unambiguous summary line, which made a text-parsing gate wrong in four ways
-(roborev job 853, measured 2026-11-24): a parametrize id containing ` - ` was
+(roborev job 853, measured 2026-11-24): a parametrize id containing `-` was
 truncated to a baseline entry, `1 failed, 10 passed, 1 error` hid the error, a
 test failing in its body and erroring in teardown was rejected as incomplete,
 and captured output resembling `=== 999 failed` claimed 999 outcomes. The
@@ -1027,7 +1054,10 @@ in practice only the host platform was ever tested.
 A test is not finished until it has been seen to fail against a deliberately
 broken copy — `spec.md` § Verification makes this a SHALL. Record the evidence
 as commit trailers, `Mutation:` and `Failing-test:`; only trailers are
-greppable.
+greppable. `scripts/check_test_evidence.py` (the `test-evidence` commit-msg
+hook) requires them, or `Mutation: none — <reason>` for a pure refactor,
+whenever a commit changes a test path. It checks presence and shape only; the
+reviewer reads the content.
 
 `docs/TESTING.md` has the working detail: which mutations have actually bitten
 here, how to read WHICH tests failed, the harness traps, and when a property or
