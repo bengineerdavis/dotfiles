@@ -13,6 +13,7 @@ orchestration:
   lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
   lease_expires_at: '2026-12-23T17:43:47.402784Z'
   version: 1
+updated_date: 2026-12-23 16:06
 ---
 
 ## Description
@@ -41,9 +42,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Implemented on branch dot-492-agents-known-failures, PR #249 (https://github.com/bengineerdavis/dotfiles/pull/249). Docs-only: removed the stale tests/guards antigravity local-only table from AGENTS.md § Known failures, kept the general warning against baselining machine-local failures. Verified: drift test passes with cached dotagents 3.5.0, tests/docs/test_suite_baseline_matches_agents_table.py passes (EXPECTED_FAILURES unchanged), tests/docs 28 passed with 2 known baseline failures, skillet validate valid, docs-links 0 errors; python-matrix pre-push skipped for the docs-only gate while another session's tox matrix was active.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
