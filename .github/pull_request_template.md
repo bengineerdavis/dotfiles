@@ -19,6 +19,13 @@ Delete any heading that does not apply. An empty PR body is not acceptable.
 <!-- Not "tests pass" — the suite passed before this change too. Which tests,
      which mutations were tried, and which of them were caught. -->
 
+## Test evidence
+
+<!-- Required when tests changed. One line per new or changed test: the
+     mutation tried and the test that went red. The commit trailers carry the
+     same record (`Mutation:` and `Failing-test:`, or `Mutation: none —
+     <reason>` for a pure refactor). Delete this section if no test changed. -->
+
 ## What was deliberately left out
 
 <!-- Scope a reviewer has to guess at is scope they will relitigate. -->
