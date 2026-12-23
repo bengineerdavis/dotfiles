@@ -784,13 +784,9 @@ sources it, but it declares `shellcheck shell=bash` and uses no zsh-only
 construct, so no zsh interpreter is needed to test or run it. Shell scripts in
 this repository are bash; CI does not provision zsh.
 
-**One failure class is local to a developer machine, not trunk, and must never
-be added to the baseline** — that would blind the gate wherever the cause is
-fixed:
-
-| Local-only class               | Why it fails here                                                        | Fix the cause, not the baseline |
-| ------------------------------ | ------------------------------------------------------------------------ | ------------------------------- |
-| `tests/guards` antigravity (1) | Drift test reads a cached npx dotagents that declares `~/.gemini/config` | DOT-401                         |
+**A failure caused by one developer machine's state is not trunk red and must
+never be added to the baseline** — that would blind the gate wherever the cause
+is fixed.
 
 Keep the fast loop whole — no `--ignore`:
 
