@@ -22,5 +22,7 @@
 - name: "Upgrade topical via uv tool"
   ansible.builtin.command: uv tool upgrade topical
   register: topical_upgrade_result
-  changed_when: "'Nothing to upgrade' not in topical_upgrade_result.stdout"
+  changed_when: >-
+    'Nothing to upgrade' not in
+    (topical_upgrade_result.stdout + topical_upgrade_result.stderr)
   when: topical_uv_tools_upgrade_probe.stdout is search("^topical v", multiline=True)
