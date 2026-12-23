@@ -689,6 +689,15 @@ hands over the agent's own reading and turns the check into a rubber stamp —
 the one thing it exists to prevent. Options stay neutral; the agent's reasoning
 belongs in the report it already wrote.
 
+### Answer the roborev reviews
+
+Every commit gets a roborev review. An open review with a failing verdict is a
+finding nobody answered: read it (`roborev job show <id>`), fix it or record
+why it is invalid (`roborev job comment <id> "..."`), then close it
+(`roborev job close <id>`). A pre-push hook fails the push when a commit in
+the push range has an open failing review; a daemon that is down does not
+block the push, the same rule as the flush hook.
+
 ## Trust ladder
 
 Autonomy is earned per task class and blast radius, never globally. The rungs,
@@ -1060,7 +1069,10 @@ in practice only the host platform was ever tested.
 A test is not finished until it has been seen to fail against a deliberately
 broken copy — `spec.md` § Verification makes this a SHALL. Record the evidence
 as commit trailers, `Mutation:` and `Failing-test:`; only trailers are
-greppable.
+greppable. `scripts/check_test_evidence.py` (the `test-evidence` commit-msg
+hook) requires them, or `Mutation: none — <reason>` for a pure refactor,
+whenever a commit changes a test path. It checks presence and shape only; the
+reviewer reads the content.
 
 `docs/TESTING.md` has the working detail: which mutations have actually bitten
 here, how to read WHICH tests failed, the harness traps, and when a property or
