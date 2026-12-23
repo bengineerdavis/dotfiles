@@ -137,6 +137,15 @@ session one writer, session budgets, merge gates, PR descriptions, review, and
 the merge quiz. No session commits to `main` directly, except the written
 `backlog/` carve-out and the changelog collector.
 
+### Answer the roborev reviews
+
+Every commit gets a roborev review. An open review with a failing verdict is a
+finding nobody answered: read it (`roborev job show <id>`), fix it or record
+why it is invalid (`roborev job comment <id> "..."`), then close it
+(`roborev job close <id>`). A pre-push hook fails the push when a commit in
+the push range has an open failing review; a daemon that is down does not
+block the push, the same rule as the flush hook.
+
 ## Trust ladder
 
 Autonomy is earned per task class and blast radius, never globally. The rungs,
