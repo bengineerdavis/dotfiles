@@ -207,6 +207,7 @@ def test_commit_gate_is_the_cheap_staged_gate(tmp_path: Path) -> None:
         "low",
         "--min-severity",
         "high",
+        "--quiet",
     ]
 
 
@@ -224,16 +225,10 @@ def test_commit_gate_blocks_the_commit_on_failure(tmp_path: Path) -> None:
     (repo / "change.txt").write_text("x\n")
     subprocess.run(["git", "-C", str(repo), "add", "change.txt"], check=True)
 
-    result, args = run_commit_gate(
-        repo,
-        tmp_path,
-        roborev_exit=1,
-        env_extra={"ROBOREV_STDOUT": "Finding: high issue in change.txt"},
-    )
+    result, args = run_commit_gate(repo, tmp_path, roborev_exit=1)
 
     assert result.returncode != 0
     assert args
-    assert "Finding: high issue in change.txt" in result.stderr
 
 
 def test_commit_gate_warns_and_allows_when_roborev_fails_to_run(
@@ -458,6 +453,7 @@ def test_branch_review_is_the_expensive_gate(tmp_path: Path) -> None:
         "high",
         "--min-severity",
         "medium",
+        "--quiet",
     ]
 
 
@@ -557,6 +553,7 @@ def test_explicit_sha_push_to_a_new_remote_branch_is_reviewed(
         "high",
         "--min-severity",
         "medium",
+        "--quiet",
     ]
 
 

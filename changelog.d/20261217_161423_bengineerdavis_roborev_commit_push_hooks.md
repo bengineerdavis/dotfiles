@@ -9,8 +9,7 @@
   HEAD, tags, deletions and empty ranges, and reviews the pushed commit for an
   explicit `<sha>:refs/heads/<branch>` push. The commit gate reads the index
   Git supplies (so `git commit -o` is reviewed), blocks only a completed
-  high/critical verdict, and warns and allows a runtime failure; failed
-  reviews print their findings. prek 0.5.7
+  high/critical verdict, and warns and allows a runtime failure. prek 0.5.7
   runs pre-push hooks only for the first ref in a multi-ref push, so push
   branches separately.
 

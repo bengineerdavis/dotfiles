@@ -79,16 +79,6 @@ def main() -> int:
         if applied.returncode:
             print(applied.stderr.decode("utf-8", "replace").strip(), file=sys.stderr)
             return 1
-        hooks_dir = tmp / "hooks"
-        hooks_dir.mkdir(exist_ok=True)
-        review_env = clean_env()
-        review_env.update(
-            {
-                "GIT_CONFIG_COUNT": "1",
-                "GIT_CONFIG_KEY_0": "core.hooksPath",
-                "GIT_CONFIG_VALUE_0": str(hooks_dir),
-            }
-        )
         review = subprocess.run(
             [
                 "roborev",
@@ -99,9 +89,10 @@ def main() -> int:
                 "low",
                 "--min-severity",
                 "high",
+                "--quiet",
             ],
             cwd=worktree,
-            env=review_env,
+            env=clean_env(),
             text=True,
             capture_output=True,
             check=False,
@@ -122,9 +113,6 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 0
-        output = review.stdout.strip() or review.stderr.strip()
-        if output:
-            print(output, file=sys.stderr)
         return review.returncode
     finally:
         if worktree.exists():
