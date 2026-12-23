@@ -27,11 +27,11 @@ Starting from bare hardware, all four must be true:
 
 1. **Packages and dotfiles are installed and configured.** Shell, editor, CLI
    tools. This is what chezmoi and Ansible already do.
-1. **Secrets are reachable.** Password manager signed in, SSH keys and tokens
+2. **Secrets are reachable.** Password manager signed in, SSH keys and tokens
    working. Most tooling is inert without this.
-1. **Tools are initialized.** The things that need starting state have generated
+3. **Tools are initialized.** The things that need starting state have generated
    it — model weights pulled, indexes built.
-1. **Prior state is restored.** Expensive machine-specific state is recovered
+4. **Prior state is restored.** Expensive machine-specific state is recovered
    from backup rather than regenerated.
 
 A build that stops after step 1 is not finished. Initialization is required, not
@@ -276,11 +276,11 @@ Four failure modes, all named by the author, all treated as equally real:
 
 1. **Too complex to change.** The process outgrows the value and the author
    avoids their own repository. The governor above exists for this.
-1. **Employer entanglement.** Something lands here that is not provably the
+2. **Employer entanglement.** Something lands here that is not provably the
    author's, or that creates exposure.
-1. **Abandoned and drifted.** Deployed machines diverge until the repository is
+3. **Abandoned and drifted.** Deployed machines diverge until the repository is
    decorative and `chezmoi apply` is no longer trusted.
-1. **Locked to one machine.** So tuned to current hardware that a new machine
+4. **Locked to one machine.** So tuned to current hardware that a new machine
    cannot be provisioned from it.
 
 Any change that makes one of these more likely needs a reason that is written
