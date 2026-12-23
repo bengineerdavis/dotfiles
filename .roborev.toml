@@ -23,7 +23,7 @@ excluded_commit_patterns = []
 # Display name shown for this repo in the TUI and output.
 display_name = ''
 # Reasoning for reviews in this repo. Legacy: fast, standard, thorough, maximum. Exact: low, medium, high, xhigh, max.
-review_reasoning = ''
+review_reasoning = 'low'
 # Reasoning for refine in this repo. Legacy: fast, standard, thorough, maximum. Exact: low, medium, high, xhigh, max.
 refine_reasoning = ''
 # Reasoning for fix in this repo. Legacy: fast, standard, thorough, maximum. Exact: low, medium, high, xhigh, max.
