@@ -192,6 +192,16 @@ entry = "python3 scripts/check_commit_proportionality.py"
 stages = ["commit-msg"]
 pass_filenames = true
 
+# 3a. Test changes carry mutation evidence as commit trailers. Presence and
+#     shape only: the reviewer reads whether the mutation was real.
+[[repos.hooks]]
+id = "test-evidence"
+name = "test changes carry Mutation:/Failing-test: evidence"
+language = "system"
+entry = "python3 scripts/check_test_evidence.py"
+stages = ["commit-msg"]
+pass_filenames = true
+
 # 4. Queue integrity: backlog/ must stay machine-readable. The loader shadows
 #    a duplicate id silently (core/repository.py), so a stale session
 #    resurrecting an old task file name makes a real task invisible with no
