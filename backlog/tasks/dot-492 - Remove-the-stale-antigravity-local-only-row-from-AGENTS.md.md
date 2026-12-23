@@ -8,6 +8,11 @@ labels:
 priority: medium
 references:
 - https://github.com/bengineerdavis/dotfiles/pull/242
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+  lease_expires_at: '2026-12-23T17:43:47.402784Z'
+  version: 1
 ---
 
 ## Description
@@ -48,3 +53,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-70df1c3672bf4b20a8bc7c61202811b7
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-23T15:43:47.402845Z'
+result: succeeded
+task_id: DOT-492
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+Docs cleanup approved: remove stale DOT-401 local-only row from AGENTS.md
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
