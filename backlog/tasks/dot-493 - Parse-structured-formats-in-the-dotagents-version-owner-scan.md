@@ -25,6 +25,8 @@ Constraints:
 - roborev review 1337 is answered against this implementation after it lands, then closed (maintainer, 2026-12-24).
 
 Decision record: maintainer approved the per-family parser architecture, json5, shfmt-py, and all-constants-minus-docstrings Python scope, 2026-12-24.
+
+Implementation handoff: `.cache/tmp/opencode/handoff-dot486-dot493-20261224T224700Z.md` (key phrase `DOT486-DOT493-HANDOFF`) — snapshot, ordered next actions, and the fail-loud deviation this task deliberately takes against docs/PYTHON.md's skip convention.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
