@@ -3,6 +3,11 @@ id: DOT-493
 title: Parse-structured-formats in the dotagents version-owner scan
 status: To Do
 created_date: 2026-12-24 22:16
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-25T00:28:29.583632Z'
+  version: 1
 ---
 
 ## Description
@@ -27,6 +32,8 @@ Constraints:
 Decision record: maintainer approved the per-family parser architecture, json5, shfmt-py, and all-constants-minus-docstrings Python scope, 2026-12-24.
 
 Implementation handoff: `.cache/tmp/opencode/handoff-dot486-dot493-20261224T224700Z.md` (key phrase `DOT486-DOT493-HANDOFF`) — snapshot, ordered next actions, and the fail-loud deviation this task deliberately takes against docs/PYTHON.md's skip convention.
+
+Subtask facts (2026-12-24, maintainer-authorized subagent execution): worktree `.worktrees/d68f3227_sub_dot493`, branch `dot-493-scan-parse` stacked off `dot-486-guard-callers`, one writer (the subagent), orchestrator ses_d68f32276ffe4Xb4zrAA7P5Bss holds the claim and merges back to the parent branch. Scope, done-condition: this file + the decision memo by reference.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -53,3 +60,22 @@ Implementation handoff: `.cache/tmp/opencode/handoff-dot486-dot493-20261224T2247
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-a241081130604b1e9338b42cb9aa1d1e
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-24T22:28:29.583694Z'
+result: succeeded
+task_id: DOT-493
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+Maintainer authorized subagent execution 2026-12-24: orchestrator ses_d68f32276ffe4Xb4zrAA7P5Bss claims; writer subagent works in sub-worktree .worktrees/d68f3227_sub_dot493 on stacked branch dot-493-scan-parse (off dot-486-guard-callers); merge-back by the orchestrator. Claim push-pending on pop-os: agents cannot push.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
