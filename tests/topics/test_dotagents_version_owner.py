@@ -83,18 +83,27 @@ def test_surfaces_call_the_pinned_binary() -> None:
 
 
 def test_npx_fallback_if_any_uses_the_pin() -> None:
-    """A bootstrap npx call may exist, but only at the pinned version."""
+    """A bootstrap npx call may exist, but only at the pinned version.
+
+    Shares `_spec_violations` with the discovery scan — one parser, so the
+    quote handling proven there holds here too (roborev review 1331,
+    finding 4).
+    """
     pin = _pin()
+    problems: list[str] = []
     for surface in VERSION_CALLING_SURFACES:
         for lineno, line in enumerate(surface.read_text().splitlines(), start=1):
             if line.strip().startswith(("#", "//")):
                 continue
-            for match in re.finditer(r"@sentry/dotagents@(\S+)", line):
-                assert match.group(1) == pin, (
-                    f"{surface.relative_to(REPO)}:{lineno} calls "
-                    f"@sentry/dotagents@{match.group(1)} — only the pin ({pin}) "
-                    "may be invoked explicitly"
+            problems.extend(
+                _spec_violations(
+                    _strip_trailing_comment(line),
+                    f"{surface.relative_to(REPO)}:{lineno}",
+                    pin,
+                    versionless_npm_is_pin_key=surface == MISE_CONFIG,
                 )
+            )
+    assert not problems, "\n".join(problems)
 
 
 def _guard_list_cmd() -> str:
@@ -113,23 +122,70 @@ def _guard_list_cmd() -> str:
 
 SCAN_TREES = (PAYLOAD_ROOT, REPO / "tools", REPO / "scripts")
 _SKIP_PARTS = {"tests", "docs", "changelog.d", ".git", "node_modules"}
-_SCAN_SUFFIXES = {".sh", ".py", ".toml", ".yaml", ".yml"}
+_SCAN_SUFFIXES = {".sh", ".py", ".toml", ".yaml", ".yml", ".zsh", ".bash", ".tmpl"}
 # The version capture stops at quotes, whitespace, and shell metacharacters:
 # a quoted invocation (`npx -y "@sentry/dotagents@3.4.0" --user init`) must
-# read as the exact pin, not as `3.4.0"` (roborev review 1281).
-_SPEC = re.compile(r"(npm:)?@sentry/dotagents(?:@([\w.+-]+))?")
+# read as the exact pin, not as `3.4.0"` (roborev review 1281). The lookahead
+# keeps sibling packages (`@sentry/dotagents-lib`) out of the match; a
+# versionless `npm:` spelling is the mise pin key only in MISE_CONFIG — a
+# versionless `mise use npm:@sentry/dotagents` requests latest (review 1331).
+_SPEC = re.compile(r"(npm:)?@sentry/dotagents(?![\w.-])(?:@([\w.+-]+))?")
 
 
-def _spec_violations(line: str, where: str, pin: str) -> list[str]:
-    """The unpinned-spec problems one line carries, each with its fix."""
+def _is_excluded(relative_parts) -> bool:
+    """Exclusions judge paths *inside* the repo. Judging absolute parts would
+    silence the whole scan on a checkout whose ancestors contain e.g. `docs`
+    (roborev review 1331, finding 3).
+    """
+    return bool(set(relative_parts) & _SKIP_PARTS)
+
+
+def _strip_trailing_comment(line: str) -> str:
+    """The code part of a line: everything before the first unquoted `#`.
+
+    Quote-aware so `#` inside a quoted command survives. Bash's unquoted
+    `${x#y}` can hide behind this and under-scan; that corner costs less than
+    a language-perfect parser, and the common case — a trailing comment
+    citing history beside live code — is the one that matters (review 1331,
+    finding 6).
+    """
+    in_single = in_double = False
+    for index, char in enumerate(line):
+        if char == "'" and not in_double:
+            in_single = not in_single
+        elif char == '"' and not in_single:
+            in_double = not in_double
+        elif char == "#" and not in_single and not in_double:
+            return line[:index]
+    return line
+
+
+def _spec_violations(
+    line: str, where: str, pin: str, *, versionless_npm_is_pin_key: bool = False
+) -> list[str]:
+    """The unpinned-spec problems one line carries, each with its fix.
+
+    `versionless_npm_is_pin_key` marks MISE_CONFIG, where a versionless
+    `npm:` spelling *is* the pin declaration; anywhere else it selects the
+    registry's default dist-tag and fails.
+    """
     problems: list[str] = []
     for match in _SPEC.finditer(line):
         if match.group(1):  # `npm:` — the mise backend spelling
-            if match.group(2) not in (None, pin):
+            version = match.group(2)
+            if version is None:
+                if not versionless_npm_is_pin_key:
+                    problems.append(
+                        f"{where} uses npm:@sentry/dotagents with no version "
+                        "— that requests the registry default, not the pin "
+                        f"({pin}); name the pin's version or the pinned "
+                        "binary (DOT-486)"
+                    )
+            elif version != pin:
                 problems.append(
                     f"{where} installs @sentry/dotagents@"
-                    f"{match.group(2)} through mise — only the pin "
-                    f"({pin}) may be invoked (DOT-486)"
+                    f"{version} through mise — only the pin ({pin}) may be "
+                    "invoked (DOT-486)"
                 )
         elif match.group(2) != pin:
             problems.append(
@@ -148,7 +204,7 @@ def _scanned_files():
         for path in sorted(tree.rglob("*")):
             if not path.is_file():
                 continue
-            if set(path.parts) & _SKIP_PARTS:
+            if _is_excluded(path.relative_to(REPO).parts):
                 continue
             if path.suffix == ".md" or path.name.startswith("CHANGELOG"):
                 continue  # prose and changelogs name the package; they run nothing
@@ -158,7 +214,8 @@ def _scanned_files():
 
 def test_no_surface_picks_an_unpinned_package_spec() -> None:
     """Every `@sentry/dotagents` spelling in an executable file is either the
-    mise pin declaration (`npm:`-prefixed) or carries the exact pin.
+    mise pin declaration (`npm:`-prefixed, in the mise config only) or carries
+    the exact pin.
 
     An unversioned spelling selects the registry's default dist-tag and an
     explicit `@latest` follows it — both install a version the pin does not
@@ -175,9 +232,41 @@ def test_no_surface_picks_an_unpinned_package_spec() -> None:
             if stripped.startswith("#") or stripped.startswith("//"):
                 continue
             problems.extend(
-                _spec_violations(line, f"{path.relative_to(REPO)}:{lineno}", pin)
+                _spec_violations(
+                    _strip_trailing_comment(line),
+                    f"{path.relative_to(REPO)}:{lineno}",
+                    pin,
+                    versionless_npm_is_pin_key=path == MISE_CONFIG,
+                )
             )
     assert not problems, "\n".join(problems)
+
+
+def test_sourced_and_templated_files_are_scanned() -> None:
+    """Discovery covers more than the executable_ convention: sourced shell
+    (claude.zsh), templates, and bash live in the same trees, and a caller
+    there is as live as any other (roborev review 1331, finding 2).
+    """
+    scanned = {str(p) for p in _scanned_files()}
+    assert any(p.endswith(".zsh") for p in scanned), (
+        "sourced shell files are not scanned — a caller can hide in claude.zsh"
+    )
+    assert any(p.endswith(".tmpl") for p in scanned), (
+        "chezmoi templates are not scanned"
+    )
+
+
+def test_exclusions_judge_repo_relative_parts() -> None:
+    """A checkout under an ancestor named docs/tests still scans its callers.
+
+    Only directories *inside* the repo may exclude (roborev review 1331,
+    finding 3).
+    """
+    assert _is_excluded(("tests", "topics", "x.py")), "tests/ must be excluded"
+    assert _is_excluded(("docs", "x.sh")), "docs/ must be excluded"
+    assert not _is_excluded(("home", "bin", "executable_x")), (
+        "a caller under home/ must still be scanned"
+    )
 
 
 def test_quoted_pinned_spec_is_accepted() -> None:
@@ -201,6 +290,57 @@ def test_quoted_pinned_spec_is_accepted() -> None:
         'cmd: npx -y "@sentry/dotagents@9.9.9" --user init',
     ):
         assert _spec_violations(line, "t:1", pin), line
+
+
+def test_versionless_npm_spelling_is_the_pin_key_only_in_mise_config() -> None:
+    """`mise use -g npm:@sentry/dotagents` with no version requests latest —
+    mise's own help says so — so a versionless `npm:` spelling is the pin
+    declaration only inside the mise config (roborev review 1331, finding 1).
+    """
+    pin = _pin()
+    assert (
+        _spec_violations(
+            '"npm:@sentry/dotagents" = "3.4.0"',
+            "mise-config:73",
+            pin,
+            versionless_npm_is_pin_key=True,
+        )
+        == []
+    ), "the pin declaration line must pass in the mise config"
+    assert _spec_violations("mise use -g npm:@sentry/dotagents", "caller:1", pin), (
+        "a versionless mise use must fail"
+    )
+    assert _spec_violations('"npm:@sentry/dotagents" = "3.4.0"', "other-file:1", pin), (
+        "the pin-key shape outside the mise config must fail"
+    )
+
+
+def test_sibling_packages_are_not_matched() -> None:
+    """`@sentry/dotagents-lib` is a different package: no boundary meant the
+    scan reported it as a versionless dotagents spec (review 1331, finding 5).
+    """
+    pin = _pin()
+    assert _spec_violations('PACKAGE = "@sentry/dotagents-lib"', "t:1", pin) == [], (
+        "a sibling package name must not match"
+    )
+
+
+def test_trailing_comment_is_not_an_invocation() -> None:
+    """A comment beside live code cites history; only the code part is a
+    command (roborev review 1331, finding 6).
+    """
+    pin = _pin()
+    annotated = (
+        '_INVENTORY_CMD_DEFAULT = "dotagents --user list --json"  '
+        "# replaces npx @sentry/dotagents@latest"
+    )
+    assert _spec_violations(_strip_trailing_comment(annotated), "t:1", pin) == []
+    assert _spec_violations(annotated, "t:1", pin), (
+        "without comment stripping the same line must be flagged"
+    )
+    assert _spec_violations(
+        "npx -y @sentry/dotagents --user list # why this exists", "t:1", pin
+    ), "a real invocation with a trailing comment must still fail"
 
 
 def test_skill_trust_default_inventory_mirrors_the_guard() -> None:

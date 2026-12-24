@@ -37,7 +37,7 @@
   ansible.builtin.fail:
     msg: >-
       dotagents is not on PATH. It is a mise tool pinned in
-      apps/mise/files/config.toml (`npm:@sentry/dotagents`); install it with
+      apps/mise/files/config.toml; install it with
       `mise install` or re-run the mise topic, then retry. Nothing has been
       installed or moved.
   when: dotagents_version_check.rc != 0
