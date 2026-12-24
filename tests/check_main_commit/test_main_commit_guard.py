@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import pathlib
 
 import pytest
@@ -14,6 +15,11 @@ _spec = importlib.util.spec_from_file_location("check_main_commit_guard", _SCRIP
 assert _spec is not None and _spec.loader is not None
 _guard = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_guard)
+
+# The supported marker surface, stated independently of the script so
+# that a marker removed from (or added to) AGENT_ENV_VARS fails the
+# equality test below rather than silently changing the guard's reach.
+INDEPENDENT_MARKERS = ("AGENT", "AI_AGENT", "CLAUDECODE", "CLAUDE_CODE", "OPENCODE")
 
 
 def test_agent_blocked_on_main_points_to_worktree(scenario):
@@ -113,24 +119,64 @@ def test_exact_rename_into_allowlist_is_blocked(scenario):
     assert "docs/notes.md" in run.output
 
 
-def test_unicode_backlog_filename_passes(scenario):
-    # core.quotePath C-quotes non-ASCII names; the allowlist prefix must
-    # match the raw path, so backlog/tasks/DOT-1 - café.md keeps its
-    # carve-out.
+def test_non_utf8_backlog_filename_passes(scenario):
+    # Raw non-UTF-8 bytes in a filename must not crash the guard's path
+    # read; the surrogate-escaped name still matches the backlog/
+    # prefix.
     run = scenario(
         allowlist="backlog/\n",
-        staged={"backlog/tasks/dot-999 - café.md": "x\n"},
+        staged={os.fsdecode(b"backlog/tasks/x\xff.md"): "x\n"},
     )
     assert run.returncode == 0
 
 
-@pytest.mark.parametrize("marker", sorted(set(_guard.AGENT_ENV_VARS)))
+def test_non_utf8_non_allowlisted_filename_is_blocked(scenario):
+    run = scenario(
+        allowlist="docs/\n",
+        staged={os.fsdecode(b"backlog/x\xff.md"): "x\n"},
+    )
+    assert run.returncode != 0
+
+
+def test_newline_suffixed_exact_name_is_blocked(scenario):
+    # A path can contain a literal newline; the exact allowlist entry
+    # CHANGELOG.md must not match CHANGELOG.md\n.
+    run = scenario(
+        allowlist="CHANGELOG.md\n",
+        staged={"CHANGELOG.md\n": "x\n"},
+    )
+    assert run.returncode != 0
+
+
+def test_exact_and_glob_matches_still_pass(scenario):
+    run = scenario(
+        allowlist="CHANGELOG.md\ndocs/*.md\n",
+        staged={"CHANGELOG.md": "x\n", "docs/guide.md": "y\n"},
+    )
+    assert run.returncode == 0
+
+
+@pytest.mark.parametrize("marker", sorted(INDEPENDENT_MARKERS))
 def test_human_shell_passes_with_each_inherited_marker(scenario, marker, monkeypatch):
     # The scrub must remove EVERY marker the guard reads. A leaked
     # marker blocks the human-shell scenario, which this asserts.
     monkeypatch.setenv(marker, "1")
     run = scenario(agent=False, staged={"docs/notes.md": "x\n"})
     assert run.returncode == 0
+
+
+@pytest.mark.parametrize("marker", sorted(INDEPENDENT_MARKERS))
+def test_each_marker_alone_triggers_agent_block(scenario, marker):
+    # Detection side: a single marker in the child environment is enough
+    # for the guard to treat the commit as agent-made.
+    run = scenario(
+        agent=False, agent_env={marker: "1"}, staged={"docs/notes.md": "x\n"}
+    )
+    assert run.returncode != 0
+
+
+def test_supported_markers_match_the_guard_list():
+    assert set(INDEPENDENT_MARKERS) == set(_guard.AGENT_ENV_VARS)
 
 
 def test_detached_head_passes(scenario):

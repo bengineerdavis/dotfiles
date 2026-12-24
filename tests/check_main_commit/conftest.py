@@ -66,6 +66,7 @@ def scenario(tmp_path: pathlib.Path):
         merge: bool = False,
         detach: bool = False,
         allowlist: str | None = None,
+        agent_env: dict[str, str] | None = None,
         staged: dict[str, str] | None = None,
         rename: tuple[str, str] | None = None,
     ) -> Run:
@@ -109,6 +110,8 @@ def scenario(tmp_path: pathlib.Path):
         }
         if agent:
             env.update(AGENT_ENV)
+        if agent_env is not None:
+            env.update(agent_env)
         if approved:
             env[APPROVAL_ENV_VAR] = "1"
         result = subprocess.run(

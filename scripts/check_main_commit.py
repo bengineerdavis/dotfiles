@@ -76,11 +76,16 @@ def is_merge() -> bool:
 def staged_paths() -> list[str]:
     # --no-renames: an exact rename must surface BOTH sides, so renaming a
     # non-allowlisted path into an allowlisted one still shows the deletion
-    # and is blocked. -z: raw paths — no core.quotePath C-quoting, so
-    # Unicode filenames keep their allowlist prefixes; entries are
-    # NUL-separated.
-    result = git("diff", "--cached", "--name-only", "--no-renames", "-z")
-    return [path for path in result.stdout.split("\0") if path]
+    # and is blocked. bytes + NUL split: raw paths — no core.quotePath
+    # C-quoting (Unicode filenames keep their allowlist prefixes) and no
+    # strict UTF-8 decode (non-UTF-8 filenames survive as surrogate-escaped
+    # strings instead of crashing the guard).
+    result = subprocess.run(
+        ["git", "diff", "--cached", "--name-only", "--no-renames", "-z"],
+        capture_output=True,
+        check=True,
+    )
+    return [os.fsdecode(part) for part in result.stdout.split(b"\0") if part]
 
 
 def load_allowlist() -> list[str]:
@@ -122,7 +127,7 @@ def _glob_to_regex(pattern: str) -> str:
         else:
             out.append(re.escape(chunk[0]))
             i += 1
-    return "^" + "".join(out) + "$"
+    return "".join(out)
 
 
 def is_allowed(path: str, patterns: list[str]) -> bool:
@@ -136,9 +141,15 @@ def is_allowed(path: str, patterns: list[str]) -> bool:
             if compiled is None:
                 compiled = re.compile(_glob_to_regex(pattern))
                 _GLOB_RE[pattern] = compiled
-            if compiled.match(path):
+            if compiled.fullmatch(path):
                 return True
     return False
+
+
+def _display(path: str) -> str:
+    # Surrogate-escaped names (raw non-UTF-8 bytes) must print without
+    # raising; backslashreplace renders them visibly and safely.
+    return path.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def blocked_message(offending: list[str], markers: list[str]) -> str:
@@ -149,7 +160,7 @@ def blocked_message(offending: list[str], markers: list[str]) -> str:
         "",
         "  Staged paths outside .main-commit-allowlist:",
     ]
-    lines += [f"    {path}" for path in offending]
+    lines += [f"    {_display(path)}" for path in offending]
     lines += [
         "",
         "  The normal fix is a worktree — branch work lands by merge, not",
