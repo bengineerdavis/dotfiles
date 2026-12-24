@@ -62,7 +62,7 @@ def scenario(tmp_path: pathlib.Path):
         *,
         branch: str = "main",
         agent: bool = True,
-        approved: bool = False,
+        approved: bool | str | None = None,
         merge: bool = False,
         detach: bool = False,
         allowlist: str | None = None,
@@ -112,8 +112,8 @@ def scenario(tmp_path: pathlib.Path):
             env.update(AGENT_ENV)
         if agent_env is not None:
             env.update(agent_env)
-        if approved:
-            env[APPROVAL_ENV_VAR] = "1"
+        if approved is not None:
+            env[APPROVAL_ENV_VAR] = "1" if approved is True else str(approved)
         result = subprocess.run(
             [sys.executable, str(SCRIPT)],
             cwd=repo,

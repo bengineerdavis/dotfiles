@@ -131,10 +131,27 @@ def test_non_utf8_backlog_filename_passes(scenario):
 
 
 def test_non_utf8_non_allowlisted_filename_is_blocked(scenario):
+    # The block must be the guard's verdict, not a crash: code 1, the
+    # block header, the surrogate-escaped name rendered, no traceback.
     run = scenario(
         allowlist="docs/\n",
         staged={os.fsdecode(b"backlog/x\xff.md"): "x\n"},
     )
+    assert run.returncode == 1
+    assert "Staged paths outside .main-commit-allowlist" in run.output
+    assert "backlog/x" in run.output
+    assert "Traceback" not in run.output
+
+
+def test_approval_zero_blocks_agent_commit(scenario):
+    # The documented approval is MAIN_COMMIT_APPROVED=1; an explicitly
+    # disabled value grants nothing.
+    run = scenario(approved="0", staged={"docs/notes.md": "x\n"})
+    assert run.returncode != 0
+
+
+def test_approval_empty_blocks_agent_commit(scenario):
+    run = scenario(approved="", staged={"docs/notes.md": "x\n"})
     assert run.returncode != 0
 
 

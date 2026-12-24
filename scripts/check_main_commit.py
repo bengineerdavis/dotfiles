@@ -184,7 +184,7 @@ def main() -> int:
         return 0
     if is_merge():
         return 0
-    if os.environ.get(APPROVAL_ENV_VAR) is not None:
+    if os.environ.get(APPROVAL_ENV_VAR) == "1":
         print(
             f"main-commit guard: {APPROVAL_ENV_VAR} is set — "
             "human-approved main commit, allowing."
