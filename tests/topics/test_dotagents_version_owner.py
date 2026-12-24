@@ -63,7 +63,10 @@ def test_surfaces_do_not_pick_a_version() -> None:
             stripped = line.strip()
             if stripped.startswith("#") or stripped.startswith("//"):
                 continue  # comments may cite the pin or history
-            assert "@sentry/dotagents@latest" not in _strip_trailing_comment(line), (
+            assert (
+                "@sentry/dotagents@latest"
+                not in _strip_trailing_comment(line, _comment_family(surface, False)),
+            ), (
                 f"{surface.relative_to(REPO)}:{lineno} invokes @latest — "
                 "run the pinned binary by name; the pin owns the version (DOT-410)"
             )
@@ -92,18 +95,15 @@ def test_npx_fallback_if_any_uses_the_pin() -> None:
     pin = _pin()
     problems: list[str] = []
     for surface in VERSION_CALLING_SURFACES:
-        for lineno, line in enumerate(surface.read_text().splitlines(), start=1):
-            if line.strip().startswith(("#", "//")):
-                continue
-            code_line = _strip_trailing_comment(line)
+        for lineno, code, versionless_npm_is_pin_key in _scan_file_lines(
+            surface, False
+        ):
             problems.extend(
                 _spec_violations(
-                    code_line,
+                    code,
                     f"{surface.relative_to(REPO)}:{lineno}",
                     pin,
-                    versionless_npm_is_pin_key=(
-                        surface == MISE_CONFIG and _is_pin_declaration(code_line)
-                    ),
+                    versionless_npm_is_pin_key=versionless_npm_is_pin_key,
                 )
             )
     assert not problems, "\n".join(problems)
@@ -135,34 +135,61 @@ _SCAN_SUFFIXES = {
     ".bash",
     ".tmpl",
     ".j2",
+    ".json",
+    ".jsonc",
 }
 _SCAN_NAME_PREFIXES = ("executable_", "dot_")
 # The version capture stops at quotes, whitespace, and shell metacharacters:
 # a quoted invocation (`npx -y "@sentry/dotagents@3.4.0" --user init`) must
-# read as the exact pin, not as `3.4.0"` (roborev review 1281). The lookaheads
-# keep sibling packages (`@sentry/dotagents-lib`) and dotted siblings out
-# while still matching sentence-final punctuation, which is a versionless
-# spec in a message (roborev review 1333, finding 4). A versionless `npm:`
-# spelling is the pin declaration only as the actual `[tools]` key line —
-# a `mise use` task inside that same file must still fail (finding 1).
+# read as the exact pin, not as `3.4.0"` (roborev review 1281); a captured
+# version loses sentence-final punctuation (review 1335, finding 4). The
+# lookaheads keep sibling packages (`@sentry/dotagents-lib`) and dotted
+# siblings out while still matching sentence-final punctuation, which is a
+# versionless spec in a message (roborev review 1333, finding 4). A
+# versionless `npm:` spelling is the pin declaration only as the `[tools]`
+# key line — a `mise use` task in any other section, even the short-form
+# `"npm:@sentry/dotagents" = "mise use …"` inside the same file, must still
+# fail (reviews 1331/1333/1335, finding 1).
 _SPEC = re.compile(r"(npm:)?@sentry/dotagents(?![\w-])(?!\.[\w-])(?:@([\w.+-]+))?")
+
+
+def _strip_version_punctuation(version: str | None) -> str | None:
+    """A captured version loses sentence-final periods: `@3.4.0.` in a
+    message selects 3.4.0 exactly (review 1335, finding 4). Dotted
+    continuations (3.4.0.1) keep their interior dots and stay flagged.
+    """
+    return version.rstrip(".") if version is not None else None
 
 
 def _is_pin_declaration(code: str) -> bool:
     """Whether a line of code *declares* the mise pin: the `[tools]` key
-    assignment whose value `_pin()` validates. Task lines in the same file
-    (`run = "mise use -g npm:@sentry/dotagents"`) are not declarations
-    (roborev review 1333, finding 1).
+    assignment whose value `_pin()` validates, in TOML basic-quoted,
+    literal-quoted, or bare form (review 1335, finding 5). Task lines in the
+    same file (`run = "mise use -g npm:@sentry/dotagents"`, or the short-form
+    task `"npm:@sentry/dotagents" = "mise use …"`) are not declarations
+    (reviews 1333/1335, finding 1).
     """
     stripped = code.strip()
-    if not (
-        stripped.startswith("npm:@sentry/dotagents")
-        or stripped.startswith('"npm:@sentry/dotagents"')
+    for key in (
+        "npm:@sentry/dotagents",
+        '"npm:@sentry/dotagents"',
+        "'npm:@sentry/dotagents'",
     ):
-        return False
-    after_key = stripped.removeprefix('"npm:@sentry/dotagents"')
-    after_key = after_key.removeprefix("npm:@sentry/dotagents").lstrip()
-    return after_key.startswith("=")
+        if stripped.startswith(key):
+            return stripped[len(key) :].lstrip().startswith("=")
+    return False
+
+
+def _versionless_npm_exempt(
+    code: str, section: str | None, is_mise_config: bool
+) -> bool:
+    """The scan's one exemption for a versionless `npm:` spelling: the actual
+    pin key, in the `[tools]` section of the mise config. The section check
+    is what separates the declaration from a short-form task of the same
+    shape (`"npm:@sentry/dotagents" = "mise use …"` under `[tasks]`) — the
+    key shape alone cannot (review 1335, finding 1).
+    """
+    return is_mise_config and section == "tools" and _is_pin_declaration(code)
 
 
 def _is_excluded(relative_parts) -> bool:
@@ -173,22 +200,32 @@ def _is_excluded(relative_parts) -> bool:
     return bool(set(relative_parts) & _SKIP_PARTS)
 
 
-def _strip_trailing_comment(line: str) -> str:
-    r"""The code part of a line: everything before the first unquoted,
-    unescaped `#`.
+def _strip_trailing_comment(line: str, family: str) -> str:
+    r"""The code part of a line, per the file's language family.
 
-    Quote-aware and escape-aware: `\#` is a literal hash with live code
-    after it, and an escaped quote must not flip quote state (review 1333,
-    finding 3). Bash's unquoted `${x#y}` still under-scans; that corner
-    costs less than a language-perfect parser, and the common case — a
-    trailing comment citing history beside live code — is the one that
-    matters (review 1331, finding 6).
+    - shell (.sh/.zsh/.bash/executable_/shebang): `#` outside quotes is a
+      comment; backslash escapes the next character outside single quotes.
+    - python (.py): backslash escapes inside BOTH quote types — a Python
+      `\'` must not close its quote the way bash's literal-backslash rule
+      would (review 1335, finding 2).
+    - toml/yaml/json and unknown families: `#` outside quotes, no escapes
+      (TOML literal strings carry backslashes literally; JSON has no
+      comments, so nothing is stripped there in practice).
+
+    Bash's unquoted `${x#y}` still under-scans; that corner costs less than
+    a language-perfect parser (review 1331, finding 6).
     """
+    escapes_active = family in ("shell", "python")
     in_single = in_double = False
     index = 0
     while index < len(line):
         char = line[index]
-        if char == "\\" and not in_single and index + 1 < len(line):
+        if (
+            char == "\\"
+            and escapes_active
+            and not (in_single and family != "python")
+            and index + 1 < len(line)
+        ):
             index += 2  # the next character is escaped, not a delimiter
             continue
         if char == "'" and not in_double:
@@ -212,8 +249,8 @@ def _spec_violations(
     """
     problems: list[str] = []
     for match in _SPEC.finditer(line):
+        version = _strip_version_punctuation(match.group(2))
         if match.group(1):  # `npm:` — the mise backend spelling
-            version = match.group(2)
             if version is None:
                 if not versionless_npm_is_pin_key:
                     problems.append(
@@ -228,7 +265,7 @@ def _spec_violations(
                     f"{version} through mise — only the pin ({pin}) may be "
                     "invoked (DOT-486)"
                 )
-        elif match.group(2) != pin:
+        elif version != pin:
             problems.append(
                 f"{where} spells the package without the pin "
                 f"({match.group(2) or 'no version at all'}) — run the "
@@ -252,13 +289,57 @@ def _scanned_files():
             if path.suffix in _SCAN_SUFFIXES or path.name.startswith(
                 _SCAN_NAME_PREFIXES
             ):
-                yield path
+                yield path, False
                 continue
             # Extensionless executables carry a shebang; without it the only
             # extensionless files scanned are the chezmoi-named ones above.
             head = path.open("rb").read(2)
             if head == b"#!":
-                yield path
+                yield path, True
+
+
+_TOML_SECTION = re.compile(r"^\s*\[+([^\]]+)\]+")
+_COMMENT_FAMILY = {
+    ".py": "python",
+    ".sh": "shell",
+    ".zsh": "shell",
+    ".bash": "shell",
+}
+
+
+def _comment_family(path: pathlib.Path, is_shebang: bool) -> str:
+    """Which comment rules govern a file: bash rules for shell suffixes and
+    for shebang scripts whose suffix names no language; Python rules for
+    .py; the plain `#` rule elsewhere (review 1335, finding 2).
+    """
+    family = _COMMENT_FAMILY.get(path.suffix)
+    if family:
+        return family
+    return "shell" if is_shebang else "plain"
+
+
+def _scan_file_lines(path: pathlib.Path, is_shebang: bool):
+    """Yield (lineno, code, versionless-npm-is-declaration) per line.
+
+    TOML section context is tracked so the pin-key exemption applies only in
+    `[tools]` (review 1335, finding 1).
+    """
+    family = _comment_family(path, is_shebang)
+    section = None
+    for lineno, line in enumerate(
+        path.read_text(errors="replace").splitlines(), start=1
+    ):
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
+        section_match = _TOML_SECTION.match(line)
+        if section_match:
+            section = section_match.group(1).strip("\"'")
+        code = _strip_trailing_comment(line, family)
+        versionless_npm_is_pin_key = _versionless_npm_exempt(
+            code, section, path == MISE_CONFIG
+        )
+        yield lineno, code, versionless_npm_is_pin_key
 
 
 def test_no_surface_picks_an_unpinned_package_spec() -> None:
@@ -272,23 +353,16 @@ def test_no_surface_picks_an_unpinned_package_spec() -> None:
     """
     pin = _pin()
     problems: list[str] = []
-    for path in _scanned_files():
-        is_mise_config = path == MISE_CONFIG
-        for lineno, line in enumerate(
-            path.read_text(errors="replace").splitlines(), start=1
+    for path, is_shebang in _scanned_files():
+        for lineno, code, versionless_npm_is_pin_key in _scan_file_lines(
+            path, is_shebang
         ):
-            stripped = line.strip()
-            if stripped.startswith("#") or stripped.startswith("//"):
-                continue
-            code = _strip_trailing_comment(line)
             problems.extend(
                 _spec_violations(
                     code,
                     f"{path.relative_to(REPO)}:{lineno}",
                     pin,
-                    versionless_npm_is_pin_key=(
-                        is_mise_config and _is_pin_declaration(code)
-                    ),
+                    versionless_npm_is_pin_key=versionless_npm_is_pin_key,
                 )
             )
     assert not problems, "\n".join(problems)
@@ -297,15 +371,17 @@ def test_no_surface_picks_an_unpinned_package_spec() -> None:
 def test_sourced_and_templated_files_are_scanned() -> None:
     """Discovery covers more than the executable_ convention: sourced shell
     (claude.zsh, dot_zshenv), shebang scripts without extensions
-    (ollama-update-check), and rendered-script templates (daily_scan.sh.j2)
-    are all live surfaces (roborev reviews 1331 and 1333, finding 2).
+    (ollama-update-check), rendered-script templates (daily_scan.sh.j2), and
+    JSON command surfaces (dot_claude-direct settings) are all live surfaces
+    (roborev reviews 1331, 1333, 1335).
     """
-    scanned = {str(p) for p in _scanned_files()}
+    scanned = {str(p) for p, _ in _scanned_files()}
     for tail in (
         "files/zsh/claude.zsh",
         "dot_zshenv",
         "apps/ollama/files/ollama-update-check",
         "apps/clamav/templates/daily_scan.sh.j2",
+        "dot_claude-direct/settings.json",
     ):
         assert any(p.endswith(tail) for p in scanned), (
             f"{tail} is not scanned — a caller can hide there"
@@ -351,34 +427,52 @@ def test_quoted_pinned_spec_is_accepted() -> None:
 def test_versionless_npm_spelling_is_the_pin_key_only_in_mise_config() -> None:
     """`mise use -g npm:@sentry/dotagents` with no version requests latest —
     mise's own help says so — so a versionless `npm:` spelling is exempt only
-    as the actual pin-declaration line, not file-wide: a task inside the mise
-    config must still fail (roborev review 1333, finding 1).
+    as the `[tools]` pin-declaration line, not file-wide and not
+    section-agnostic: a short-form task named after the package inside the
+    same file must still fail (roborev reviews 1333 and 1335, finding 1).
     """
     pin = _pin()
-    assert (
-        _spec_violations(
-            '"npm:@sentry/dotagents" = "3.4.0"',
-            "mise-config:73",
-            pin,
-            versionless_npm_is_pin_key=_is_pin_declaration(
-                '"npm:@sentry/dotagents" = "3.4.0"'
-            ),
+    declaration = '"npm:@sentry/dotagents" = "3.4.0"'
+    short_task = '"npm:@sentry/dotagents" = "mise use -g npm:@sentry/dotagents"'
+    for section, line, should_exempt in (
+        ("tools", declaration, True),
+        ("tasks", short_task, False),
+        ("tasks", 'run = "mise use -g npm:@sentry/dotagents"', False),
+        ("tools", 'run = "mise use -g npm:@sentry/dotagents"', False),
+        (None, "mise use -g npm:@sentry/dotagents", False),
+    ):
+        assert _versionless_npm_exempt(line, section, True) is should_exempt, (
+            f"section [{section}] exemption wrong for: {line}"
         )
-        == []
-    ), "the pin declaration line must pass"
-    task_in_mise_config = 'run = "mise use -g npm:@sentry/dotagents"'
-    assert _spec_violations(
-        task_in_mise_config,
-        "mise-config:260",
-        pin,
-        versionless_npm_is_pin_key=_is_pin_declaration(task_in_mise_config),
-    ), "a mise use task inside the mise config must fail"
-    assert _spec_violations("mise use -g npm:@sentry/dotagents", "caller:1", pin), (
-        "a versionless mise use must fail"
-    )
-    assert _spec_violations('"npm:@sentry/dotagents" = "3.4.0"', "other-file:1", pin), (
+        assert _versionless_npm_exempt(line, section, False) is False, (
+            f"outside the mise config nothing is exempt: {line}"
+        )
+        if not should_exempt:
+            assert _spec_violations(line, "mise-config:1", pin), (
+                f"a non-exempt line must be flagged: {line}"
+            )
+    assert _spec_violations(declaration, "other-file:1", pin), (
         "the pin-key shape outside the mise config must fail"
     )
+
+
+def test_literal_quoted_pin_declaration_is_exempt() -> None:
+    """TOML literal-quoted keys are the same declaration: tomllib resolves
+    'npm:@sentry/dotagents' = "3.4.0" to the same pin (review 1335,
+    finding 5).
+    """
+    pin = _pin()
+    declaration = "'npm:@sentry/dotagents' = \"3.4.0\""
+    assert _is_pin_declaration(declaration), "the literal-quoted key is a declaration"
+    assert (
+        _spec_violations(
+            declaration,
+            "mise-config:73",
+            pin,
+            versionless_npm_is_pin_key=_is_pin_declaration(declaration),
+        )
+        == []
+    ), "the literal-quoted declaration must pass"
 
 
 def test_sibling_packages_are_not_matched() -> None:
@@ -400,7 +494,9 @@ def test_trailing_comment_is_not_an_invocation() -> None:
         '_INVENTORY_CMD_DEFAULT = "dotagents --user list --json"  '
         "# replaces npx @sentry/dotagents@latest"
     )
-    assert _spec_violations(_strip_trailing_comment(annotated), "t:1", pin) == []
+    assert (
+        _spec_violations(_strip_trailing_comment(annotated, "toml"), "t:1", pin) == []
+    )
     assert _spec_violations(annotated, "t:1", pin), (
         "without comment stripping the same line must be flagged"
     )
@@ -411,33 +507,48 @@ def test_trailing_comment_is_not_an_invocation() -> None:
 
 def test_escaped_characters_do_not_end_the_code() -> None:
     """An escaped hash is a literal, with live code after it; an escaped
-    quote must not flip quote state before a comment (review 1333,
-    finding 3).
+    quote must not flip quote state before a comment; Python's escapes work
+    inside both quote types (reviews 1333 and 1335).
     """
     pin = _pin()
     escaped_hash = r"echo \#; npx @sentry/dotagents --user init"
-    assert _spec_violations(_strip_trailing_comment(escaped_hash), "t:1", pin), (
-        "the npx command after an escaped hash must still be flagged"
-    )
-    escaped_quotes = r"echo \"quoted\" # npx @sentry/dotagents@latest"
+    assert _spec_violations(
+        _strip_trailing_comment(escaped_hash, "shell"), "t:1", pin
+    ), "the npx command after an escaped hash must still be flagged"
+    odd_escaped_quote = r"echo \" # npx @sentry/dotagents@latest"
     assert (
-        _spec_violations(_strip_trailing_comment(escaped_quotes), "t:1", pin) == []
-    ), "a comment after escaped quotes must be stripped, not scanned"
+        _spec_violations(
+            _strip_trailing_comment(odd_escaped_quote, "shell"), "t:1", pin
+        )
+        == []
+    ), "a comment after an odd escaped quote must be stripped, not scanned"
+    python_escaped = (
+        r"subprocess.run('printf \'# literal\'; "
+        r"npx @sentry/dotagents --user init', shell=True)"
+    )
+    assert _spec_violations(
+        _strip_trailing_comment(python_escaped, "python"), "t:1", pin
+    ), "python's escaped single quote must not discard live code after it"
 
 
 def test_sentence_period_is_a_versionless_spec() -> None:
     """Terminal punctuation ends a sentence, not a package name: a message
     ending in `@sentry/dotagents.` selects the registry default and must be
-    flagged, while dotted siblings like dotagents-lib stay out of the match
-    (review 1333, finding 4).
+    flagged, while dotted siblings stay out of the match (review 1333,
+    finding 4).
     """
     pin = _pin()
     sentence = "msg: Install it with npx -y @sentry/dotagents."
     assert _spec_violations(sentence, "t:1", pin), (
         "sentence-final period must not hide the spec"
     )
-    assert _spec_violations('PACKAGE = "@sentry/dotagents-lib"', "t:1", pin) == [], (
-        "a sibling package name must not match"
+    assert _spec_violations('PACKAGE = "@sentry/dotagents.lib"', "t:1", pin) == [], (
+        "a dotted sibling package name must not match"
+    )
+    pinned_sentence = f"msg: Run npx -y @sentry/dotagents@{pin}."
+    assert _spec_violations(pinned_sentence, "t:1", pin) == [], (
+        "the exact pin with sentence-final punctuation must pass "
+        "(review 1335, finding 4)"
     )
 
 
