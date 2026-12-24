@@ -8,14 +8,26 @@ import subprocess
 import sys
 from dataclasses import dataclass
 
+import importlib.util
+
 import pytest
 
 SCRIPT = (
     pathlib.Path(__file__).resolve().parents[2] / "scripts" / "check_main_commit.py"
 )
 
+_spec = importlib.util.spec_from_file_location("check_main_commit", SCRIPT)
+assert _spec is not None and _spec.loader is not None
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+
 AGENT_ENV = {"OPENCODE": "1", "AI_AGENT": "opencode", "AGENT": "1"}
 APPROVAL_ENV_VAR = "MAIN_COMMIT_APPROVED"
+
+# Every marker the guard reads, plus the approval variable: scrubbed from
+# the inherited environment so a harness-launched pytest run (CLAUDECODE=1,
+# etc.) cannot leak into scenario(agent=False).
+INHERITED_MARKERS = set(_module.AGENT_ENV_VARS) | {_module.APPROVAL_ENV_VAR}
 
 
 @dataclass
@@ -55,6 +67,7 @@ def scenario(tmp_path: pathlib.Path):
         detach: bool = False,
         allowlist: str | None = None,
         staged: dict[str, str] | None = None,
+        rename: tuple[str, str] | None = None,
     ) -> Run:
         repo = tmp_path / "repo"
         repo.mkdir()
@@ -84,10 +97,15 @@ def scenario(tmp_path: pathlib.Path):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
             _git(repo, "add", name)
+        if rename is not None:
+            source, destination = rename
+            _git(repo, "commit", "-q", "-m", "seed rename source")
+            pathlib.Path(repo, destination).parent.mkdir(parents=True, exist_ok=True)
+            _git(repo, "mv", source, destination)
         env = {
             key: value
             for key, value in os.environ.items()
-            if key not in AGENT_ENV and key != APPROVAL_ENV_VAR
+            if key not in INHERITED_MARKERS
         }
         if agent:
             env.update(AGENT_ENV)

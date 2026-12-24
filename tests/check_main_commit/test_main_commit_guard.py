@@ -87,6 +87,30 @@ def test_double_star_slash_matches_zero_dirs(scenario):
     assert run.returncode == 0
 
 
+def test_exact_rename_into_allowlist_is_blocked(scenario):
+    # Renaming a non-allowlisted path INTO an allowlisted directory
+    # deletes that path; the guard must see the deletion side, not only
+    # the destination.
+    run = scenario(
+        allowlist="backlog/\n",
+        staged={"docs/notes.md": "x\n"},
+        rename=("docs/notes.md", "backlog/notes.md"),
+    )
+    assert run.returncode != 0
+    assert "docs/notes.md" in run.output
+
+
+def test_unicode_backlog_filename_passes(scenario):
+    # core.quotePath C-quotes non-ASCII names; the allowlist prefix must
+    # match the raw path, so backlog/tasks/DOT-1 - café.md keeps its
+    # carve-out.
+    run = scenario(
+        allowlist="backlog/\n",
+        staged={"backlog/tasks/dot-999 - café.md": "x\n"},
+    )
+    assert run.returncode == 0
+
+
 def test_detached_head_passes(scenario):
     # Detached HEAD cannot be attributed to a branch; the gate declines
     # to block what it cannot classify.

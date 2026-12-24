@@ -74,8 +74,13 @@ def is_merge() -> bool:
 
 
 def staged_paths() -> list[str]:
-    result = git("diff", "--cached", "--name-only")
-    return [line for line in result.stdout.splitlines() if line]
+    # --no-renames: an exact rename must surface BOTH sides, so renaming a
+    # non-allowlisted path into an allowlisted one still shows the deletion
+    # and is blocked. -z: raw paths — no core.quotePath C-quoting, so
+    # Unicode filenames keep their allowlist prefixes; entries are
+    # NUL-separated.
+    result = git("diff", "--cached", "--name-only", "--no-renames", "-z")
+    return [path for path in result.stdout.split("\0") if path]
 
 
 def load_allowlist() -> list[str]:
