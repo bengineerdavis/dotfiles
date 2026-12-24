@@ -134,12 +134,16 @@ def is_allowed(path: str, patterns: list[str]) -> bool:
     for pattern in patterns:
         if pattern.endswith("/"):
             prefix = pattern[:-1]
-            if path == prefix or path.startswith(prefix + "/"):
+            if path.startswith(prefix + "/"):
                 return True
         else:
             compiled = _GLOB_RE.get(pattern)
             if compiled is None:
-                compiled = re.compile(_glob_to_regex(pattern))
+                # DOTALL: a staged path may contain a literal newline, and
+                # the documented wildcard semantics (`**` crosses
+                # segments) should not stop at one; the explicit [^/]
+                # classes already keep `*` within a segment.
+                compiled = re.compile(_glob_to_regex(pattern), re.DOTALL)
                 _GLOB_RE[pattern] = compiled
             if compiled.fullmatch(path):
                 return True

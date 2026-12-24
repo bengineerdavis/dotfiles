@@ -163,6 +163,26 @@ def test_approval_empty_blocks_agent_commit(scenario):
     assert run.returncode != 0
 
 
+def test_double_star_globs_cross_newlines(scenario):
+    # A staged path may contain a literal newline; the documented **
+    # wildcard covers it, so docs/** must match docs/a\nb.
+    run = scenario(
+        allowlist="docs/**\n",
+        staged={"docs/a\nb": "x\n"},
+    )
+    assert run.returncode == 0
+
+
+def test_file_named_exactly_like_the_allowlist_dir_is_blocked(scenario):
+    # A trailing-slash entry covers paths BENEATH the directory; a file
+    # whose entire path equals the directory name is not beneath it.
+    run = scenario(
+        allowlist="backlog/\n",
+        staged={"backlog": "x\n"},
+    )
+    assert run.returncode == 1
+
+
 def test_newline_suffixed_exact_name_is_blocked(scenario):
     # A path can contain a literal newline; the exact allowlist entry
     # CHANGELOG.md must not match CHANGELOG.md\n.
