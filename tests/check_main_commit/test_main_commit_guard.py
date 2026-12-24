@@ -2,6 +2,19 @@
 
 from __future__ import annotations
 
+import importlib.util
+import pathlib
+
+import pytest
+
+_SCRIPT = (
+    pathlib.Path(__file__).resolve().parents[2] / "scripts" / "check_main_commit.py"
+)
+_spec = importlib.util.spec_from_file_location("check_main_commit_guard", _SCRIPT)
+assert _spec is not None and _spec.loader is not None
+_guard = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_guard)
+
 
 def test_agent_blocked_on_main_points_to_worktree(scenario):
     run = scenario(staged={"docs/notes.md": "x\n"})
@@ -108,6 +121,15 @@ def test_unicode_backlog_filename_passes(scenario):
         allowlist="backlog/\n",
         staged={"backlog/tasks/dot-999 - café.md": "x\n"},
     )
+    assert run.returncode == 0
+
+
+@pytest.mark.parametrize("marker", sorted(set(_guard.AGENT_ENV_VARS)))
+def test_human_shell_passes_with_each_inherited_marker(scenario, marker, monkeypatch):
+    # The scrub must remove EVERY marker the guard reads. A leaked
+    # marker blocks the human-shell scenario, which this asserts.
+    monkeypatch.setenv(marker, "1")
+    run = scenario(agent=False, staged={"docs/notes.md": "x\n"})
     assert run.returncode == 0
 
 
