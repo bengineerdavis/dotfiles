@@ -124,7 +124,10 @@ _SPEC = re.compile(r"(npm:)?@sentry/dotagents(?![\w-])(?!\.[\w-])(?:@([\w.+-]+))
 # dotagents can be invoked and rules on each package-spec spelling it finds.
 
 SCAN_TREES = (PAYLOAD_ROOT, REPO / "tools", REPO / "scripts")
-_SKIP_PARTS = {"tests", "docs", "changelog.d", ".git", "node_modules"}
+# __pycache__ holds bytecode caches (uv compiles bin/ scripts on first run):
+# derived artifacts whose source is scanned, in names that change per
+# interpreter — recording them per file would churn the ledger forever.
+_SKIP_PARTS = {"tests", "docs", "changelog.d", ".git", "node_modules", "__pycache__"}
 _SCAN_SUFFIXES = {
     ".sh",
     ".py",
