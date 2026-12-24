@@ -68,6 +68,7 @@ def scenario(tmp_path: pathlib.Path):
         allowlist: str | None = None,
         agent_env: dict[str, str] | None = None,
         staged: dict[str, str] | None = None,
+        staged_omit_default: bool = False,
         rename: tuple[str, str] | None = None,
     ) -> Run:
         repo = tmp_path / "repo"
@@ -93,11 +94,12 @@ def scenario(tmp_path: pathlib.Path):
                 allowlist + ".main-commit-allowlist\n"
             )
             _git(repo, "add", ".main-commit-allowlist")
-        for name, content in (staged or {"docs/notes.md": "x\n"}).items():
-            target = repo / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content)
-            _git(repo, "add", name)
+        if not staged_omit_default:
+            for name, content in (staged or {"docs/notes.md": "x\n"}).items():
+                target = repo / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content)
+                _git(repo, "add", name)
         if rename is not None:
             source, destination = rename
             _git(repo, "commit", "-q", "-m", "seed rename source")

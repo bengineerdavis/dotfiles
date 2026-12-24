@@ -139,8 +139,16 @@ def test_non_utf8_non_allowlisted_filename_is_blocked(scenario):
     )
     assert run.returncode == 1
     assert "Staged paths outside .main-commit-allowlist" in run.output
-    assert "backlog/x" in run.output
+    assert r"backlog/x\udcff.md" in run.output
     assert "Traceback" not in run.output
+
+
+def test_empty_agent_commit_on_main_is_blocked(scenario):
+    # --allow-empty (or a no-diff amend) stages nothing at all; the
+    # guard must not treat "nothing to check" as approval.
+    run = scenario(staged={}, staged_omit_default=True)
+    assert run.returncode == 1
+    assert "no staged paths" in run.output
 
 
 def test_approval_zero_blocks_agent_commit(scenario):

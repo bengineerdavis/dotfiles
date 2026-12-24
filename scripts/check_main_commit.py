@@ -194,12 +194,25 @@ def main() -> int:
     if not markers:
         return 0
     staged = staged_paths()
-    if not staged:
-        return 0
     patterns = load_allowlist()
     offending = [path for path in staged if not is_allowed(path, patterns)]
-    if not offending:
+    if staged and not offending:
         return 0
+    if not staged:
+        # --allow-empty and no-diff --amend produce no staged paths at
+        # all; on main from an agent session that is a commit with
+        # nothing to review or a tip rewrite, and it is blocked like any
+        # other non-exempt main write. Reaching here means the merge,
+        # human, and approval exemptions did not apply.
+        print(
+            "BLOCKED: agent session on main with no staged paths.\n"
+            "  --allow-empty creates a commit with no content and --amend\n"
+            "  rewrites the main tip; neither can be reviewed. Do the work\n"
+            "  on a worktree branch instead:\n"
+            "    git worktree add .worktrees/<slug> -b <branch-name>",
+            file=sys.stderr,
+        )
+        return 1
     print(blocked_message(offending, markers), file=sys.stderr)
     return 1
 
