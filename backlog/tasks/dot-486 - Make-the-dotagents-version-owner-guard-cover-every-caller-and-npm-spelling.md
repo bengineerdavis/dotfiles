@@ -5,12 +5,8 @@ status: To Do
 created_date: 2026-12-21 04:29
 updated_date: 2026-12-21 04:29
 orchestration:
-  status_key: inprogress
-  # Claim push-pending on pop-os (2026-12-21T05:40Z, ses_d68f32276ffe4Xb4zrAA7P5Bss):
-  # agents cannot push, so this claim is local until the author pushes main.
-  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
-  lease_expires_at: '2026-12-21T06:34:39.191763Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -81,5 +77,17 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 DOT-486 implementation from the dot-410 retro handoff; worktree dot-410-semantic-closeout-retro, branch renamed dot-486-guard-callers; maintainer chose this slice
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-ae7c9dfd029e4879a529180b7598a843
+type: release_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-24T22:23:19.346661Z'
+result: succeeded
+task_id: DOT-486
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
