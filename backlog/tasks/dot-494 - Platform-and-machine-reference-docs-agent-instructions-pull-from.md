@@ -41,7 +41,7 @@ Decision record: maintainer approved the full design through the 2026-12-24 gril
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-24 closeout probe: the agentic-project-template checkout is measured ahead 24 / behind 71 of origin with an untracked in-flight task file (`apt-40`) — reconcile it before creating the linked `apt-N` task there; its creation is deferred, not abandoned (AC #4 still requires it).
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
