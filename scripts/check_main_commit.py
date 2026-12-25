@@ -50,27 +50,40 @@ AGENT_ENV_VARS = ("OPENCODE", "AI_AGENT", "AGENT", "CLAUDECODE", "CLAUDE_CODE")
 # Set by a human in the environment of ONE commit command to approve it.
 APPROVAL_ENV_VAR = "MAIN_COMMIT_APPROVED"
 
-MAIN_BRANCH = "main"
+MAIN_REF = "refs/heads/main"
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
+    # encoding="utf-8" pins the decode contract: git emits UTF-8, and a
+    # locale whose preferred encoding is not UTF-8 (LC_ALL=C) must not
+    # crash the guard on the allowlist's non-ASCII comments.
+    return subprocess.run(
+        ["git", *args], capture_output=True, text=True, check=check, encoding="utf-8"
+    )
 
 
-def current_branch() -> str | None:
-    """Short branch name, or None on a detached HEAD."""
-    result = git("symbolic-ref", "--short", "--quiet", "HEAD", check=False)
+def current_branch_ref() -> str | None:
+    """Full symbolic-ref target, or None on a detached HEAD.
+
+    The unshortened form is compared because a tag named `main` makes
+    --short return `heads/main`, which would silently disable the guard
+    on the real main checkout.
+    """
+    result = git("symbolic-ref", "--quiet", "HEAD", check=False)
     if result.returncode != 0:
         return None
     return result.stdout.strip()
 
 
 def is_merge() -> bool:
-    """True when MERGE_HEAD resolves — a merge commit is being made."""
-    return (
-        git("rev-parse", "--quiet", "--verify", "MERGE_HEAD", check=False).returncode
-        == 0
-    )
+    """True when the per-worktree MERGE_HEAD file exists.
+
+    A tag named MERGE_HEAD would satisfy rev-parse --verify, so the
+    file — which only a merge in progress creates — is checked instead.
+    """
+    result = git("rev-parse", "--git-path", "MERGE_HEAD")
+    path = result.stdout.strip()
+    return bool(path) and os.path.exists(path)
 
 
 def staged_paths() -> list[str]:
@@ -200,8 +213,7 @@ def blocked_message(offending: list[str], markers: list[str]) -> str:
 
 
 def main() -> int:
-    branch = current_branch()
-    if branch != MAIN_BRANCH:
+    if current_branch_ref() != MAIN_REF:
         return 0
     if is_merge():
         return 0

@@ -57,6 +57,7 @@ def _seed_second_commit(repo: pathlib.Path) -> str:
 @pytest.fixture
 def scenario(tmp_path: pathlib.Path):
     """Build a disposable repo, stage files, run the guard script in it."""
+    invocation = iter(range(1, 1000))
 
     def _scenario(
         *,
@@ -69,12 +70,14 @@ def scenario(tmp_path: pathlib.Path):
         allowlist_index: str | None = None,
         config: dict[str, str] | None = None,
         gitlink: str | None = None,
+        tags: tuple[str, ...] = (),
+        run_env: dict[str, str] | None = None,
         agent_env: dict[str, str] | None = None,
         staged: dict[str, str] | None = None,
         staged_omit_default: bool = False,
         rename: tuple[str, str] | None = None,
     ) -> Run:
-        repo = tmp_path / "repo"
+        repo = tmp_path / f"repo{next(invocation)}"
         repo.mkdir()
         _git(repo, "init", "--initial-branch", "main", "-q")
         _git(repo, "config", "user.email", "test@example.com")
@@ -84,6 +87,8 @@ def scenario(tmp_path: pathlib.Path):
         (repo / "seed.txt").write_text("seed\n")
         _git(repo, "add", "seed.txt")
         _git(repo, "commit", "-q", "-m", "seed")
+        for tag in tags:
+            _git(repo, "tag", tag)
         if merge:
             parent = _seed_second_commit(repo)
             (repo / ".git" / "MERGE_HEAD").write_text(parent + "\n")
@@ -143,6 +148,8 @@ def scenario(tmp_path: pathlib.Path):
             env.update(agent_env)
         if approved is not None:
             env[APPROVAL_ENV_VAR] = "1" if approved is True else str(approved)
+        for key, value in (run_env or {}).items():
+            env[key] = value
         result = subprocess.run(
             [sys.executable, str(SCRIPT)],
             cwd=repo,

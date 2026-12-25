@@ -190,6 +190,54 @@ def test_gitlink_change_is_enumerated_under_ignoreSubmodules(scenario):
     assert ".bats/bats-core" in run.output
 
 
+def test_tag_named_main_does_not_disable_the_guard(scenario):
+    # A tag named main makes symbolic-ref --short return heads/main; the
+    # guard must compare the unshortened ref and stay armed.
+    run = scenario(
+        tags=("main",),
+        staged={"docs/notes.md": "x\n"},
+    )
+    assert run.returncode == 1
+
+
+def test_tag_named_merge_head_does_not_exempt_a_commit(scenario):
+    # A tag named MERGE_HEAD satisfies rev-parse --verify; the guard
+    # must check the per-worktree MERGE_HEAD file instead.
+    run = scenario(
+        tags=("MERGE_HEAD",),
+        staged={"docs/notes.md": "x\n"},
+    )
+    assert run.returncode == 1
+
+
+def test_allowlist_decodes_utf8_under_ascii_locale(scenario):
+    # The shipped allowlist carries non-ASCII comment characters; an
+    # ASCII-locale child must not crash the guard on them.
+    run = scenario(
+        allowlist="# café — allowlist\nbacklog/\n",
+        run_env={
+            "LC_ALL": "C",
+            "LANG": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        },
+        staged={"docs/notes.md": "x\n"},
+    )
+    assert run.returncode == 1
+    assert "Traceback" not in run.output
+    run_allowed = scenario(
+        allowlist="# café — allowlist\nbacklog/\n",
+        run_env={
+            "LC_ALL": "C",
+            "LANG": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        },
+        staged={"backlog/tasks/x.md": "x\n"},
+    )
+    assert run_allowed.returncode == 0
+
+
 def test_empty_agent_commit_on_main_is_blocked(scenario):
     # --allow-empty (or a no-diff amend) stages nothing at all; the
     # guard must not treat "nothing to check" as approval.
