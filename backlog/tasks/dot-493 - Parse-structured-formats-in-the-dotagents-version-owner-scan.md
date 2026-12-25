@@ -14,7 +14,7 @@ updated_date: 2026-12-25 04:50
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The dotagents version-owner guard (DOT-486, tests/topics/test_dotagents_version_owner.py) scans raw lines with hand-rolled comment/quote parsing; five roborev review rounds (1281, 1332, 1333, 1335, 1337) each found another language corner, and the current scanner is measured wrong on three of them — including a latent false positive on the live opencode.jsonc.tmpl (93 `//` lines). Research (four legs, decision memo in .worktrees/dot-410-semantic-closeout-retro/.scratch/research-dot486-DECISION.md) found no established scanner passes the requirement but established parsers cover every family.
+The dotagents version-owner guard (DOT-486, tests/topics/test_dotagents_version_owner.py) scans raw lines with hand-rolled comment/quote parsing; five roborev review rounds (1281, 1332, 1333, 1335, 1337) each found another language corner, and the current scanner is measured wrong on three of them — including a latent false positive on the live opencode.jsonc.tmpl (93 `//` lines). Research (four legs, decision memo committed at backlog/docs/dot486-decision-memo.md) found no established scanner passes the requirement but established parsers cover every family.
 
 Ship:
 

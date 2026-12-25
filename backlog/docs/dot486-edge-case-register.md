@@ -71,4 +71,4 @@ Constraint: must remain usable on personal AND work machines.
 This register is the context that exceeded the task file (PROCESS.md §
 subtask escalation). The DOT-486 task record points here; the decision memo
 cross-feeds DOT-414 (same method mandated there). Research files from the
-three legs sit beside this one in `.scratch/`.
+three legs sit beside this one in the authoring worktree's gitignored `.scratch/`; the durable copies are `backlog/docs/dot486-decision-memo.md` and this register, both committed 2026-12-25.
