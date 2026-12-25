@@ -5,7 +5,6 @@ title: 'Close the scan correctness findings: executable template actions and par
 status: To Do
 created_date: 2026-12-25 04:50
 dependencies:
-- DOT-493
 updated_date: 2026-12-25 04:50
 ---
 
@@ -22,6 +21,7 @@ Ship:
 
 Constraints:
 
+- Dependency note (2026-12-25, roborev 1401): the formal DOT-493 dependency was removed because it formed a completion cycle — DOT-493's AC #2 is blocked on this task, so a hard dep made this task undispatchable while DOT-493 stays open. The code ordering holds in prose instead: this task's branch **stacks on `dot-493-scan-parse`** (the merged state of `dot-486-guard-callers`), and DOT-493 remains open until this task restores AC #2. The hand edit of the frontmatter dependency list is verified by the board and the eligible check below.
 - Extends DOT-493's approved design; accuracy over performance; every fix carries Mutation:/Failing-test: trailers.
 - DOT-493's AC #2 stays unchecked until this lands; its restoration is part of the done condition.
 
