@@ -66,6 +66,7 @@ def scenario(tmp_path: pathlib.Path):
         merge: bool = False,
         detach: bool = False,
         allowlist: str | None = None,
+        allowlist_index: str | None = None,
         agent_env: dict[str, str] | None = None,
         staged: dict[str, str] | None = None,
         staged_omit_default: bool = False,
@@ -94,6 +95,16 @@ def scenario(tmp_path: pathlib.Path):
                 allowlist + ".main-commit-allowlist\n"
             )
             _git(repo, "add", ".main-commit-allowlist")
+        if allowlist_index is not None:
+            # Stage a DIFFERENT allowlist than the working tree carries:
+            # the index text is what a correct guard evaluates; the
+            # worktree text is what an index-reading bug would see.
+            (repo / ".main-commit-allowlist").write_text(allowlist_index)
+            _git(repo, "add", ".main-commit-allowlist")
+            if allowlist is not None:
+                (repo / ".main-commit-allowlist").write_text(
+                    allowlist + ".main-commit-allowlist\n"
+                )
         if not staged_omit_default:
             for name, content in (staged or {"docs/notes.md": "x\n"}).items():
                 target = repo / name

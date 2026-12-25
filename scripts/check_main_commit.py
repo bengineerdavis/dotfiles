@@ -89,11 +89,17 @@ def staged_paths() -> list[str]:
 
 
 def load_allowlist() -> list[str]:
-    path = Path(ALLOWLIST_PATH)
-    if not path.is_file():
+    # The commit is built from the INDEX, so the verdict must evaluate the
+    # index's allowlist blob, not the working-tree file: an unstaged
+    # broadening edit would otherwise authorize a bypass that leaves no
+    # audit trail, and an unstaged narrowing would wrongly block a commit
+    # the staged policy permits. An absent or index-deleted allowlist is a
+    # fail-closed no allowlist.
+    result = git("show", ":" + ALLOWLIST_PATH, check=False)
+    if result.returncode != 0:
         return []
     patterns: list[str] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in result.stdout.splitlines():
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue

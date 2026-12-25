@@ -143,6 +143,39 @@ def test_non_utf8_non_allowlisted_filename_is_blocked(scenario):
     assert "Traceback" not in run.output
 
 
+def test_unstaged_allowlist_broadening_does_not_bypass(scenario):
+    # The commit comes from the index: an unstaged edit adding docs/ to
+    # the allowlist grants nothing, and the bypass would leave no audit
+    # trail because the broadening entry is never committed.
+    run = scenario(
+        allowlist="backlog/\ndocs/\n",
+        allowlist_index="backlog/\n",
+        staged={"docs/code.py": "x\n"},
+    )
+    assert run.returncode == 1
+
+
+def test_unstaged_allowlist_narrowing_does_not_block(scenario):
+    # The mirror case: an unstaged narrowing must not block a commit the
+    # staged policy permits.
+    run = scenario(
+        allowlist="backlog/\n",
+        allowlist_index="backlog/\ndocs/\n.main-commit-allowlist\n",
+        staged={"docs/code.py": "x\n"},
+    )
+    assert run.returncode == 0
+
+
+def test_staged_allowlist_broadening_is_honored(scenario):
+    # A STAGED broadening is the intended self-authorization: it rides
+    # in the commit and is recorded in git history.
+    run = scenario(
+        allowlist_index="backlog/\ndocs/\n.main-commit-allowlist\n",
+        staged={"docs/code.py": "x\n"},
+    )
+    assert run.returncode == 0
+
+
 def test_empty_agent_commit_on_main_is_blocked(scenario):
     # --allow-empty (or a no-diff amend) stages nothing at all; the
     # guard must not treat "nothing to check" as approval.
