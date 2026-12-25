@@ -3,7 +3,7 @@
 Written 2026-12-24 from four research legs (A: scanners/null-option,
 B: bash+templates, C: python+structured, plus the codebase-evidence agent)
 and the edge-case register (30 cases, cited). Requirement, rejections, and
-open calls below. Nothing committed; this file is the checkpoint artifact.
+open calls below. Status corrected 2026-12-25 (roborev 1403): drafted 2026-12-24 as a checkpoint artifact, committed durably on 2026-12-25 at `backlog/docs/dot486-decision-memo.md` (this file) with the edge-case register beside it.
 
 ## Requirement (anchor)
 
@@ -25,7 +25,7 @@ the incumbent must justify itself.**
 | JSON | **json** (stdlib) value-walk | Leg C; dot_claude-direct/settings.json is env-only today (defensive surface) | stdlib |
 | JSONC | **json5** (recommended) or drop `.jsonc` | Leg C: stdlib gap; `opencode.jsonc.tmpl` is a live scanned surface with 93 `//` lines — dropping re-introduces a real blind spot; json5 is active (0.17.3). License corrected 2026-12-25: the Python package (dpranke/pyjson5) is **Apache-2.0**, not MIT — the MIT citation pointed at the JS implementation; maintainer confirmation requested (roborev 1392/1355) | Apache-2.0, NEW dep (the call below) |
 | Python | **`ast` walk over `ast.Constant` strings, excluding docstrings; fail loud on SyntaxError** (the repo's relent rule) | Leg C: `ast.Str` removed in 3.14 (verified 3.12–3.15); bandit uses ast; docstring exclusion avoids the measured molecule-docstring false positive (register B11) while module-level command defaults stay covered | stdlib |
-| Shell (bash/zsh: scripts, sourced files, shebang, template innards) | **shfmt-py (bundles mvdan/sh v3.15.0)** — AST with separate Comment nodes and spans; real zsh support; verified end-to-end on this machine | Leg B: bashlex crashes on our real surfaces (`$(( ))`, `[[ ]]`, arrays, nested `$( )`, heredocs), GPL-3, dormant; shlex reproduces the mid-word-`#` FN; shellcheck rule-shaped only; tree-sitter-bash shares our bug | MIT, NEW dep (the call below) |
+| Shell (bash/zsh: scripts, sourced files, shebang, template innards) | **shfmt-py (bundles mvdan/sh v3.15.0)** — AST with separate Comment nodes and spans; real zsh support; verified end-to-end on this machine | Leg B: bashlex crashes on our real surfaces (`$(( ))`, `[[ ]]`, arrays, nested `$( )`, heredocs), GPL-3, dormant; shlex reproduces the mid-word-`#` FN; shellcheck rule-shaped only; tree-sitter-bash shares our bug | wrapper MIT + binary BSD-3-Clause, NEW dep (the call below) |
 | Templates (.j2/.tmpl) | Strip template actions, then inner-language parse: `.j2` via jinja2 `Environment().lex()` (in uv.lock; data tokens keep line numbers — ansible-lint's own approach); `.tmpl` via Go-template `{{ }}` action stripping; `chezmoi execute-template` as validity probe only. **Never parse raw templates** (measured: raw j2 makes shfmt mangle `{% for %}`) | Leg B, measured on `daily_scan.sh.j2` | BSD-3/MIT, already pinned (jinja2) |
 | The invariant | **`_SPEC` domain regex stays** — siblings, sentence punctuation, version capture with rstrip; applied to classified strings/commands, not raw lines | Leg A: it is the invariant, not the parsing | — |
 
@@ -79,7 +79,7 @@ the incumbent must justify itself.**
 
 ## Dependency ledger (use-mode separated, per the maintainer)
 
-- NEW: **shfmt-py 4.3.0** (MIT; bundles mvdan/sh v3.15.0 binary) — annotated 2026-12-25 (roborev 1392/1355): the package ships the binary only, no importable API; the as-implemented integration is the `shfmt --to-json` **subprocess** at dev/CI time, the same CLI use-mode class as the repo's ansible-lint gate. MIT binds nothing for personal+work use in any mode.
+- NEW: **shfmt-py 4.3.0** — licenses recorded separately (roborev 1403): the packaging wrapper is **MIT**, the bundled mvdan/sh v3.15.0 binary is **BSD-3-Clause**; the distribution as a whole declares `MIT AND BSD-3-Clause`. Annotated 2026-12-25 (roborev 1392/1355): the package ships the binary only, no importable API; the as-implemented integration is the `shfmt --to-json` **subprocess** at dev/CI time, the same CLI use-mode class as the repo's ansible-lint gate. Neither license binds anything for personal+work use; vendoring or redistribution must retain upstream copyright, license, and notice materials.
 - NEW (recommended): **json5 0.17.3** (license corrected to **Apache-2.0** — the original MIT citation pointed at the JS implementation; maintainer confirmation requested) — library import.
 - Everything else: stdlib (tomllib/json/ast) or already-pinned test deps
   (pyyaml, jinja2). The shfmt binary is the one CLI-mode dependency;
