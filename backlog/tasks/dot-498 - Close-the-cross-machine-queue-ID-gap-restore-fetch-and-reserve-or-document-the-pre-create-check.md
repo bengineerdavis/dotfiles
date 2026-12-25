@@ -34,6 +34,7 @@ Decision record: maintainer directed the investigation and task 2026-12-25 after
 - [ ] #2 The gap is demonstrated by test: with flags off, a create in a tree whose origin carries a higher ID succeeds locally, recorded with Mutation:/Failing-test: trailers
 - [ ] #3 docs/BACKLOG-CUTOVER.md's remediation corrected to `uv run --frozen backlog-py task renumber` (pinned 2.2.0, usage probed), with the stale 2.1.0 PATH install flagged for separate reconciliation and the tool probe cited
 - [ ] #4 The unpushed-window residual gap (invisible to any fetch on either side) is documented beside the § Claimed gap
+- [ ] #5 The explicit-ID creation path is closed per its Ship bullet: the documented workflow requires automatic allocation (proven to pick the next unused ID when origin holds a higher ID) or explicit-ID validation rejects an origin-held requested ID — a behavioral check, not the flags-off characterization test
 <!-- AC:END -->
 
 ## Implementation Notes
