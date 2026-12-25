@@ -3,6 +3,9 @@ id: DOT-497
 title: Extend the scan's parser families for the RAW_INNER_SUFFIXES gap
 status: To Do
 created_date: 2026-12-25 01:20
+dependencies:
+- DOT-493
+updated_date: 2026-12-25 04:50
 ---
 
 ## Description
@@ -27,7 +30,7 @@ Decision record: the gap was measured during DOT-493's corpus run and queued rat
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Plist and ini template innards classify structurally through stdlib parsers, with mutation evidence per family
-- [ ] #2 Every remaining RAW_INNER_SUFFIXES entry carries a recorded walker-or-raw decision with its threat-model reason
+- [ ] #2 Every raw-scan gap named by this task carries a recorded walker-or-raw decision with its threat-model reason — the remaining `RAW_INNER_SUFFIXES` entries, `home/dot_gitconfig.tmpl` (in `RAW_FILES` for having no inner suffix), and the two suffixless non-program `dot_` files
 - [ ] #3 The focused scan suite passes: uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q
 <!-- AC:END -->
 
