@@ -3,6 +3,9 @@ id: DOT-500
 title: Enforce the no-agent-amend rule on main with a post-commit mechanism
 status: To Do
 created_date: 2026-12-25 05:37
+dependencies:
+- DOT-490
+updated_date: 2026-12-25 16:52
 ---
 
 ## Description
@@ -18,9 +21,10 @@ Ship:
 
 Constraints:
 
-- An automatic revert of a main commit is destructive-adjacent: the mechanism must never eat legitimate work — verify-before-undo with the pre-amend SHA recorded, and a visible report naming what was undone and why.
+- An automatic revert of a main commit is destructive-adjacent: the mechanism must never eat legitimate work — verify-before-undo with the pre-amend SHA recorded, and a visible report naming what was undone and why (AC #4 is this invariant's test).
 - Reuse existing surfaces (the guard script, Worktrunk/prek hooks); no second scheduler or daemon.
 - If no safe detection surface exists, record the decision to enforce by policy instruction instead, with the residual risk named.
+- Implementation stacks on `dot-488-main-commit-guard` (the guard's script, markers, approval exemption, and tests exist only there) until DOT-490 merges, then rebases onto main. Dependency declared 2026-12-25 (roborev 1411) so the queue does not dispatch this task against a main that lacks the guard.
 
 Found by roborev review 1372 during DOT-490's push gates on 2026-12-24; the pre-commit env probe is the task's starting evidence.
 <!-- SECTION:DESCRIPTION:END -->
@@ -29,7 +33,8 @@ Found by roborev review 1372 during DOT-490's push gates on 2026-12-24; the pre-
 <!-- AC:BEGIN -->
 - [ ] #1 A detection surface is chosen and recorded, with probe evidence for and against each candidate (pre-commit env markers probed 2026-12-24: none reach the hook)
 - [ ] #2 Agent amends on main are enforced — blocked, undone with a visible report, or approved-only — reusing the guard's marker and approval exemptions, with surface-and-override behavior (never silently passed or blocked) and tests proving the enforcement fires
-- [ ] #3 uv run pytest tests/<the new script> -q is green and the enforcement's tests have been seen to fail against a deliberately broken copy
+- [ ] #3 The chosen mechanism's concrete pytest suite is green — recorded in this task when the mechanism is chosen (e.g. `uv run --frozen pytest tests/check_main_commit -q` if the guard is extended) — and the enforcement's tests have been seen to fail against a deliberately broken copy
+- [ ] #4 The data-safety invariant is proven behaviorally: an unapproved agent amend performed with unrelated pre-existing index, working-tree, and untracked changes present is undone restoring the pre-amend commit **without losing any of those changes**, with the required report emitted — mutation-tested (roborev 1411: a hard reset could otherwise pass every other test while deleting that work)
 <!-- AC:END -->
 
 ## Implementation Notes
