@@ -4,10 +4,8 @@ title: Parse-structured-formats in the dotagents version-owner scan
 status: To Do
 created_date: 2026-12-24 22:16
 orchestration:
-  status_key: inprogress
-  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
-  lease_expires_at: '2026-12-25T00:28:29.583632Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -83,5 +81,18 @@ metadata:
   lease_ttl_seconds: '7200'
 ```
 Maintainer authorized subagent execution 2026-12-24: orchestrator ses_d68f32276ffe4Xb4zrAA7P5Bss claims; writer subagent works in sub-worktree .worktrees/d68f3227_sub_dot493 on stacked branch dot-493-scan-parse (off dot-486-guard-callers); merge-back by the orchestrator. Claim push-pending on pop-os: agents cannot push.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-0d5287904ae94f13a5ae1348091fa0b8
+type: release_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-25T01:24:47.748896Z'
+result: succeeded
+task_id: DOT-493
+from_status: inprogress
+to_status: todo
+```
+Implementation complete and merged to dot-486-guard-callers; review 1337 closed; PR awaits the maintainer's push (agents cannot push).
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
