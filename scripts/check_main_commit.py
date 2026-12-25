@@ -67,12 +67,18 @@ def current_branch_ref() -> str | None:
 
     The unshortened form is compared because a tag named `main` makes
     --short return `heads/main`, which would silently disable the guard
-    on the real main checkout.
+    on the real main checkout. Ref names are read as bytes and decoded
+    with surrogateescape: a ref is filesystem-adjacent bytes, not UTF-8
+    blob content, so a non-UTF-8 ref must not crash the helper.
     """
-    result = git("symbolic-ref", "--quiet", "HEAD", check=False)
+    result = subprocess.run(
+        ["git", "symbolic-ref", "--quiet", "HEAD"],
+        capture_output=True,
+        check=False,
+    )
     if result.returncode != 0:
         return None
-    return result.stdout.strip()
+    return result.stdout.strip().decode("utf-8", "surrogateescape")
 
 
 def is_merge() -> bool:
@@ -80,9 +86,17 @@ def is_merge() -> bool:
 
     A tag named MERGE_HEAD would satisfy rev-parse --verify, so the
     file — which only a merge in progress creates — is checked instead.
+    The --git-path output is filesystem bytes: os.fsdecode round-trips
+    it through the filesystem encoding, so a non-ASCII gitdir (a linked
+    worktree under a non-ASCII path) still resolves under a non-UTF-8
+    locale.
     """
-    result = git("rev-parse", "--git-path", "MERGE_HEAD")
-    path = result.stdout.strip()
+    result = subprocess.run(
+        ["git", "rev-parse", "--git-path", "MERGE_HEAD"],
+        capture_output=True,
+        check=False,
+    )
+    path = os.fsdecode(result.stdout.strip())
     return bool(path) and os.path.exists(path)
 
 
@@ -109,7 +123,15 @@ def staged_paths() -> list[str]:
         capture_output=True,
         check=True,
     )
-    return [os.fsdecode(part) for part in result.stdout.split(b"\0") if part]
+    # decode("utf-8", "surrogateescape"), NOT os.fsdecode: the allowlist
+    # entries are UTF-8 text, so a valid UTF-8 filename must decode to its
+    # true string and match them regardless of the locale; invalid bytes
+    # stay losslessly surrogate-escaped for prefix checks and diagnostics.
+    return [
+        part.decode("utf-8", "surrogateescape")
+        for part in result.stdout.split(b"\0")
+        if part
+    ]
 
 
 def load_allowlist() -> list[str]:
@@ -218,8 +240,11 @@ def main() -> int:
     if is_merge():
         return 0
     if os.environ.get(APPROVAL_ENV_VAR) == "1":
+        # ASCII-only message: this print reaches stdout, whose pipe
+        # encoding is strict, and an ASCII-locale child would raise
+        # UnicodeEncodeError here and reject the approved commit.
         print(
-            f"main-commit guard: {APPROVAL_ENV_VAR} is set — "
+            f"main-commit guard: {APPROVAL_ENV_VAR} is set - "
             "human-approved main commit, allowing."
         )
         return 0

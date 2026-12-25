@@ -72,14 +72,36 @@ def scenario(tmp_path: pathlib.Path):
         gitlink: str | None = None,
         tags: tuple[str, ...] = (),
         run_env: dict[str, str] | None = None,
+        repo_suffix: str = "",
+        separate_git_dir: bool = False,
+        symbolic_ref: bytes | None = None,
         agent_env: dict[str, str] | None = None,
         staged: dict[str, str] | None = None,
         staged_omit_default: bool = False,
         rename: tuple[str, str] | None = None,
     ) -> Run:
-        repo = tmp_path / f"repo{next(invocation)}"
+        repo = tmp_path / f"{repo_suffix}repo{next(invocation)}"
         repo.mkdir()
-        _git(repo, "init", "--initial-branch", "main", "-q")
+        gitdir = repo / ".git"
+        if separate_git_dir:
+            # A non-ASCII common gitdir: --git-path output then carries the
+            # non-ASCII bytes that the decode contract must survive.
+            gitdir = tmp_path / f"gitdir-café-{next(invocation)}"
+            subprocess.run(
+                [
+                    "git",
+                    "init",
+                    "--quiet",
+                    "--initial-branch",
+                    "main",
+                    f"--separate-git-dir={gitdir}",
+                    str(repo),
+                ],
+                check=True,
+                capture_output=True,
+            )
+        else:
+            _git(repo, "init", "--initial-branch", "main", "-q")
         _git(repo, "config", "user.email", "test@example.com")
         _git(repo, "config", "user.name", "Test")
         for key, value in (config or {}).items():
@@ -89,9 +111,16 @@ def scenario(tmp_path: pathlib.Path):
         _git(repo, "commit", "-q", "-m", "seed")
         for tag in tags:
             _git(repo, "tag", tag)
+        if symbolic_ref is not None:
+            subprocess.run(
+                [b"git", b"symbolic-ref", b"HEAD", symbolic_ref],
+                cwd=str(repo),
+                check=True,
+                capture_output=True,
+            )
         if merge:
             parent = _seed_second_commit(repo)
-            (repo / ".git" / "MERGE_HEAD").write_text(parent + "\n")
+            (gitdir / "MERGE_HEAD").write_text(parent + "\n")
         if branch != "main":
             _git(repo, "switch", "-q", "-c", branch)
         if detach:

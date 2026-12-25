@@ -236,6 +236,68 @@ def test_allowlist_decodes_utf8_under_ascii_locale(scenario):
         staged={"backlog/tasks/x.md": "x\n"},
     )
     assert run_allowed.returncode == 0
+    run_approved = scenario(
+        allowlist="# café — allowlist\nbacklog/\n",
+        approved=True,
+        run_env={
+            "LC_ALL": "C",
+            "LANG": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        },
+        staged={"docs/notes.md": "x\n"},
+    )
+    assert run_approved.returncode == 0
+    assert "Traceback" not in run_approved.output
+
+
+def test_merge_detected_in_nonascii_gitdir_under_ascii_locale(scenario):
+    # --git-path output is filesystem bytes: with a non-ASCII common
+    # gitdir (separate-git-dir), the MERGE_HEAD path must round-trip
+    # through the filesystem encoding so a genuine merge stays exempt.
+    # On Python >= 3.15 (UTF-8 mode default) the pre-change code also
+    # passes this fixture; the test pins the contract for interpreters
+    # whose filesystem encoding is not UTF-8.
+    run = scenario(
+        separate_git_dir=True,
+        merge=True,
+        run_env={
+            "LC_ALL": "C",
+            "LANG": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        },
+        staged={"docs/notes.md": "x\n"},
+    )
+    assert run.returncode == 0
+
+
+def test_non_utf8_symbolic_ref_passes_without_traceback(scenario):
+    # A ref whose name carries a raw 0xff byte: the ref read must not
+    # raise, and a non-main ref allows the commit.
+    run = scenario(
+        symbolic_ref=b"refs/heads/feature/\xff",
+        agent=False,
+        staged={"docs/notes.md": "x\n"},
+    )
+    assert run.returncode == 0
+    assert "Traceback" not in run.output
+
+
+def test_nonascii_exact_allowlisted_name_matches_under_ascii_locale(scenario):
+    # staged path bytes decode as UTF-8-with-surrogateescape, so a valid
+    # UTF-8 filename matches its exact UTF-8 allowlist entry anywhere.
+    run = scenario(
+        allowlist="docs/café.md\n",
+        run_env={
+            "LC_ALL": "C",
+            "LANG": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        },
+        staged={"docs/café.md": "x\n"},
+    )
+    assert run.returncode == 0
 
 
 def test_empty_agent_commit_on_main_is_blocked(scenario):
