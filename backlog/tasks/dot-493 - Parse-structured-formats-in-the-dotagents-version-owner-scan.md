@@ -38,11 +38,11 @@ Subtask facts (2026-12-24, maintainer-authorized subagent execution): worktree `
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The TOML, YAML, JSON/JSONC, Python, shell, and template families classify through their documented parsers with no hand-rolled comment/quote/escape parsing remaining
-- [ ] #2 The 30-row edge-case register passes: every structurally-solvable case is covered by the parser chain and every remaining limitation is recorded with its threat-model reason
-- [ ] #3 Each family's classification is seen to fail under mutation of its parser choice or scope
-- [ ] #4 shfmt-py and json5 are registered in the test group with the hazard claim flow, and the suite fails loud (not skips) without them
-- [ ] #5 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
+- [x] #1 The TOML, YAML, JSON/JSONC, Python, shell, and template families classify through their documented parsers with no hand-rolled comment/quote/escape parsing remaining
+- [x] #2 The 30-row edge-case register passes: every structurally-solvable case is covered by the parser chain and every remaining limitation is recorded with its threat-model reason
+- [x] #3 Each family's classification is seen to fail under mutation of its parser choice or scope
+- [x] #4 shfmt-py and json5 are registered in the test group with the hazard claim flow, and the suite fails loud (not skips) without them
+- [x] #5 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -54,7 +54,13 @@ Subtask facts (2026-12-24, maintainer-authorized subagent execution): worktree `
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented 2026-12-24/25 by the subagent writer in `.worktrees/d68f3227_sub_dot493` (branch `dot-493-scan-parse`), merged back to `dot-486-guard-callers` by the orchestrator. Commits: 670827166 (test deps), 0aa1ad3a0 (the rearchitecture), 4ad103a8d (__pycache__ skip). Focused suite 25 passed; full suite's failure list equals the two documented trunk-red entries only; corpus run: 781 files, 0 strip failures, one spec occurrence found (the pin key, structurally).
 
+Seven mutations prove the parser chain (M1 TOML→raw, M2 shfmt→hand-rolled, M3 Python scope+docstrings, M4 .jsonc→stdlib json, M5 YAML→raw, M6 raw template parse, M7 downgrade→re-raise), recorded as trailers on 0aa1ad3a0. Review 1337 answered per finding (comment #123) and closed — all six findings dissolve structurally or are fixed (A16 included).
+
+Deviations from the memo, recorded: (1) shfmt-py ships a binary only — the integration is the `shfmt --to-json` subprocess (CLI-subprocess use-mode at dev time, as leg B measured), not a library import; (2) json5's Python package (dpranke/pyjson5) is **Apache-2.0**, not MIT — the memo cited the JS implementation's license; maintainer confirmation requested; (3) template strip is position-aware (whole-action lines become inner comments, inline actions the atom `0`, skeleton line N = source line N) because vacuum and bare substitution each break real files; (4) family-parse failures raw-downgrade with a recorded ledger pinned in both directions (`test_raw_surfaces_match_the_recorded_ledger`) — four pre-existing unparseable surfaces queued as DOT-496; (5) no-family inner languages (plist/ini/tsv/js/gitconfig — 28 files) scan raw by policy, queued as DOT-497; (6) `__pycache__` added to discovery skips.
+
+Remaining for the maintainer: push the branch (the push gate is now clear — 1337 closed), open the PR (refresh the stale body; carry the fail-loud deviation and the json5 license correction), and confirm the Apache-2.0 posture.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
