@@ -80,8 +80,19 @@ def staged_paths() -> list[str]:
     # C-quoting (Unicode filenames keep their allowlist prefixes) and no
     # strict UTF-8 decode (non-UTF-8 filenames survive as surrogate-escaped
     # strings instead of crashing the guard).
+    # --ignore-submodules=none: with diff.ignoreSubmodules=all a staged
+    # gitlink change is omitted from the enumeration and would ride into
+    # the commit unreviewed.
     result = subprocess.run(
-        ["git", "diff", "--cached", "--name-only", "--no-renames", "-z"],
+        [
+            "git",
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "--ignore-submodules=none",
+        ],
         capture_output=True,
         check=True,
     )

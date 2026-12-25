@@ -67,6 +67,8 @@ def scenario(tmp_path: pathlib.Path):
         detach: bool = False,
         allowlist: str | None = None,
         allowlist_index: str | None = None,
+        config: dict[str, str] | None = None,
+        gitlink: str | None = None,
         agent_env: dict[str, str] | None = None,
         staged: dict[str, str] | None = None,
         staged_omit_default: bool = False,
@@ -77,6 +79,8 @@ def scenario(tmp_path: pathlib.Path):
         _git(repo, "init", "--initial-branch", "main", "-q")
         _git(repo, "config", "user.email", "test@example.com")
         _git(repo, "config", "user.name", "Test")
+        for key, value in (config or {}).items():
+            _git(repo, "config", key, value)
         (repo / "seed.txt").write_text("seed\n")
         _git(repo, "add", "seed.txt")
         _git(repo, "commit", "-q", "-m", "seed")
@@ -116,6 +120,18 @@ def scenario(tmp_path: pathlib.Path):
             _git(repo, "commit", "-q", "-m", "seed rename source")
             pathlib.Path(repo, destination).parent.mkdir(parents=True, exist_ok=True)
             _git(repo, "mv", source, destination)
+        if gitlink is not None:
+            # A gitlink (submodule pointer) staged via the index directly,
+            # with a placeholder SHA — the guard must still enumerate it.
+            _git(
+                repo,
+                "update-index",
+                "--add",
+                "--cacheinfo",
+                "160000",
+                "0123456789abcdef0123456789abcdef01234567",
+                gitlink,
+            )
         env = {
             key: value
             for key, value in os.environ.items()

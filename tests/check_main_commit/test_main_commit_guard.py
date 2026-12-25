@@ -176,6 +176,20 @@ def test_staged_allowlist_broadening_is_honored(scenario):
     assert run.returncode == 0
 
 
+def test_gitlink_change_is_enumerated_under_ignoreSubmodules(scenario):
+    # With diff.ignoreSubmodules=all a staged gitlink change is omitted
+    # from plain git diff --cached; the guard must still enumerate and
+    # block it (reproduced by review 1409).
+    run = scenario(
+        allowlist="backlog/\n",
+        config={"diff.ignoreSubmodules": "all"},
+        gitlink=".bats/bats-core",
+        staged={"backlog/tasks/x.md": "x\n"},
+    )
+    assert run.returncode == 1
+    assert ".bats/bats-core" in run.output
+
+
 def test_empty_agent_commit_on_main_is_blocked(scenario):
     # --allow-empty (or a no-diff amend) stages nothing at all; the
     # guard must not treat "nothing to check" as approval.
