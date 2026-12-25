@@ -3,6 +3,9 @@ id: DOT-496
 title: Repair or decide the four raw-downgraded broken surfaces
 status: To Do
 created_date: 2026-12-25 01:20
+dependencies:
+- DOT-493
+updated_date: 2026-12-25 04:50
 ---
 
 ## Description
