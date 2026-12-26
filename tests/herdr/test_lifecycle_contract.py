@@ -752,6 +752,43 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     # dependency — measured in CI 2026-11-05. versions come from the repo's
     # requirements.yml, so this checks against the pins the topics are graded
     # on rather than whatever happens to be installed.
+    #
+    # The pins install from their GitHub tags, not from galaxy:
+    # galaxy.ansible.com is a single point of failure for this test — a 503
+    # outage there (measured live 2026-12-26, curl) failed the install and
+    # the Python-matrix pre-push gate with it, blocking every push from
+    # every machine until an unrelated upstream recovered. The community
+    # collections publish each pinned version as a tag on
+    # github.com/ansible-collections/<name>, a host this repo depends on
+    # for pushes and fetches anyway, so the test can no longer fail on a
+    # dependency the push itself does not share. requirements.yml stays the
+    # version source — the O1 pin policy and its bump workflow are
+    # untouched. Scope: this mapping is for collections hosted under
+    # ansible-collections/; a namespace that lives elsewhere fails loudly
+    # with a 404 from the install, which is the correct response to an
+    # out-of-scope collection rather than a silent guess.
+    #
+    # --no-deps makes galaxy-consultation deterministically absent:
+    # community.docker's manifest declares a transitive dependency
+    # (community.library_inventory_filtering_v1) that ansible-galaxy would
+    # otherwise try to resolve, and whether that resolution hits galaxy or
+    # is satisfied by whatever sits in the machine's shared collections
+    # path is machine state, not something this test should depend on.
+    # The syntax check does not load that dependency's inventory plugins —
+    # verified under the live 503 outage with the flag both absent and
+    # present — so the dependency is out of scope for this contract rather
+    # than vendored. If a future playbook references something it
+    # provides, this test fails loudly and the fixture grows a pinned
+    # git-source spec for it (its repository is
+    # community.library_inventory_filtering, which does not match the
+    # FQCN — noted for whoever has to add it).
+    requirements = yaml.safe_load(
+        (PAYLOAD_ROOT / "dotfiles" / "requirements.yml").read_text()
+    )
+    specs = [
+        f"git+https://github.com/ansible-collections/{c['name']}.git,{c['version']}"
+        for c in requirements["collections"]
+    ]
     # A private collections path. The default (~/.ansible/collections) is
     # shared machine state, so two suites running at once -- exactly what
     # `tox --parallel` does across python versions -- race on it and one
@@ -763,8 +800,8 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
             *galaxy_cmd,
             "collection",
             "install",
-            "-r",
-            "requirements.yml",
+            *specs,
+            "--no-deps",
             "-p",
             str(collections),
             # --force: without it galaxy reports "Nothing to do" when the
@@ -781,8 +818,8 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
         env={**os.environ, "ANSIBLE_HOME": str(tmp_path / "ansible-home")},
     )
     assert install.returncode == 0, (
-        f"ansible-galaxy could not install requirements.yml "
-        f"(rc={install.returncode}): {install.stderr.strip()}"
+        "ansible-galaxy could not install the requirements.yml pins from "
+        f"their GitHub tags (rc={install.returncode}): {install.stderr.strip()}"
     )
 
     proc = subprocess.run(
