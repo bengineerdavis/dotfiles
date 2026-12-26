@@ -413,7 +413,7 @@ overridden by editing the plan line before implementation starts.
    whether the published schema has been updated before the config commit.
 7. **`list` rule.** Not a v2 action. Default: drop it and leave a comment
    naming why (a rule that can never match is indistinguishable from a strict
-   one — AGENTS.md § Machine-specific values).
+   one — `docs/ARCHITECTURE.md` § Machine-specific values).
 8. **`update` value.** Default: `"update": "notify"` — v1 parity, and the v2
    default anyway; brew remains the upgrade path, so `auto` stays off.
 

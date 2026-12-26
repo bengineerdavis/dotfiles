@@ -62,7 +62,7 @@ worktree — so a sub-agent never reuses its parent's branch name.
 ## Is this work owned?
 
 Before touching a branch, ask whether another session is already on it. An
-empty claims board is not an answer — `AGENTS.md` § Branches and integration
+empty claims board is not an answer — `docs/BRANCHES.md` § Branches and integration
 explains why it cannot be. Three signals, cheapest first:
 
 1. **A claim** on the covering task (`backlog-py orchestration claims`).

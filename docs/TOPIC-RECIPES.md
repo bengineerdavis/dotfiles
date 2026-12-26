@@ -115,8 +115,8 @@ entry deliberately before applying. DOT-240 owns the capture-trigger design;
 until then, the owning topic must not treat `mise use -g` as a committed capture.
 This is the exception to "topics never write other topics' files" — it works
 because mise itself owns the file format and the topic claims the entry as its
-own state, probe-first. See the mise hazard line in AGENTS.md § Cross-session
-hazards.
+own state, probe-first. See the mise hazard line in [`SESSIONS.md`](SESSIONS.md)
+§ Cross-session hazards.
 
 **Never self-update a manager-installed tool.** Some tools ship their own
 updater (`herdr update`) which is valid only for direct installs; brew, mise

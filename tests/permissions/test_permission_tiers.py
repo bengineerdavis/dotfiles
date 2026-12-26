@@ -50,7 +50,7 @@ def _tier(perms: dict, cmd: str) -> str:
 
 # (command, required tier, why it matters)
 CASES = [
-    ("chezmoi apply", "deny", "AGENTS.md § Applying is main-only"),
+    ("chezmoi apply", "deny", "docs/BRANCHES.md § Applying is main-only"),
     ("chezmoi apply --dry-run", "deny", "same, with any argument"),
     ("git push --force origin main", "deny", "spec.md § Change records"),
     ("git push -f origin main", "deny", "short form of the same thing"),

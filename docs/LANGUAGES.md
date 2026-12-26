@@ -16,7 +16,7 @@ projects is explicit rather than by memory. Python detail lives in
 | `home/dotfiles/apps/*/tasks/`, `home/dotfiles/playbook.yaml` | YAML + Jinja2 (Ansible) |
 | `home/dot_config/` | zsh configuration sourced by the interactive shell, and chezmoi `*.tmpl` templates (Go template syntax) |
 
-The bash-versus-Python choice is `AGENTS.md` § Languages; the Python toolchain
+The bash-versus-Python choice is § Choosing bash or Python below; the Python toolchain
 is `docs/PYTHON.md`.
 
 ### Shell scripts are bash
@@ -86,3 +86,25 @@ Notes:
   per-project config is a per-entry decision made when a tool is actually wired.
   Python's LSP row is the one wired so far (this repo); the global home for a
   profile is the queued task's to settle.
+
+## Choosing bash or Python
+
+**Bash while a script is small; Python once it is not.** Short bash needs nothing
+but a shell, which is why it wins for small jobs. Past roughly 80–100 lines that
+trade stops paying: argument parsing, temp files and error paths are where bash gets
+verbose and subtly wrong.
+
+Count lines of **logic**, not lines of file. A script that is mostly an interface to
+other programs does not qualify however long it is — `home/bin/findline` is 256 code
+lines that pipe `rg` into `fzf` with a `bat` preview, so all the behaviour and all
+the speed live in three Rust binaries. Porting it would add interpreter startup to
+an interactive tool and make it worse. Its header records this so the question is
+not reopened. Contrast `home/bin/clipped`: similar size, but genuinely branchy platform
+dispatch, and worth porting.
+
+Stdlib-only Python needs no dependency block — use `#!/usr/bin/env python3` like
+`home/bin/mailbox`. Reach for `#!/usr/bin/env -S uv run --script` with inline PEP 723
+deps only when third-party packages are genuinely needed, as `home/bin/llm-ctx` does.
+
+`home/bin/binned` applies this rule to the scripts it generates: it counts effective
+lines, recommends Python above 100, and asks a model in the 80–100 band.

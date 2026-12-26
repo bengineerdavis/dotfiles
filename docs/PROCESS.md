@@ -41,7 +41,7 @@ pick it up cold — scope, done-condition (the Definition of Done field), owner
 (assignee), what it hands to the next (§ Decomposing work into items). Around
 the tasks, the queue holds the coordination state: orchestration leases (who
 holds what — `backlog-py orchestration queue`), and the worker budget
-(`AGENTS.md` § Everything is branched — how many execution sessions may run
+(`docs/BRANCHES.md` § Everything is branched — how many execution sessions may run
 on a machine).
 
 The worker's contract is small. Read the task, claim it
@@ -78,7 +78,7 @@ of truth and commit with the code; `backlog-py board` is the index over them.
 Task creation lands as its own commit, immediately — a task still sitting
 uncommitted when context runs out is a task nobody ever had — and under the
 2026-10-23 ruling those commits go straight to main as coordination overhead
-(AGENTS.md § Everything is branched carries the carve-out).
+([`BRANCHES.md`](BRANCHES.md) § Everything is branched carries the carve-out).
 
 ### Three roles
 
@@ -102,8 +102,7 @@ execution session, one writer agent, one worktree, one branch, one venv.**
   worktree, hands-to-next) from a roadmap item; the coordinator commits
   them. The planner never writes to the tree.
 - **Execution** — one session per task. The assigned agent holds the write
-  right; every other agent in the session is read-only (`AGENTS.md`
-  § Everything is branched, one session one writer). It works inside its
+  right; every other agent in the session is read-only (`docs/BRANCHES.md` § Everything is branched, one session one writer). It works inside its
   worktree and its own venv, never mutates shared machine state — no shared
   profile exports, nothing written outside its worktree except its own venv
   cache — and asks through the coordinator. The budget counts execution
@@ -150,7 +149,7 @@ had to be re-cut, and the rule about outcomes is what came out of it.
 **Reduce tasks to the smallest units of context.** Cut until each piece is
 something one worker can hold whole — one done-condition, mergeable on its
 own — and each piece gets a subtask with its own subsession and worktree
-(`AGENTS.md` § Everything is branched). Not smaller for its own sake: the
+(`docs/BRANCHES.md` § Everything is branched). Not smaller for its own sake: the
 smallest unit that still has one done-condition. This is what lets the worker
 pool stay naive (§ The queue and the workers).
 
@@ -278,7 +277,7 @@ nobody can review and whose conflicts arrive all at once.
 
 There is a useful self-regulating property here. A branch carrying several items
 has a larger blast radius and is likelier to touch a policy path or a deployed
-file, so it fails § Merge gates (`AGENTS.md`) and drops to review by a human.
+file, so it fails § Merge gates (`docs/BRANCHES.md`) and drops to review by a human.
 Multi-item branches get more scrutiny automatically — which is right, and which
 is also a signal: if a branch keeps failing the gates, it is probably carrying
 more than one decision.

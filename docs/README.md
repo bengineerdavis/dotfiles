@@ -21,6 +21,8 @@ instead, so the root holds only the five documents that govern the project.
 | `ARCHITECTURE.md` | the chezmoi/Ansible/zsh architecture |
 | `USAGE.md` | provisioning and topic-operation commands |
 | `WORKTREES.md` | the agent-worktree naming contract and lifecycle: `.worktrees/<sid>`, one writer per worktree, ephemeral merge scratch |
+| `SESSIONS.md` | working alongside other sessions: shared checkout, commit rules, provenance notes, cross-session hazards, cross-repo changes |
+| `BRANCHES.md` | branching, integration, merge gates, pull request descriptions, review, and the merge quiz |
 | `LINK-CHECKING.md` | Lychee's offline commit checks and reviewed external-link validation |
 | `TRUST-LADDER.md` | the autonomy rungs, promotion and demotion counts, incident classes, ageing |
 | `TESTING.md` | mutation proving, property tests and fuzzing: the working detail behind `AGENTS.md` § Tests |

@@ -157,6 +157,47 @@ reconstruct from the code, and they are the reason the body exists at all.
 If the body is enumerating unrelated changes rather than explaining one, that is the
 signal to go back and split.
 
+**Size the message to the change.** A subject line alone for mechanical edits, a
+sentence or two for small single-purpose changes, one or two short paragraphs for
+ordinary features and fixes. The `commit-hygiene` skill is the source of truth and
+says why: a message longer than the change warrants is not thoroughness, it is
+evidence the commit should have been two. Reach for splitting before you reach for
+more prose.
+
+This was measured, not asserted. Across one session the median body ran 232 words
+against a repository median of 114, topping out at 521 — roughly double the house
+norm, while a skill stating the rule sat installed and unread.
+
+Sequence commits so every intermediate state works. Land the inert parts first and
+the switch that activates them last — for an Ansible topic that is usually
+`topic_os`, which gates whether any of the preceding commits run at all.
+
+**Creating a task is itself a commit.** Every task you create lands as its own
+commit of its task file, immediately, separate from whatever work is in flight —
+two tasks are two commits, and revising a task is a further commit rather than a
+rewrite of the one that added it. The point is that a task survives the session
+that thought of it: a task still sitting uncommitted when context runs out is a
+task nobody ever had. Under the carve-out, queue commits go straight to main;
+anything bigger than a task goes on a branch as before.
+
+Durable *why* belongs in a code comment next to the decision, where it survives
+rebases and is read by people who never open git log. The commit body carries only
+what a reverter needs.
+
+Splitting is also a review pass in its own right. Re-reading the clamav Debian port
+as six commits surfaced a bug the single commit had hidden: a new
+`clamav_clamd_conf` var collided with an existing `register:` of the same name, and
+registered vars outrank role vars — so the rendered script would have received a
+task-result dict instead of a path.
+
+**Rewriting hooks leave residue.** Formatter-type hooks (trailing-whitespace,
+end-of-file-fixer, ruff-format) modify the working tree and fail the commit, so
+re-committing without looking can land a mix nobody reviewed as a unit. After any
+commit in a repo whose hooks rewrite files, `git status` must be clean or the
+residue is staged and committed deliberately. This repo's hooks only check, so
+`git show --stat HEAD` covers it here — the rule bites in other repos, like
+ai-prompt-library, where formatters run.
+
 ### Opening a pull request, by hand
 
 A pushed branch is **not** a pull request. `git push` prints a
@@ -183,7 +224,7 @@ deciding on several commits at once, who was not in your session.
 
 `chezmoi apply` reaches outside git, so it requires the author's approval.
 Run it only from main after showing `chezmoi status` and `chezmoi diff`; see
-`AGENTS.md` § Applying is main-only.
+`docs/BRANCHES.md` § Applying is main-only.
 
 ### Shell scripts and their tests
 
