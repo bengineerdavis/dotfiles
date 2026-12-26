@@ -34,6 +34,10 @@ elif endpoint.endswith("/actions/workflows/tests.yml/dispatches"):
         print(json.dumps({"message": failure}), file=sys.stderr)
         raise SystemExit(1)
     result = {}
+elif endpoint.endswith("/actions/workflows/tests.yml/runs"):
+    head_sha = field("head_sha")
+    runs = [run for run in fixture.get("runs", []) if run.get("head_sha") == head_sha]
+    result = {"total_count": len(runs), "workflow_runs": runs}
 elif endpoint.endswith("/pulls/" + endpoint.rsplit("/", 1)[-1]):
     number = endpoint.rsplit("/", 1)[-1]
     detail = json.loads(json.dumps(fixture["details"][endpoint]))

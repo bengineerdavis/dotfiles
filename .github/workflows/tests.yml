@@ -20,7 +20,7 @@ on:
     inputs:
       base:
         description: 'Base commit SHA to diff changed files against'
-        required: false
+        required: true
         type: string
 
 # A superseded run tells nobody anything; cancel it and free the runner.
@@ -33,7 +33,25 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # A dispatched run reports itself as a commit status: GitHub excludes
+      # workflow_dispatch job checks from a PR's checks section and from
+      # required-status evaluation even on the head SHA.
+      statuses: write
     steps:
+      # A commit status is PR-eligible; a workflow_dispatch check run is not.
+      # post pending before the run and the result at the end, so the PR's
+      # checks list shows the synced head is under verification.
+      - name: Report dispatched run pending
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -f state=pending \
+            -f context=branch-sync/tests \
+            -f description="Tests dispatched by branch sync"
+
       # Pin the ref that is being judged. For a pull_request event this is the
       # merge commit, which is what would land on main; checking out the PR head
       # would test a tree that never reaches main.
@@ -250,3 +268,21 @@ jobs:
           name: pytest-log
           path: ${{ runner.temp }}/pytest.log
           if-no-files-found: warn
+
+      # The result reaches the PR only through this commit status: the job's
+      # own check run is excluded from PR checks for workflow_dispatch.
+      - name: Report dispatched run result
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ job.status }}" = "success" ]; then
+            state=success
+          else
+            state=failure
+          fi
+          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -f state="$state" \
+            -f context=branch-sync/tests \
+            -f description="Tests: ${{ job.status }}"

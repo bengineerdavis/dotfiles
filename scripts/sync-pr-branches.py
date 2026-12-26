@@ -34,6 +34,58 @@ def wait_for_new_head(repository: str, number: int, previous_sha: str) -> str | 
     return None
 
 
+def head_has_tests_result(repository: str, sha: str) -> bool:
+    """True when Tests ran or will run on this head by an eligible event.
+
+    A pull_request run created by the sync's github.token update stays in
+    action_required and executes nothing. A workflow_dispatch run (this
+    sync's verification) or any other pull_request run is a real result.
+    """
+    runs = call(
+        [
+            "-X",
+            "GET",
+            f"repos/{repository}/actions/workflows/tests.yml/runs",
+            "-f",
+            f"head_sha={sha}",
+            "-f",
+            "per_page=100",
+        ]
+    )
+    if not isinstance(runs, dict) or not isinstance(runs.get("workflow_runs"), list):
+        raise RuntimeError("invalid workflow run list")
+    for run in runs["workflow_runs"]:
+        if not isinstance(run, dict):
+            continue
+        if run.get("event") == "workflow_dispatch":
+            return True
+        if (
+            run.get("event") == "pull_request"
+            and run.get("conclusion") != "action_required"
+        ):
+            return True
+    return False
+
+
+def dispatch_tests(repository: str, ref: str, base: str) -> None:
+    """The update ran under GITHUB_TOKEN, so its push starts no workflow run
+    (checks from workflow_dispatch are PR-ineligible). workflow_dispatch is the
+    documented exception that starts a run; the run reports itself as a commit
+    status on the head.
+    """
+    call(
+        [
+            "-X",
+            "POST",
+            f"repos/{repository}/actions/workflows/tests.yml/dispatches",
+            "-f",
+            f"ref={ref}",
+            "-f",
+            f"inputs[base]={base}",
+        ]
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
@@ -98,7 +150,19 @@ def main() -> int:
                     ):
                         raise RuntimeError("invalid branch comparison")
                     if comparison["behind_by"] == 0:
-                        print(f"#{number}: up to date")
+                        # A head that is up to date still needs verification: a
+                        # dispatch that failed, or an update that landed after
+                        # the poll timeout, leaves it without a Tests run and
+                        # behind_by stays 0 on every later pulse.
+                        if not args.dry_run and not head_has_tests_result(
+                            repository, head["sha"]
+                        ):
+                            dispatch_tests(
+                                repository, head["ref"], detail["base"]["sha"]
+                            )
+                            print(f"#{number}: up to date; tests dispatched")
+                        else:
+                            print(f"#{number}: up to date")
                         continue
                     if args.dry_run:
                         print(
@@ -119,21 +183,7 @@ def main() -> int:
                         raise RuntimeError(
                             "branch update not observed; tests not dispatched"
                         )
-                    # The update ran under GITHUB_TOKEN, so its push starts no
-                    # workflow run and the PR keeps the superseded head's check.
-                    # workflow_dispatch is the documented exception and does
-                    # start one, so the new head gets its own verification.
-                    call(
-                        [
-                            "-X",
-                            "POST",
-                            f"repos/{repository}/actions/workflows/tests.yml/dispatches",
-                            "-f",
-                            f"ref={head['ref']}",
-                            "-f",
-                            f"inputs[base]={detail['base']['sha']}",
-                        ]
-                    )
+                    dispatch_tests(repository, head["ref"], detail["base"]["sha"])
                     print(f"#{number}: clean merge update requested; tests dispatched")
                 except (KeyError, TypeError, RuntimeError) as error:
                     failures.append(f"#{number}: {error}")
