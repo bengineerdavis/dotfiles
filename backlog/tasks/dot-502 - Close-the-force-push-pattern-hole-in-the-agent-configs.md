@@ -15,8 +15,8 @@ Two enforcement/robustness holes measured on 2026-12-26 during DOT-501's push wo
 
 Ship:
 
-- Per-layer denies covering the forms each layer actually lacks: the bare `-f`/`--force` and bare `--force-with-lease` forms where missing (OpenCode profiles; Claude's bare `--force-with-lease`), and the argument-placement forms (trailing flag) that no layer covers, with regression cases in the permission-tier suites proving each previously-evading form resolves to deny while ordinary pushes keep their ask/allow behavior.
-- An argument-placement audit: enumerate the valid force-flag placements and record, per layer, which are covered and which are documented bypasses (prefix matching cannot see mid-string flags — if a placement is not expressible as a deny, the AGENTS.md convention warning stays and says so).
+- Per-layer denies covering the forms each layer actually lacks: the bare `-f`/`--force` and bare `--force-with-lease` forms where missing (OpenCode profiles; Claude's bare `--force-with-lease`), and the argument-placement forms that no layer covers — the evading trailing-flag form is `git push origin main --force` (a *leading* flag like `git push --force origin main` is already covered by the existing `git push --force *` denies in every layer — roborev 1457), with regression cases in the permission-tier suites proving each previously-evading form resolves to deny while ordinary pushes keep their ask/allow behavior.
+- An argument-placement audit that distinguishes **leading, trailing, and bare** flag placements per layer: enumerate the valid force-flag placements and record, per layer, which are covered and which are documented bypasses (prefix matching cannot see mid-string flags — if a placement is not expressible as a deny, the AGENTS.md convention warning stays and says so).
 
 Constraints:
 
@@ -31,7 +31,7 @@ Decision record: maintainer directed the fix work 2026-12-26; the holes were mea
 <!-- AC:BEGIN -->
 - [ ] #1 Each force-push form that previously evaded the denies is denied in the layers that lacked it (bare forms in the OpenCode profiles; bare `--force-with-lease` in Claude; argument-placement forms per the audit), with regression cases in the permission-tier suites
 - [ ] #2 The argument-placement audit exists: per layer, covered vs documented-bypass placements are recorded, and no ordinary push behavior changed (default asks, autonomous plain-punch allow regression-proven)
-- [ ] #3 uv run --frozen pytest tests/policy -q passes (with --group test-llm extras when the policy callers change)
+- [ ] #3 The regression suites run green with the new cases: `uv run --frozen pytest tests/permissions tests/policy -q` (the permission run must cover both OpenCode profiles and the Claude settings — roborev 1457; the test-llm extras are added only when the policy callers change)
 <!-- AC:END -->
 
 ## Implementation Notes
