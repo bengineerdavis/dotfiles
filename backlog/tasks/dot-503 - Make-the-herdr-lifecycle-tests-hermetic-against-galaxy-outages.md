@@ -17,24 +17,25 @@ orchestration:
 
 Ship:
 
-- The lifecycle test hermetic: the real Ansible syntax check executes offline against a local pinned collection fixture (or an equivalent offline mechanism), proven by injecting network unavailability — the check must demonstrably run with galaxy unreachable, not skip.
-- The mechanism's tradeoffs recorded: what the fixture pins, what it cannot cover (upstream collection drift), and why the offline path still asserts the property the live install did.
+- The lifecycle test galaxy-independent: the real Ansible syntax check executes with galaxy.ansible.com unreachable (proven live during the 2026-12-26 outage), installing the pinned collections from their GitHub tags — the mechanism and its `--no-deps` rationale live in the test comment.
+- The tradeoff record (this file's Implementation Notes and the test comment): the mechanism is **galaxy-independent, not fully offline** — GitHub remains a dependency, which the push itself shares, so the test can no longer fail on a host the push does not also need. A fully-offline variant (vendored ~5 MB of pinned tarballs in-repo) was considered and declined for repo weight; the author can direct it later if a no-network full-suite run ever becomes a requirement.
+- The mechanism's other tradeoffs recorded: what the fixture pins (the three requirements.yml collections at their tags), what it cannot cover (upstream collection drift, and the transitive dependency deliberately left out of scope with its repository name noted), and why the offline-path-equivalent still asserts the property the live install did.
 
 Constraints:
 
-- Test changes carry Mutation:/Failing-test: evidence per the house rule — the hermetic mechanism is seen to fail against a deliberately broken copy.
+- Test changes carry Mutation:/Failing-test: evidence per the house rule — the mechanism is seen to fail against a deliberately broken copy.
 - A skip is not an acceptable implementation: it is a silent pass on the syntax-check coverage the test exists to assert (roborev 1450).
 - The house rule forbids adding environmental failures to `EXPECTED_FAILURES`; the AGENTS.md table and the frozenset move together if the baseline ever legitimately changes (not expected here).
 
-Decision record: maintainer directed the fix work 2026-12-26; the outage was measured live (galaxy 503 verified by curl) and the split from DOT-502 came from roborev 1450.
+Decision record: maintainer directed the fix work 2026-12-26 via alternatives ("reference an index or website or have some other alternatives"); galaxy 503 measured live by curl and dig; the git-source mechanism chosen for the reasons above, re-scoped from strict-offline after roborev 1467 named the distinction.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The herdr lifecycle test executes its real Ansible syntax check with galaxy.ansible.com unreachable, proven by network-unavailability injection, and passes
-- [ ] #2 The hermetic mechanism is mutation-proven (seen to fail against a deliberately broken copy) with Mutation:/Failing-test: trailers
-- [ ] #3 The full suite stays green offline: uv run --frozen pytest tests tools -q with no new failure-list entries
-- [ ] #4 The tradeoff record exists (roborev 1459): what the fixture pins, what it cannot cover (upstream collection drift, and the transitive dependency deliberately left out of scope with its repository name noted), and why the offline path still asserts the property the live install did
+- [ ] #1 The herdr lifecycle test executes its real Ansible syntax check with galaxy.ansible.com unreachable (proven live during the 2026-12-26 503 outage), installing the pinned collections from their GitHub tags
+- [ ] #2 The mechanism is mutation-proven (seen to fail against a deliberately broken copy — the org mapping mutated to ansible-collections-BROKEN) with Mutation:/Failing-test: trailers
+- [ ] #3 The full suite stays green: uv run --frozen pytest tests tools -q with no new failure-list entries
+- [ ] #4 The tradeoff record exists (roborev 1459): galaxy-independent vs fully-offline is named with the declined vendoring option and its repo-weight reason; fixture pins, uncovered upstream drift, and the out-of-scope transitive dependency (with its repository name) are recorded
 <!-- AC:END -->
 
 ## Implementation Notes
