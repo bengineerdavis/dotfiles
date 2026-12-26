@@ -34,6 +34,7 @@ Decision record: maintainer directed the fix work 2026-12-26; the outage was mea
 - [ ] #1 The herdr lifecycle test executes its real Ansible syntax check with galaxy.ansible.com unreachable, proven by network-unavailability injection, and passes
 - [ ] #2 The hermetic mechanism is mutation-proven (seen to fail against a deliberately broken copy) with Mutation:/Failing-test: trailers
 - [ ] #3 The full suite stays green offline: uv run --frozen pytest tests tools -q with no new failure-list entries
+- [ ] #4 The tradeoff record exists (roborev 1459): what the fixture pins, what it cannot cover (upstream collection drift, and the transitive dependency deliberately left out of scope with its repository name noted), and why the offline path still asserts the property the live install did
 <!-- AC:END -->
 
 ## Implementation Notes
