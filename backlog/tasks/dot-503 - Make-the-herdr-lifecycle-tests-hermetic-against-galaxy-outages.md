@@ -3,6 +3,11 @@ id: DOT-503
 title: Make the herdr lifecycle tests hermetic against galaxy outages
 status: To Do
 created_date: 2026-12-26 16:57
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-26T19:53:29.481820Z'
+  version: 1
 ---
 
 ## Description
@@ -46,3 +51,22 @@ Decision record: maintainer directed the fix work 2026-12-26; the outage was mea
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-5da4e73b7f7d446fb5acf633fd678a74
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-26T18:53:29.481875Z'
+result: succeeded
+task_id: DOT-503
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Maintainer directed the alternatives fix 2026-12-26 (galaxy 503 verified by curl and by dig; the git-source install probe succeeded with galaxy down). Claim push-pending: the main push rides the DOT-503 merge because the pre-push suite is galaxy-blocked until this fix lands on main.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
