@@ -5,12 +5,8 @@ status: To Do
 created_date: 2026-12-21 04:29
 updated_date: 2026-12-21 04:29
 orchestration:
-  status_key: inprogress
-  # Claim push-pending on pop-os (2026-12-21T05:40Z, ses_d68f32276ffe4Xb4zrAA7P5Bss):
-  # agents cannot push, so this claim is local until the author pushes main.
-  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
-  lease_expires_at: '2026-12-21T06:34:39.191763Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -49,6 +45,10 @@ Mutation evidence, each seen to fail before the fix commit: a newly created exec
 Scope decisions: the pii-redactor line is heredoc prose but a command spelling instructing an install, so it is in scope and fixed rather than exempted; markdown, changelogs, and comment lines stay excluded per the command-not-word split. The task constraint's "PR #187" pointer is stale — 187 is the ADHD loader merge; the actual prose false-positive fix is 237d7be85. CI does not invoke skill-trust (no workflow references it), and the pinned bootstrap npx path in the mise config comment is preserved.
 
 Focused verification: 6 passed (was 4). `tools/skill-trust` suite: 122 passed. Full suite deferred at implementation time: three other sessions' python-matrix runs held the machine (load 25); CI runs the authoritative suite on the PR. Deployed-copy note: `~/bin/pii-redactor` still carries the pre-shim Python (source is ahead; apply pending with the author) — observed, not caused by this change.
+
+2026-12-24 status: branch `dot-486-guard-callers` carries five commits (eb2c95f4f, 98bd40a8, 5b90fb0e, 67cff3c0, b6c25641) answering roborev reviews 1281, 1331, 1332, 1333, 1335 — every fix mutation-proven (5b90fb0e answers 1331; 1332 reviewed that commit and was closed with answers). The whole-branch review loop (1337 round 4) demanded per-language string-escape tables, shebang interpreter sniffing, and JSONC block-comment parsing — a multi-language lexer accreting one corner per round. The maintainer directed research before answering: community tools (semgrep, bandit, detect-secrets, bashlex, stdlib tokenize/tomllib/yaml) vs the hand-rolled scanner, per-language, with a license constraint (personal+work) and an edge-case coverage matrix as the deliverable. Branch push is held pending the design decision; open review 1337 records the pause.
+
+2026-12-24 (2): the maintainer separated licensing from use-mode (library import vs CLI/subprocess vs vendored) and directed that edge cases come from this repo's backlog and history, not just reviewer rounds. The edge-case register (30 cases, cited, including the measured raw-text-vs-parsed-structure lesson in `.ansible-lint-rules/injected_fact.py` and the ansible-lint custom-rule wiring precedent) lives at `backlog/docs/dot486-edge-case-register.md`, with the decision memo at `backlog/docs/dot486-decision-memo.md` — both committed 2026-12-25 (the three research legs' raw findings remain in the worktree's gitignored `.scratch/`). The decision memo will cross-feed DOT-414, which mandates the same review-best-practices method.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
@@ -77,5 +77,17 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 DOT-486 implementation from the dot-410 retro handoff; worktree dot-410-semantic-closeout-retro, branch renamed dot-486-guard-callers; maintainer chose this slice
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-ae7c9dfd029e4879a529180b7598a843
+type: release_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-24T22:23:19.346661Z'
+result: succeeded
+task_id: DOT-486
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
