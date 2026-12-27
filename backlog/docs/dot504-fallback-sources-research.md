@@ -283,7 +283,7 @@ https://www.seroundtable.com/google-cache-dead-38112.html
 Rank: **reject** — any fallback record naming Google cache is building on a retired
 source.
 
-**F25. RFC 9309 robots — Crawl-delay is not standard; the protocol itself is fail-closed with a TTL.**
+**F25. RFC 9309 robots — Crawl-delay is not standard; handling splits by status class (4xx permits crawling; 5xx/network requires disallow).**
 RFC 9309 (2022-09-09) defines `user-agent`, `allow`, `disallow`; Crawl-delay is not in it
 — Google's spec page names it among unsupported fields ("other fields such as
 `crawl-delay` aren't supported"), and an independent text search found zero occurrences
@@ -412,7 +412,7 @@ unranked, noted for completeness.
 | F22 | Haystack explicit-signal routing | adopt | Route on declared conditions, not opaque confidence |
 | F23 | Wayback availability API (live-probed) | adopt | Ask-tier mechanism; probe the fallback too; absence is normal |
 | F24 | Google cache | reject | Retired Sept 2024; must not appear in data |
-| F25 | RFC 9309 (no Crawl-delay; fail-closed; cached-copy TTL) | adapt | Politeness + fail-closed + TTL precedent |
+| F25 | RFC 9309 (no Crawl-delay) | adapt | 4xx permits, 5xx/network disallows; ~24h cache guidance; stricter stances are local policy |
 | F26 | OpenAlex locations/best_oa_location | adapt | Per-source provenance schema; the skill defines ranking (locations is unranked) |
 | F27–F29 | pip/npm/cargo config tiers | adopt | Session→project precedence shape |
 | F30 | LangMem namespace-scoped memory | adapt | Per-context scoping; no trust-record type |
