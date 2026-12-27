@@ -21,15 +21,23 @@ keeps the distro package.
 
 Ship:
 
-- apps/git/tasks/prerequisites.yaml adds ppa:git-core/ppa on Ubuntu-based
-  Debian-family machines (guard: os_family Debian and distribution is not
-  Debian) via ansible.builtin.deb822_repository, with a topic-owned keyring at
-  /etc/apt/keyrings/git-core-ppa.gpg (0644) fetched from keyserver.ubuntu.com
-  for the PPA's verified signing key fingerprint F911AB184317630C59970973E363C90F8F1B6217
-- a one-shot adoption move: when the PPA is first added, installed git moves to
-  the PPA candidate (apt state=latest gated on the repo task reporting
-  changed); afterwards upgrades stay with apps/apt — no standing second
-  upgrade path
+- apps/git/tasks/prerequisites.yaml adds ppa:git-core/ppa on supported
+  Ubuntu-family machines via ansible.builtin.deb822_repository, with a
+  topic-owned keyring at /etc/apt/keyrings/git-core-ppa.gpg (0644) fetched
+  from keyserver.ubuntu.com for the PPA's verified signing key fingerprint
+  F911AB184317630C59970973E363C90F8F1B6217. The guard is a positive
+  distribution allow-list — ansible_facts['distribution'] in
+  {Ubuntu, Pop!_OS} (the docker_ubuntu_family values, apps/docker/vars) —
+  declining Debian proper AND every other Debian-family derivative such as
+  Linux Mint, whose distribution_release is a Mint codename no PPA suite
+  serves; both directions are tested
+- a retry-until-adopted one-shot move: when the PPA source is present and the
+  installed git is not at the PPA candidate (derived from `apt-cache policy`,
+  no stored state), adoption runs with apt only_upgrade=true — an upgrade-only
+  action that cannot resurrect a removed git; after success it self-skips and
+  upgrades stay with apps/apt, so there is no standing second upgrade path. A
+  first adoption that fails after the repo lands (apt lock, network error) is
+  retried by the next run
 - paired teardown in apps/git/tasks/remove.yaml: drop the deb822 source and
   the keyring; the opt-in, dependency-index-checked package removal is
   unchanged
@@ -62,8 +70,8 @@ rejected as deprecated.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 apps/git adds ppa:git-core/ppa via deb822_repository with a topic-owned /etc/apt/keyrings/git-core-ppa.gpg, guarded to Debian-family machines whose distribution is not Debian; the guard declines on Debian proper — proven by tests/topics/test_git_topic.py
-- [ ] #2 the one-shot adoption moves installed git to the PPA candidate only when the repo task reports changed; later runs do not re-move — asserted by the test suite
+- [ ] #1 apps/git adds ppa:git-core/ppa via deb822_repository with a topic-owned /etc/apt/keyrings/git-core-ppa.gpg, guarded by a positive distribution allow-list (ansible_facts['distribution'] in {Ubuntu, Pop!_OS}); the guard declines on Debian proper and on other Debian-family derivatives such as Linux Mint — both directions proven by tests/topics/test_git_topic.py
+- [ ] #2 the adoption move runs only while the PPA source is present and installed git is not at the PPA candidate; a failed first attempt is retried by the next run and a successful one self-skips — asserted by the test suite
 - [ ] #3 remove.yaml drops the deb822 source and the keyring while the opt-in dependency-indexed package removal is unchanged — existing remove tests pass with the new teardown present
 - [ ] #4 the changed test was seen to fail against a deliberately broken copy; Mutation: and Failing-test: trailers are on the test commit (git interpret-trailers)
 - [ ] #5 a changelog.d fragment describes the behaviour for a CHANGELOG.md reader, not as a restated commit log
