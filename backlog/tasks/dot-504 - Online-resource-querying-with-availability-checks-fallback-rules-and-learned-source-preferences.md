@@ -37,6 +37,8 @@ Decision record: maintainer directed 2026-12-26 ("Add a task we can eventually c
 - [ ] #2 The batched ask presents every failed query with its pre-checked alternatives and probe evidence in one interaction, matching the interactive-questioning contract
 - [ ] #3 Source preferences persist by context (session minimum, project target) using the sample-plus-gitignored-file idiom, and increments land as backlog tasks or record edits
 - [ ] #4 The DOT-503 galaxy case is documented as the worked example with its tradeoff record referenced
+- [ ] #5 Fallback logic is expressed as data-shaped per-source records (availability probe, ranked alternatives with trust tiers, evidence expectations) so a new representative source or edge case requires only record edits, not hardcoded branches
+- [ ] #6 The complete query flow is reachable through one skill entry point that is the only surface other skills and workflows reference
 <!-- AC:END -->
 
 ## Implementation Notes
