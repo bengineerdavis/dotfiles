@@ -40,7 +40,7 @@ Decision record: maintainer directed 2026-12-26; the design was settled through 
 - [ ] #3b The loop properties are proven: scoped persistence (session → project promotion re-asks), committed-sample authority (the gitignored real file is a cache that re-asks on contradiction with the committed sample), and missing/contradiction fail-closed behavior (a corrupt record re-enters the ask pool) — the pytest suite from the design's first step asserts each, with the mutation that flips it (roborev 1521)
 - [ ] #4 The audit machinery: the observable-measures cost ledger with its stated accuracy limits and the bounded backward walk, each with the schema and validator the test fixtures exercise
 - [ ] #5 Retro readability: the corpus is structured, cumulative, and task-referencing — a retro session reconstructs conclusions without session memory
-- [ ] #6 The worked galaxy example is fixture one with mutation evidence per the house rule, authored through ai-prompt-library's flow
+- [ ] #6 Completion requires a valid Agent Plugin package — root `plugin.json`, `skills/fallback-querying/SKILL.md`, and the single query entry point (hooks.json deferred, mcp.json absent, as intended) — with the worked galaxy example as fixture one, mutation evidence per the house rule, authored through ai-prompt-library's flow (roborev 1510)
 <!-- AC:END -->
 
 ## Implementation Notes
