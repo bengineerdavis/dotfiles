@@ -41,6 +41,7 @@ Decision record: maintainer directed the fix work 2026-12-26 via alternatives ("
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+2026-12-26 sequencing: DOT-507 (queued after this task's interim fix) depends on DOT-503 and supersedes this task's GitHub-source mechanism with a guaranteed-offline fixture and separately marked online coverage with an HTTP-503 reachability skip. This task's GitHub-tag/--no-deps fix (PR #251) is the short-term outage fix; its declined-vendoring/no-skip decisions are overridden for the final state by DOT-507.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
