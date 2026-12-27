@@ -25,7 +25,7 @@ Ship:
 Constraints:
 
 - Do not claim MCP enforces reviews; no custom MCP enforcement layer.
-- Source changes stay under `home/` and land by PR; do not edit deployed `~/.config/opencode` directly.
+- OpenCode configuration source changes stay under `home/`; root `REVIEW.md`/`.roborev.toml`, `AGENTS.md`, and their repository tests are in scope. All changes land by PR; do not edit deployed `~/.config/opencode` directly.
 - Keep references aligned with template-layer APT-26/APT-38/APT-69 work; dotfiles owns its own REVIEW.md and local guidance.
 
 Related: DOT-374 (MCP list-repos prefix bug), DOT-304/DOT-505 (roborev waits), DOT-482 (pre-push gate), APT-26, APT-38, APT-69.1, APT-69.3, APT-71.
@@ -33,41 +33,7 @@ Related: DOT-374 (MCP list-repos prefix bug), DOT-304/DOT-505 (roborev waits), D
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 REVIEW.md or .roborev.toml review guidelines exist and roborev doctor (v0.79.0)
-Repository: /home/bdavis/.local/share/chezmoi
-
-Configuration
-  [ok]   global config is valid (/home/bdavis/.roborev/config.toml)
-  [ok]   repository config is valid (/home/bdavis/.local/share/chezmoi/.roborev.toml)
-
-Daemon
-  [ok]   daemon is running (pid 1584132)
-
-Agents
-  [warn] codex integration readiness
-         - hooks: missing: This application's hooks are not installed
-         - bundled skills: missing
-         fix: roborev agent setup --agent codex
-  [ok]   agents available to the daemon: codex, opencode
-  [ok]   the daemon can run every agent this shell can
-  [ok]   reviews use opencode (/home/bdavis/.local/share/mise/shims/opencode)
-  [ok]   every agent named in config is available
-
-Recent failures
-  [ok]   no failed jobs queued in the last 7 days
-  [ok]   post-commit hook log recorded no failed enqueues in the last 7 days
-
-Repository
-  [ok]   repository is registered with the daemon
-  [ok]   git hooks are installed and current
-  [warn] no review guidelines; reviewers only see generic instructions
-         fix: add a REVIEW.md at the repository root on origin/main with project conventions and known non-issues (or set review_guidelines in .roborev.toml)
-
-Integrations
-  [ok]   usage provider (daemon): agentsview local CLI
-  [info] Kata rubric archiving: mode off
-
-0 failures, 2 warnings. no longer warns about missing review guidelines
+- [ ] #1 REVIEW.md or .roborev.toml review guidelines exist and `roborev doctor` no longer warns about missing review guidelines
 - [ ] #2 AGENTS.md documents the MCP tools, CLI fallback, and that OpenCode has no Roborev Agent Hook reminders
 - [ ] #3 A check or probe verifies the review-guidelines artifact and documented guidance; relevant tests pass with mutation evidence if a test changes
 <!-- AC:END -->
@@ -75,6 +41,7 @@ Integrations
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Baseline before fix (2026-12-26): `roborev doctor` reported 0 failures and 2 warnings, including `[warn] no review guidelines; reviewers only see generic instructions`.
 Cross-reference 2026-12-26: template-layer counterpart filed as APT-76 (agentic-project-template PR #32) for stamping/verifying the Roborev MCP server in stamped OpenCode projects; related template tasks APT-26/38/56/69/69.1-69.3/70/71/73.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
