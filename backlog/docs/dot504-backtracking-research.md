@@ -1,7 +1,7 @@
 # Research: DOT-504 — backtracking through the evidence chain when a fallback-served answer turns out bad
 
 Date: 2026-12-26. Method: web research against primary sources; every load-bearing claim
-verified against the cited page on 2026-12-26 unless marked otherwise. Scratch file; commit
+verified against the cited page on 2026-12-26 unless marked otherwise. Drafted as scratch 2026-12-26; committed durably 2026-12-27 under backlog/docs/ (roborev 1521/1539).
 nothing. Feeds the DOT-504 design's backtracking question.
 
 **The question.** When a fallback-served answer is later traced (downstream failure or human
@@ -119,7 +119,7 @@ expensive, accuracy-decaying version of what our evidence chain does deliberatel
 provenance only at decision boundaries (fallback decisions), not at every data operation. That
 is why our chain is cheap — but the taint literature's "incomplete tracking" warning applies
 verbatim: any decision boundary that fails to write a record silently breaks the chain, and the
-breakage surfaces only as misattribution later. Perl's death is the policy lesson: provenance
+breakage surfaces only as misattribution later. The policy lesson (overhead + low adoption, measured): provenance
 paid always is worse than provenance paid at investigation time.
 
 ## Axis 4 — LLM answer attribution (RARR, ALCE, citation grounding)
@@ -294,7 +294,7 @@ short and the records are self-contained.
    misattribution.** The top documented failures of both tracing and DIFT are
    evidence-completeness failures — missing context propagation ("a missing hop" reads as a
    skipped service), sampling that dropped the trace, incomplete flow tracking (CSUR 2021's
-   second structural limit). And taint's history shows the cost answer: Perl died of
+   second structural limit). And taint's history shows the cost answer: overhead killed adoption
    always-on overhead (~10% for everyone, "very few people use taint mode"), while DIFT's
    production-usable forms cut cost by tracking less (8–9% best case). Our design already
    tracks less — provenance only at decision boundaries — so the load-bearing rule is that

@@ -1,7 +1,7 @@
 # Research: DOT-504 — online-resource querying with availability checks, fallback rules, learned source preferences
 
 Date: 2026-12-26. Method: review-best-practices (search → verify → rank → record rejections).
-Status: research only. Nothing committed; this file is the deliverable. Feeds the adhd
+Status: drafted as scratch 2026-12-26; committed durably 2026-12-27 under backlog/docs/ (roborev 1521/1539). Feeds the adhd
 divergent pass and then the grilling rounds, per DOT-504's three-method sequence.
 
 ## The requirement, in one sentence
@@ -288,20 +288,20 @@ RFC 9309 (2022-09-09) defines `user-agent`, `allow`, `disallow`; Crawl-delay is 
 — Google's spec page names it among unsupported fields ("other fields such as
 `crawl-delay` aren't supported"), and an independent text search found zero occurrences
 in the RFC. On fetch failure, the crawler must assume disallow and may keep a cached copy
-for a bounded period (~30 days) — quoted via a secondary source (aethelforge.ai,
+for a bounded period (~30 days, an example after which a crawler may treat the file as unavailable or keep a cached copy) — quoted via a secondary source (aethelforge.ai,
 2026-12-14); the RFC text itself was not fetched this pass (flagged).
 https://www.rfc-editor.org/rfc/rfc9309 ; https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec (updated 2026-08-31)
 Rank: **adapt** politeness (probe gently; do not rely on Crawl-delay being honored), and
 **adopt** two conventions: fail-closed on policy-fetch failure, and TTL-bounded caching
 of fetched policy — the only TTL-on-fetched-authority precedent found.
 
-**F26. OpenAlex `locations` + `best_oa_location` — a production ranked-source list, as data.**
+**F26. OpenAlex `locations` + `best_oa_location` — per-source provenance as data; the ranking lesson is partial.** [corrected 2026-12-27, roborev 1521: `locations` is an UNRANKED candidate collection — OpenAlex documents only `best_oa_location` as a documented-ranking selection, and the live response places preprints ahead of the published copy. The design must define its own ordering (query-class authority, version/equivalence, independence) rather than inheriting array order.]
 Live probe of `https://api.openalex.org/works/W2741809807` returned a 12-entry
 `locations` array — each entry carrying `landing_page_url`, `pdf_url`,
 `version` (submittedVersion | publishedVersion), `license`, source identity and type
 (journal vs repository) — plus a single `best_oa_location` selection.
 Rank: **adopt** as the schema precedent for the skill's ranked-alternatives record: one
-"best" plus ranked rest, per-source provenance metadata, fully data-shaped. (Field shapes
+"best" selection with provenance metadata, fully data-shaped — but `locations` itself is unranked, so the skill defines the rest-order itself. (Field shapes
 verified from the API response; the docs page was not separately fetched.)
 
 ### Axis 5 — Preference/config persistence patterns
@@ -367,7 +367,7 @@ question-fatigue protection, stakes-sensitive depth. The batched ask is compatib
 under a specific reading: ONE interaction (the batch), not N interruptions; every item is
 decision-changing (the skill's own triage category); options are pre-checked; no
 recommended-answer rubber stamps (matching the repo's quiz-before-merge rule).
-Local: `/home/bdavis/.agents/skills/interaction-questioning/SKILL.md` (v2.3.2).
+Local: `~/.agents/skills/interaction-questioning/SKILL.md` (v2.3.2).
 Rank: **adopt** with this reconciliation stated explicitly in the skill, because a
 literal N-question reading would violate it.
 
@@ -406,7 +406,7 @@ unranked, noted for completeness.
 | F23 | Wayback availability API (live-probed) | adopt | Ask-tier mechanism; probe the fallback too; absence is normal |
 | F24 | Google cache | reject | Retired Sept 2024; must not appear in data |
 | F25 | RFC 9309 (no Crawl-delay; fail-closed; cached-copy TTL) | adapt | Politeness + fail-closed + TTL precedent |
-| F26 | OpenAlex locations/best_oa_location | adopt | Production ranked-source-list schema |
+| F26 | OpenAlex locations/best_oa_location | adapt | Per-source provenance schema; the skill defines ranking (locations is unranked) |
 | F27–F29 | pip/npm/cargo config tiers | adopt | Session→project precedence shape |
 | F30 | LangMem namespace-scoped memory | adapt | Per-context scoping; no trust-record type |
 | F31 | House sample-plus-gitignored idiom | adopt (incumbent) | Beats all candidates on fail-closed |

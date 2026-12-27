@@ -1,6 +1,6 @@
 # DOT-504 design synthesis — fallback-aware online querying
 
-Written 2026-12-26 from leg 1 (review-best-practices research: `.scratch/research-dot504-fallback-sources.md`, 25 verified findings) and leg 2 (adhd ideation: 30 ideas, 5 isolated frames, 3 deepened). This doc is the grilling input; the settled design lands in DOT-504's record and the ai-prompt-library authoring.
+Written 2026-12-26 from leg 1 (review-best-practices research: committed as `backlog/docs/dot504-fallback-sources-research.md`; drafted in scratch 2026-12-26), 25 verified findings and leg 2 (adhd ideation: 30 ideas, 5 isolated frames, 3 deepened). This doc is the grilling input; the settled design lands in DOT-504's record and the ai-prompt-library authoring.
 
 ## Requirement (anchor)
 
@@ -16,7 +16,7 @@ One agent-invocable skill: availability check on the primary source → ranked f
 ## Research findings the design leans on
 
 - **Trust tier has four independent precedents**: pip's "any source acceptable" + dependency-confusion warning; cargo's explicit not-a-security-mechanism line; apt's mirror fallback scoped to mirrors vouched by the same signed Release files (equivalent-authority auto-fallback, in production); agent tools' silent vendor→local swaps as the reject case.
-- **Ranked fallbacks as data**: apt mirrorlist, cargo `[source.*]`, mono-agent's ordered provider chains, OpenAlex's `locations`/`best_oa_location` (one best, ranked rest, per-source provenance — live-verified).
+- **Ranked fallbacks as data**: apt mirrorlist, cargo `[source.*]`, mono-agent's ordered provider chains, OpenAlex's `locations`/`best_oa_location` (per-source provenance — live-verified; `locations` is unranked, so the skill defines its own ordering — corrected per roborev 1521).
 - **Batched ask**: Renovate's Dependency Dashboard (one issue, per-item context, checkbox approval, stateful until resolved).
 - **Measured corrections**: Cloudflare 503 is ambiguous (origin-down is the 52x family — per-provider mapping belongs in data); Wayback's availability API itself timed out probing galaxy (fallback sources need probing); Google cache dead since 2024; Crawl-delay is not in RFC 9309.
 - **Gaps (genuinely novel here)**: semantic trust-tiering over arbitrary sources; TTL/decay semantics for learned trust; the evidence-carrying batched ask.
