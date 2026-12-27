@@ -3,6 +3,11 @@ id: DOT-510
 title: 'Quarantine harness: accept age 1.4 post-quantum identities'
 status: To Do
 created_date: 2026-12-27 16:47
+orchestration:
+  status_key: inprogress
+  lease_owner: bdavis@pop-os (opencode subsession)
+  lease_expires_at: '2026-12-27T17:50:08.640643Z'
+  version: 1
 ---
 
 ## Description
@@ -44,3 +49,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-e6c54ba479ae427f8479e4e490deeb51
+type: claim_task
+actor: bdavis@pop-os (opencode subsession)
+timestamp: '2026-12-27T16:50:08.640695Z'
+result: succeeded
+task_id: DOT-510
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+subsession fixing the quarantine harness
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
