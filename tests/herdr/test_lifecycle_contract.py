@@ -690,6 +690,25 @@ def test_no_orphan_teardown_state_in_remove():
     )
 
 
+def _galaxy_outage() -> str | None:
+    """Reason galaxy.ansible.com is unavailable, or None when it answers.
+
+    Any HTTP answer below 500 proves the service is up even when it is
+    unhappy; only a 5xx status or a connection failure is an outage.
+    """
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request("https://galaxy.ansible.com/api/v3/")
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return None if response.status < 500 else f"HTTP {response.status}"
+    except urllib.error.HTTPError as error:
+        return f"HTTP {error.code}" if error.code >= 500 else None
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        return f"unreachable: {error}"
+
+
 def test_playbook_passes_ansible_syntax_check(tmp_path):
     # mutation: a task-structure error (bad module arg, malformed block, a
     # Jinja block left unclosed at the YAML level) — static greps do not
@@ -703,6 +722,18 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     # DEPLOYED tree, so the author's converge pass is the deployed-tree proof
     # (and `chezmoi status` must be clean first).)
     import subprocess
+
+    # The real galaxy install below needs the live service: an outage
+    # (HTTP 503 observed 2026-12-27) fails the install through no fault of
+    # the playbook, and the python-matrix gate then blocks every push.
+    # Skip visibly with the status instead — the offline-coverage fixture
+    # that removes this dependency is DOT-507.
+    outage = _galaxy_outage()
+    if outage:
+        pytest.skip(
+            f"galaxy.ansible.com is unavailable ({outage}); the real-install "
+            "coverage needs it — offline fixture tracked as DOT-507"
+        )
 
     # One prefix for all three ansible calls below, decided once.
     #
