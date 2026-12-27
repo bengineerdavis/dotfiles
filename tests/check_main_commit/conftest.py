@@ -180,7 +180,7 @@ def scenario(tmp_path: pathlib.Path):
                 check=True,
                 capture_output=True,
             ).stdout.strip()
-            index_info = b"100644 " + blob + b"\t" + staged_raw + b"\n"
+            index_info = b"100644 " + blob + b"\t" + staged_raw + b"\0"
             subprocess.run(
                 ["git", "update-index", "-z", "--index-info"],
                 cwd=str(repo),
