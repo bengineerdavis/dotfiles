@@ -70,6 +70,7 @@ def scenario(tmp_path: pathlib.Path):
         allowlist_index: str | None = None,
         config: dict[str, str] | None = None,
         gitlink: str | None = None,
+        staged_raw: bytes | None = None,
         tags: tuple[str, ...] = (),
         run_env: dict[str, str] | None = None,
         repo_suffix: str = "",
@@ -165,6 +166,27 @@ def scenario(tmp_path: pathlib.Path):
                 "160000",
                 "0123456789abcdef0123456789abcdef01234567",
                 gitlink,
+            )
+        if staged_raw is not None:
+            # A path with raw non-UTF-8 bytes, staged through the INDEX
+            # only: APFS and other filesystems reject such names on disk,
+            # so the blob is hashed from bytes and the path enters the
+            # index via --index-info without ever touching the working
+            # tree. The guard reads the staged diff, which is all it needs.
+            blob = subprocess.run(
+                ["git", "hash-object", "-w", "--stdin", "--path", "x"],
+                cwd=str(repo),
+                input=staged_raw + b"\n",
+                check=True,
+                capture_output=True,
+            ).stdout.strip()
+            index_info = b"100644 " + blob + b"\t" + staged_raw + b"\n"
+            subprocess.run(
+                ["git", "update-index", "-z", "--index-info"],
+                cwd=str(repo),
+                input=index_info,
+                check=True,
+                capture_output=True,
             )
         env = {
             key: value

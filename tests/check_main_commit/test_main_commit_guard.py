@@ -120,12 +120,15 @@ def test_exact_rename_into_allowlist_is_blocked(scenario):
 
 
 def test_non_utf8_backlog_filename_passes(scenario):
-    # Raw non-UTF-8 bytes in a filename must not crash the guard's path
-    # read; the surrogate-escaped name still matches the backlog/
-    # prefix.
+    # Raw non-UTF-8 bytes in a staged path must not crash the guard's
+    # path read; the surrogate-escaped name still matches the backlog/
+    # prefix. The path is staged through the index: filesystems such as
+    # APFS reject such names on disk, so the working tree is never
+    # touched and the test is portable to macOS.
     run = scenario(
         allowlist="backlog/\n",
-        staged={os.fsdecode(b"backlog/tasks/x\xff.md"): "x\n"},
+        staged_raw=b"backlog/tasks/x\xff.md",
+        staged_omit_default=True,
     )
     assert run.returncode == 0
 
@@ -133,9 +136,11 @@ def test_non_utf8_backlog_filename_passes(scenario):
 def test_non_utf8_non_allowlisted_filename_is_blocked(scenario):
     # The block must be the guard's verdict, not a crash: code 1, the
     # block header, the surrogate-escaped name rendered, no traceback.
+    # Staged through the index for macOS portability (see above).
     run = scenario(
         allowlist="docs/\n",
-        staged={os.fsdecode(b"backlog/x\xff.md"): "x\n"},
+        staged_raw=b"backlog/x\xff.md",
+        staged_omit_default=True,
     )
     assert run.returncode == 1
     assert "Staged paths outside .main-commit-allowlist" in run.output
