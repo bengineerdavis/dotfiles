@@ -344,7 +344,7 @@ as namespaces). Gap: no existing memory system treats "which sources are trustwo
 what" as a first-class, reviewable record type.
 
 **F31. The house idiom is the incumbent baseline to beat.**
-`.agent-budget.toml`-style sample-plus-gitignored-file with fail-closed ask (AC #3's
+`.agent-budget.toml`-style sample-plus-gitignored-file with fail-closed ask (AC #3b's
 specified pattern). Rank: **adopt the incumbent** — nothing found serves the
 committed-sample + personal-real-file + fail-closed triad better. Switching would have
 to beat all three properties at once; nothing surveyed even attempts the third.
@@ -365,8 +365,8 @@ update, you can get a new PR by selecting the corresponding checkbox on the dash
 https://docs.renovatebot.com/key-concepts/dashboard/ (docs v45.55.0, retrieved 2026-12-26)
 Rank: **adopt** as the batched-ask template: one surface, per-item context, checkbox
 resolution, and — the property the skill needs — the ask is *stateful*: it persists
-until resolved, which maps onto AC #3's "increments land as backlog tasks or record
-edits." (Same family, not separately verified: Dependabot grouped updates.)
+until resolved, which maps onto AC #3b's scoped persistence with gated
+promotion. (Same family, not separately verified: Dependabot grouped updates.)
 
 **F34. interaction-questioning's one-question rule — and how the batch squares with it.**
 SKILL.md v2.3.2 (2026-09-07): "Ask only the single highest-value user-facing question,"
@@ -443,16 +443,21 @@ unranked, noted for completeness.
    (F16), llms.txt/`.md` preference for evidence quality (F15). Re-probe the primary
    after an interval (half-open, F4) instead of retrying into an hours-long outage.
 
-3. **Ranked-alternatives record schema: copy OpenAlex's shape.**
-   One `best` selection plus a ranked `locations`-style list, each entry carrying
-   provenance metadata (version/edition, license, source type, URL) (F26). Renovate's
-   per-item context shows the same shape works as human-facing ask content (F33).
+3. **Alternatives record schema: one best selection plus an unranked candidate
+   collection.**
+   NOT OpenAlex's array order: F26 documents `locations` as every unique
+   location — only `best_oa_location` is selection-ranked, and the measured
+   response places submitted-version preprints ahead of the published copy.
+   The skill defines its own ordering (query-class authority, version/
+   equivalence, independence); each entry carries provenance metadata
+   (version/edition, license, source type, URL). Renovate's per-item context
+   shows the same shape works as human-facing ask content (F33).
 
 4. **Preferences store: config-tier precedence + namespace scoping + the house idiom.**
    Three tiers from pip/npm/cargo (F27–F29) map cleanly to session (ephemeral) → project
    (repo file) → optional user-global; LangMem's namespace tuples (F30) give the
    in-memory scoping. House the whole thing in the incumbent sample-plus-gitignored,
-   fail-closed idiom (F31); increments land as backlog tasks (already AC #3). TTL/decay
+   fail-closed idiom (F31); increments land as backlog tasks (the write-back trail, AC #1). TTL/decay
    on trust remains an open design decision (gap below) — the adhd pass should generate
    scenarios that stress it (mirrors that drift *after* being learned-good).
 
@@ -461,7 +466,7 @@ unranked, noted for completeness.
    query as an item with its pre-probed alternatives and evidence, checkbox-style
    resolution, unresolved items stay visible. Run it under interaction-questioning's
    reconciliation (F34): one interaction, all items decision-changing, no recommended
-   answers. Persist the batch (task or record edit) so it outlives the session, per AC #3.
+   answers. Persist the batch (task or record edit) so it outlives the session, per AC #1's write-back trail.
 
 ---
 
