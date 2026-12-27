@@ -14,4 +14,10 @@ from payload_seam import PAYLOAD_ROOT
 
 SCRIPT = PAYLOAD_ROOT / "bin" / "executable_quarantine"
 
-SECRET_RE = re.compile(r"AGE-SECRET-KEY-1[A-Z0-9]+")
+# Age prints two identity forms: the classic X25519 key
+# (AGE-SECRET-KEY-1...) and, as of 1.4.0, a post-quantum hybrid
+# ML-KEM-768 + X25519 key (AGE-SECRET-KEY-PQ-1...) which is the default.
+# Measured 2026-12-27 from `quarantine init` and `age-keygen` under age
+# v1.4.0. Kept minimal — widen further only when a new format is measured,
+# not speculated.
+SECRET_RE = re.compile(r"AGE-SECRET-KEY-(?:PQ-)?1[A-Z0-9]+")
