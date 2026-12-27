@@ -5,9 +5,9 @@ status: To Do
 created_date: 2026-12-27 16:47
 orchestration:
   status_key: inprogress
-  lease_owner: bdavis@pop-os (opencode subsession)
-  lease_expires_at: '2026-12-27T17:50:08.640643Z'
-  version: 1
+  version: 3
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-27T22:23:17.060395Z'
 ---
 
 ## Description
@@ -29,9 +29,9 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 SECRET_RE accepts both the classic AGE-SECRET-KEY-1... and the post-quantum AGE-SECRET-KEY-PQ-1... forms, and the quarantine suite passes on a machine running age v1.4.0
-- [ ] #2 The changed harness was seen failing before the fix (measured 2026-12-27: 15 fixture errors), with Mutation:/Failing-test: trailers on the fix commit verifiable via git interpret-trailers
-- [ ] #3 A changelog.d fragment exists, written for a CHANGELOG.md reader
+- [x] #1 SECRET_RE accepts both the classic AGE-SECRET-KEY-1... and the post-quantum AGE-SECRET-KEY-PQ-1... forms, and the quarantine suite passes on a machine running age v1.4.0
+- [x] #2 The changed harness was seen failing before the fix (measured 2026-12-27: 15 fixture errors), with Mutation:/Failing-test: trailers on the fix commit verifiable via git interpret-trailers
+- [x] #3 A changelog.d fragment exists, written for a CHANGELOG.md reader
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -43,7 +43,7 @@ Constraints:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Implemented 2026-12-27 by the writer subagent (orchestrator ses_d68f32276ffe4Xb4zrAA7P5Bss) on branch `dot-510-age-pq`, commit `2ada464d`. The measured PQ format matched the task's description exactly (`AGE-SECRET-KEY-PQ-1...`, default for age-keygen and quarantine init; classic via `-pq=false`). SECRET_RE widened with an optional `(?:PQ-)?` group; both directions probed. Red: the 15 fixture errors re-produced by reverting the regex; green: tests/quarantine 15 passed on age v1.4.0. Trailers verified via interpret-trailers; changelog.d fragment added (Fixed). Two safe defaults chosen and recorded: `git add` of the untracked fragment before `git commit -o` (the literal command cannot stage a new file), and 15 individual Failing-test: trailer lines (exact node IDs, per house style). age v1.4.0 confirmed the latest mise version — no upgrade pending. Remaining: push the branch, PR, merge; main's matrix unblocks on merge.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
@@ -66,5 +66,33 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 subsession fixing the quarantine harness
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-54682334eec145acbb8ab350cc5ee996
+type: release_task
+actor: bdavis@pop-os (opencode subsession)
+timestamp: '2026-12-27T21:23:16.451193Z'
+result: succeeded
+task_id: DOT-510
+from_status: inprogress
+to_status: todo
+```
+Lease lapsed 17:50; maintainer directed the handoff to a new subsession 2026-12-27
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-bf9ed01803024330a0283e7d7bd0e33e
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-27T21:23:17.060446Z'
+result: succeeded
+task_id: DOT-510
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Maintainer directed the subsession handoff: writer subagent in worktree .worktrees/dot-510-age-pq on branch dot-510-age-pq; orchestrator resolves questions, maintainer relayed via interaction-questioning. age is already 1.4.0 (mise latest, no newer available) — the fix targets the installed 1.4.0 output. Push-pending on pop-os.
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
