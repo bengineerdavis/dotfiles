@@ -71,7 +71,7 @@ rejected as deprecated.
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 apps/git adds ppa:git-core/ppa via deb822_repository with a topic-owned /etc/apt/keyrings/git-core-ppa.gpg, guarded by a positive distribution allow-list (ansible_facts['distribution'] in {Ubuntu, Pop!_OS}); the guard declines on Debian proper and on other Debian-family derivatives such as Linux Mint — both directions proven by tests/topics/test_git_topic.py
-- [ ] #2 the adoption move runs only while the PPA source is present and installed git is not at the PPA candidate; a failed first attempt is retried by the next run and a successful one self-skips — asserted by the test suite
+- [ ] #2 the adoption move runs only while the PPA source is present, the installed git is a non-PPA build, and it is not at the PPA candidate — a PPA-tagged git behind a newer candidate skips adoption (apps/apt owns that currency), a non-PPA installation adopts, a failed adoption retries, and a removed git is never reinstalled — asserted by the canned-gate cases in tests/topics/test_git_topic.py
 - [ ] #3 remove.yaml drops the deb822 source and the keyring while the opt-in dependency-indexed package removal is unchanged — existing remove tests pass with the new teardown present
 - [ ] #4 the changed test was seen to fail against a deliberately broken copy; Mutation: and Failing-test: trailers are on the test commit (git interpret-trailers)
 - [ ] #5 a changelog.d fragment describes the behaviour for a CHANGELOG.md reader, not as a restated commit log

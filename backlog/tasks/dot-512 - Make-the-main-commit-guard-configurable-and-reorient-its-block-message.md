@@ -24,6 +24,10 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
+- [ ] #1 the marker list, allowlist path, and approval variable are named knobs with recommended defaults documented beside them, and with no configuration present today's enforcement is byte-for-byte unchanged — asserted by a test that runs the guard unconfigured
+- [ ] #2 the block message cites AGENTS.md § Everything is branched and docs/WORKTREES.md while keeping the copyable worktree route command
+- [ ] #3 the changed test was seen to fail against a deliberately broken copy (a loosened default with no configuration), with Mutation: and Failing-test: trailers on the commit
+- [ ] #4 the change lands as a PR with human review; no self-merge
 <!-- AC:END -->
 
 ## Implementation Notes

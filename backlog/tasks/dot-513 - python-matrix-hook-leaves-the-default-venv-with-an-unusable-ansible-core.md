@@ -21,9 +21,12 @@ Ship:
 - the python-matrix hook (prek.toml `python-matrix` + its runner) leaves the
   default venv usable after a run: the ansible extra is excluded from the
   default sync, or the pre-hook venv state is restored afterwards
-- a probe proving the post-run state: `uv run --frozen python -c "import
-  ansible"` either succeeds or the package is absent — never a broken
-  install that silently shadows the working one
+- a repeatable post-run probe exercising the interface that actually failed:
+  when the venv contains Ansible, run `.venv/bin/ansible-playbook --version`
+  (or import `ansible.cli.playbook`) directly and fail on a present-but-
+  broken install — a bare `import ansible` does not reach the CLI import
+  graph where the `_is_type` failure lives (roborev review 1596). The probe
+  must not itself sync the environment (`uv run --frozen --no-sync`)
 
 Constraints:
 
