@@ -8,6 +8,7 @@ labels:
 priority: medium
 references:
 - backlog/tasks/dot-374 - Find-why-roborev-MCP-lists-no-repo-for-the-dotfiles-checkout.md
+updated_date: 2026-12-27 01:08
 ---
 
 ## Description
@@ -74,9 +75,8 @@ Integrations
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Cross-reference 2026-12-26: template-layer counterpart filed as APT-76 (agentic-project-template PR #32) for stamping/verifying the Roborev MCP server in stamped OpenCode projects; related template tasks APT-26/38/56/69/69.1-69.3/70/71/73.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
