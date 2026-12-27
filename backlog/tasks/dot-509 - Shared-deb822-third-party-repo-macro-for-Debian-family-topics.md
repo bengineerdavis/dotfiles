@@ -19,9 +19,12 @@ Ship:
 - a shared include-style task macro (one tasks file a topic imports with
   vars: name, uris, suites, components, key source, state) that adds or tears
   down a third-party apt repo on Debian-family targets
-- a guard parameter covering both scopes — the whole Debian family, and the
-  Ubuntu-family-only form the PPA guard needs (os_family Debian and
-  distribution is not Debian); suite codename resolves from
+- a caller-configurable positive distribution allow-list covering both
+  scopes — the whole Debian family, and the Ubuntu-family-only form the PPA
+  guard needs (caller-set lists such as {Ubuntu, Pop!_OS}, the
+  docker_ubuntu_family values), declining Debian for PPA-style repos and
+  non-Ubuntu derivatives like Linux Mint whose release codename no PPA
+  suite serves; suite codename resolves from
   ansible_facts['distribution_release']
 - teardown that completes both halves (source + keyring) and removes any
   legacy one-line source, per managers.yaml's apt_repository doctrine
