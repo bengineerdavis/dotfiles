@@ -43,7 +43,8 @@ Constraints:
 <!-- AC:BEGIN -->
 - [ ] #1 after any pre-push python-matrix run, the worktree's default venv either has no ansible packages or a working one — a broken ansible-core that shadows the mise install no longer survives the run
 - [ ] #2 the failure mode is reproduced once deliberately and the fix is seen to change it, with Mutation:/Failing-test: trailers if a test path changes
-- [ ] #3 no EXPECTED_FAILURES or AGENTS.md known-failures entries are added for the venv state (machine state is never trunk red)
+- [ ] #3 the repeatable probe is delivered as part of the fix: when the venv contains Ansible it runs `.venv/bin/ansible-playbook --version` (or imports `ansible.cli.playbook`) via the venv Python or `uv run --frozen --no-sync`, accepting an absent or working install and failing against the original present-but-broken one
+- [ ] #4 no EXPECTED_FAILURES or AGENTS.md known-failures entries are added for the venv state (machine state is never trunk red)
 <!-- AC:END -->
 
 ## Implementation Notes

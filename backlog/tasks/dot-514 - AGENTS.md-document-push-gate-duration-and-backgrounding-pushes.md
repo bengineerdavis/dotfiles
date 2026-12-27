@@ -15,9 +15,14 @@ foreground push outlives a normal timeout and returns nothing.
 
 Ship:
 
-- one line in AGENTS.md § Commands: a push runs the full pre-push gate
-  (~8 minutes) — run pushes in a background shell; silence mid-gate is
-  normal, not a hang; never re-type a timed-out push blindly
+- one line in AGENTS.md § Commands: a push runs the full pre-push gate — the
+  python matrix alone measured ~8m17s (prek.toml, 2026-12-27) and reviews
+  and other hooks add variable time on top. Until DOT-515 measures where
+  ask-tier approval prompts surface, an ask-tier push stays in a foreground
+  shell with an adequate timeout or resolves by explicit author handoff;
+  once surfacing is established, non-interactive pushes belong in a
+  background shell. Silence mid-gate is normal, not a hang; never re-type a
+  timed-out push blindly
 
 Constraints:
 
@@ -30,9 +35,10 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AGENTS.md § Commands carries one line stating that a push runs the full pre-push gate (python matrix plus reviews, about eight minutes measured 2026-12-27) and that pushes belong in a background shell
+- [ ] #1 AGENTS.md § Commands carries one line stating that a push runs the full pre-push gate — the python matrix alone measured ~8m17s (prek.toml) with reviews and other hooks adding variable, unmeasured time
 - [ ] #2 the line states silence mid-gate is normal, not a hang, so a timed-out foreground push is not re-typed blindly
-- [ ] #3 no duplication: the note references the existing gate sections rather than restating them
+- [ ] #3 the line makes backgrounding conditional on DOT-515's measured prompt-surfacing result: until then, ask-tier pushes stay foreground with an adequate timeout or resolve by explicit author handoff
+- [ ] #4 no duplication: the note references the existing gate sections rather than restating them
 <!-- AC:END -->
 
 ## Implementation Notes
