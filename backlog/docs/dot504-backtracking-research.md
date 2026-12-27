@@ -2,7 +2,7 @@
 
 Date: 2026-12-26. Method: web research against primary sources; every load-bearing claim
 verified against the cited page on 2026-12-26 unless marked otherwise. Drafted as scratch 2026-12-26; committed durably 2026-12-27 under backlog/docs/ (roborev 1521/1539).
-nothing. Feeds the DOT-504 design's backtracking question.
+Feeds the DOT-504 design's backtracking question.
 
 **The question.** When a fallback-served answer is later traced (downstream failure or human
 correction) to a low-quality source, how far back through the chain of "answers that fed this
@@ -294,7 +294,7 @@ short and the records are self-contained.
    misattribution.** The top documented failures of both tracing and DIFT are
    evidence-completeness failures — missing context propagation ("a missing hop" reads as a
    skipped service), sampling that dropped the trace, incomplete flow tracking (CSUR 2021's
-   second structural limit). And taint's history shows the cost answer: overhead killed adoption
+   second structural limit). And taint's history shows the cost answer: overhead killed adoption —
    always-on overhead (~10% for everyone, "very few people use taint mode"), while DIFT's
    production-usable forms cut cost by tracking less (8–9% best case). Our design already
    tracks less — provenance only at decision boundaries — so the load-bearing rule is that

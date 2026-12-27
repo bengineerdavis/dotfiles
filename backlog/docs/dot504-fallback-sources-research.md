@@ -287,9 +287,16 @@ source.
 RFC 9309 (2022-09-09) defines `user-agent`, `allow`, `disallow`; Crawl-delay is not in it
 — Google's spec page names it among unsupported fields ("other fields such as
 `crawl-delay` aren't supported"), and an independent text search found zero occurrences
-in the RFC. On fetch failure, the crawler must assume disallow and may keep a cached copy
-for a bounded period (~30 days, an example after which a crawler may treat the file as unavailable or keep a cached copy) — quoted via a secondary source (aethelforge.ai,
-2026-12-14); the RFC text itself was not fetched this pass (flagged).
+in the RFC. On fetch failure the handling splits by status class (corrected 2026-12-27, roborev
+1558): a **4xx** response (including ordinary 404 = no robots.txt) means the file is
+*unavailable* and crawling is **permitted** (RFC 9309 §2.3.1.3); a **5xx or network
+error** means *unreachable* and requires **complete disallow** (§2.3.1.4). The ~30-day
+figure is the §2.3.1.4 example for prolonged unreachability, after which a crawler may
+treat the file as unavailable or keep a cached copy — not a general cache TTL. For normal
+caching, §2.4 recommends at most **24 hours** unless the file is unreachable. Quoted via a
+secondary source (aethelforge.ai, 2026-12-14); the RFC text itself was not fetched this
+pass (flagged). A stricter fail-closed stance on 4xx would be this skill's local policy
+choice, not RFC-required behavior.
 https://www.rfc-editor.org/rfc/rfc9309 ; https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec (updated 2026-08-31)
 Rank: **adapt** politeness (probe gently; do not rely on Crawl-delay being honored), and
 **adopt** two conventions: fail-closed on policy-fetch failure, and TTL-bounded caching
