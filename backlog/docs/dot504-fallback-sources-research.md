@@ -365,8 +365,9 @@ update, you can get a new PR by selecting the corresponding checkbox on the dash
 https://docs.renovatebot.com/key-concepts/dashboard/ (docs v45.55.0, retrieved 2026-12-26)
 Rank: **adopt** as the batched-ask template: one surface, per-item context, checkbox
 resolution, and — the property the skill needs — the ask is *stateful*: it persists
-until resolved, which maps onto AC #3b's scoped persistence with gated
-promotion. (Same family, not separately verified: Dependabot grouped updates.)
+until resolved, which maps onto AC #1's session failed-query log and write-back
+trail; persistence and gated promotion of *resolved* source preferences is
+AC #3b's. (Same family, not separately verified: Dependabot grouped updates.)
 
 **F34. interaction-questioning's one-question rule — and how the batch squares with it.**
 SKILL.md v2.3.2 (2026-09-07): "Ask only the single highest-value user-facing question,"
