@@ -31,13 +31,13 @@ Ship:
   declining Debian proper AND every other Debian-family derivative such as
   Linux Mint, whose distribution_release is a Mint codename no PPA suite
   serves; both directions are tested
-- a retry-until-adopted one-shot move: when the PPA source is present and the
-  installed git is not at the PPA candidate (derived from `apt-cache policy`,
-  no stored state), adoption runs with apt only_upgrade=true — an upgrade-only
-  action that cannot resurrect a removed git; after success it self-skips and
-  upgrades stay with apps/apt, so there is no standing second upgrade path. A
-  first adoption that fails after the repo lands (apt lock, network error) is
-  retried by the next run
+- a retry-until-adopted one-shot move: when the PPA source is present, the
+  installed git is a non-PPA build (the PPA convention carries the `ppa`
+  tag), and it is not at the PPA candidate (derived from `apt-cache policy`,
+  no stored state), adoption runs with apt only_upgrade=true — an
+  upgrade-only action that cannot resurrect a removed git. Once git is on a
+  PPA build, a newer PPA release does not re-fire the move: that currency
+  belongs to apps/apt. A failed first attempt is retried by the next run
 - paired teardown in apps/git/tasks/remove.yaml: drop the deb822 source and
   the keyring; the opt-in, dependency-index-checked package removal is
   unchanged
