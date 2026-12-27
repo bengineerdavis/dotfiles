@@ -2,7 +2,7 @@
 id: decision-10
 title: Agent capabilities package as Agent Plugins
 date: 2026-12-27 16:24
-status: proposed
+status: accepted
 ---
 
 ## Context
@@ -18,5 +18,3 @@ Agent capabilities that are meant to travel — usable from more than one agent 
 - DOT-504 (fallback-querying) is the first capability built to this shape; its per-context records are runtime state, not plugin content — the plugin ships the sample.
 - `hooks.json` enforcement (e.g., evidence-deposit hooks) activates when a client supports the hook events; the skill works without it.
 - Refinement of a packaged capability happens in the package (skills + data records), keeping the one-surface boundary intact.
-
-## Consequences

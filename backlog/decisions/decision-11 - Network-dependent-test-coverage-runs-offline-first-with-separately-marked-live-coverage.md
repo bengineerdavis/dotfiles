@@ -3,7 +3,7 @@ id: decision-11
 title: Network-dependent test coverage runs offline-first with separately marked live
   coverage
 date: 2026-12-27 16:24
-status: proposed
+status: accepted
 ---
 
 ## Context
@@ -22,8 +22,6 @@ This extends spec.md § Verification's relent rule to network-dependent coverage
 
 ## Consequences
 
-- DOT-503's interim GitHub-tag mechanism and DOT-507's final offline fixture both satisfy this decision at different stages; DOT-507 supersedes DOT-503's declined-vendoring/no-skip choices for the final state, recorded in both task records.
+- DOT-503's interim GitHub-tag mechanism is a temporary galaxy-outage mitigation, not compliance with this decision: it remains network-dependent on GitHub and has no separately marked online coverage. DOT-507 implements this decision's requirements (the offline fixture and the marked live coverage); DOT-507 supersedes DOT-503's declined-vendoring/no-skip choices for the final state, recorded in both task records (roborev 1534).
 - An upstream outage can no longer block pushes: the offline path carries the gate; only the marked online coverage waits.
 - New tests with third-party dependencies default to this shape; a live-service dependency in the gate path requires this decision's structure as a review question.
-
-## Consequences
