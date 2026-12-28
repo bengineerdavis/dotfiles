@@ -55,6 +55,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -690,23 +691,63 @@ def test_no_orphan_teardown_state_in_remove():
     )
 
 
-def _galaxy_outage() -> str | None:
-    """Reason galaxy.ansible.com is unavailable, or None when it answers.
+def _pick_ansible(
+    candidates: list[tuple[list[str], list[str]]],
+) -> tuple[list[str], list[str], subprocess.CompletedProcess[str]]:
+    """Probe each (playbook, galaxy) candidate pair with --version; return
+    the first working pair with its result.
 
-    Any HTTP answer below 500 proves the service is up even when it is
-    unhappy; only a 5xx status or a connection failure is an outage.
+    When every candidate fails, return the LAST pair with the LAST result,
+    so the caller's assertion carries the candidate command, return code
+    and stderr — the inline loop this replaces dropped both diagnostics on
+    total failure (roborev 1668).
     """
-    import urllib.error
-    import urllib.request
+    playbook_cmd: list[str] = []
+    galaxy_cmd: list[str] = []
+    result: subprocess.CompletedProcess[str] | None = None
+    for playbook_cmd, galaxy_cmd in candidates:
+        result = subprocess.run(
+            [*playbook_cmd, "--version"], capture_output=True, text=True
+        )
+        if result.returncode == 0:
+            break
+    assert result is not None, "candidates is non-empty by construction"
+    return playbook_cmd, galaxy_cmd, result
 
-    request = urllib.request.Request("https://galaxy.ansible.com/api/v3/")
-    try:
-        with urllib.request.urlopen(request, timeout=10) as response:
-            return None if response.status < 500 else f"HTTP {response.status}"
-    except urllib.error.HTTPError as error:
-        return f"HTTP {error.code}" if error.code >= 500 else None
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
-        return f"unreachable: {error}"
+
+def test_pick_ansible_reports_the_last_failing_candidate(monkeypatch):
+    # roborev 1668: on total probe failure the caller must still receive the
+    # candidate command and the LAST probe's stderr — a generic "no
+    # candidate could be probed" message hid both diagnostics.
+    results = iter(
+        [
+            subprocess.CompletedProcess(
+                args=["fake-playbook"],
+                returncode=1,
+                stdout="",
+                stderr="path ansible broken",
+            ),
+            subprocess.CompletedProcess(
+                args=["uvx"],
+                returncode=2,
+                stdout="",
+                stderr="uvx resolution failed",
+            ),
+        ]
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: next(results))
+    playbook_cmd, _galaxy_cmd, result = _pick_ansible(
+        [
+            (["fake-playbook"], ["fake-galaxy"]),
+            (
+                ["uvx", "--from", "ansible-core", "ansible-playbook"],
+                ["uvx", "--from", "ansible-core", "ansible-galaxy"],
+            ),
+        ]
+    )
+    assert playbook_cmd == ["uvx", "--from", "ansible-core", "ansible-playbook"]
+    assert result.returncode == 2
+    assert result.stderr == "uvx resolution failed"
 
 
 def test_playbook_passes_ansible_syntax_check(tmp_path):
@@ -723,17 +764,13 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     # (and `chezmoi status` must be clean first).)
     import subprocess
 
-    # The real galaxy install below needs the live service: an outage
-    # (HTTP 503 observed 2026-12-27) fails the install through no fault of
-    # the playbook, and the python-matrix gate then blocks every push.
-    # Skip visibly with the status instead — the offline-coverage fixture
-    # that removes this dependency is DOT-507.
-    outage = _galaxy_outage()
-    if outage:
-        pytest.skip(
-            f"galaxy.ansible.com is unavailable ({outage}); the real-install "
-            "coverage needs it — offline fixture tracked as DOT-507"
-        )
+    # No live-service precondition: the collection install below resolves
+    # from the pinned GitHub tags (DOT-518's git transport) — the pinned
+    # requirements carry the complete dependency closure, so the syntax
+    # check runs unconditionally, including during the 2026-12-27 galaxy
+    # outage it was previously skipped through (roborev 1616 F1). The
+    # separately-marked live verification that DOT-507 plans targets the
+    # GitHub refs, not galaxy.
 
     # One prefix for all three ansible calls below, decided once.
     #
@@ -749,32 +786,32 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     # tests/uv/test_lock_sources.py on 2026-10-01.
     local_playbook = shutil.which("ansible-playbook")
     local_galaxy = shutil.which("ansible-galaxy")
+    uv_playbook = [
+        "uvx",
+        "--from",
+        "ansible-core",
+        "ansible-playbook",
+    ]
+    uv_galaxy = [
+        "uvx",
+        "--from",
+        "ansible-core",
+        "ansible-galaxy",
+    ]
+    candidates: list[tuple[list[str], list[str]]] = []
     if local_playbook and local_galaxy:
-        playbook_cmd: list[str] = [local_playbook]
-        galaxy_cmd: list[str] = [local_galaxy]
-    else:
-        playbook_cmd = [
-            "uv",
-            "run",
-            "--frozen",
-            "--with",
-            "ansible-core",
-            "ansible-playbook",
-        ]
-        galaxy_cmd = [
-            "uv",
-            "run",
-            "--frozen",
-            "--with",
-            "ansible-core",
-            "ansible-galaxy",
-        ]
+        candidates.append(([local_playbook], [local_galaxy]))
+    # Always available as the last resort, and isolated on purpose: `uv run
+    # --with ansible-core` is additive to the project venv, so a BROKEN
+    # ansible there still shadows the fresh one (measured 2026-12-27 — the
+    # venv's ansible-core crashes at import on Python 3.15, DOT-513). uvx
+    # builds its own env where the newest core is the only ansible.
+    candidates.append((uv_playbook, uv_galaxy))
 
-    probe = subprocess.run([*playbook_cmd, "--version"], capture_output=True, text=True)
-    assert probe.returncode == 0, (
-        "ansible-playbook could not be run, either from PATH or via "
-        f"`uv run --with ansible-core` (rc={probe.returncode}): "
-        f"{probe.stderr.strip()}"
+    playbook_cmd, galaxy_cmd, probe_result = _pick_ansible(candidates)
+    assert probe_result.returncode == 0, (
+        f"ansible-playbook could not be run via {playbook_cmd} "
+        f"(rc={probe_result.returncode}): {probe_result.stderr.strip()}"
     )
 
     # Install the collections the playbook imports. Without them the syntax
