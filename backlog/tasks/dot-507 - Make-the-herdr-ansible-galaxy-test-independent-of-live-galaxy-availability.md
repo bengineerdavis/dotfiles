@@ -34,7 +34,7 @@ Diagnosed 2026-12-27: galaxy 503 reproduced via ansible-galaxy and an independen
 - [ ] #1 The syntax-check coverage runs with an initially empty cache and network access denied, using a fixture guaranteed populated before the test (vendored exact-version collections or locally available seeded artifact); the evidence names the network-denied probe
 - [ ] #2 The real install remains as separate, visibly-marked online coverage that verifies the pinned GitHub-tag sources resolve against the live remotes (object amended for DOT-518's git transport; originally the galaxy API)
 - [ ] #3 A deterministic test injects HTTP 503 into the reachability preflight and asserts the online coverage skips with `503` in the visible reason while the normal reachable path runs; the live outage remains supplementary evidence
-- [ ] #4 uv run pytest tests/herdr -q is green with galaxy down and the skip is visible in output
+- [ ] #4 uv run pytest tests/herdr -q is green against the live GitHub remotes' state: when GitHub is reachable the real install runs even if galaxy is down, and when the remotes are unavailable (a deterministic injected GitHub HTTP 503) the offline syntax coverage stays green while the online coverage skips visibly
 <!-- AC:END -->
 
 ## Implementation Notes
