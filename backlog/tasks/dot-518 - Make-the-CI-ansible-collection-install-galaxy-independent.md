@@ -7,10 +7,8 @@ labels:
 - bug
 - infrastructure
 orchestration:
-  status_key: inprogress
-  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
-  lease_expires_at: '2026-12-28T01:03:17.281616Z'
-  version: 1
+  status_key: todo
+  version: 2
 ---
 
 ## Description
@@ -110,5 +108,18 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 Maintainer-approved gate fix (CI-first ordering, 2026-12-27): implementation committed on branch dot-518-ci-galaxy-free (9f2e850d), push in flight. Orchestrator resolves questions; maintainer merges after green CI. Claim push-pending on bdavis@pop-os: the claim is committed locally at 2176ca9 and awaits an author push once the CI fix unblocks main — the claim line rides the next main push.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-472f6e330cc14dcfb54a46b79fd0604a
+type: release_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-28T01:47:30.324716Z'
+result: succeeded
+task_id: DOT-518
+from_status: inprogress
+to_status: todo
+```
+Merged via PR #254 on green CI (run 52203069074) 2026-12-27; record closed out. Orchestrator ses_d68f32276ffe4Xb4zrAA7P5Bss.
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
