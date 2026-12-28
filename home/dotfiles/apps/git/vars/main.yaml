@@ -1,1 +1,52 @@
 # vars/main.yaml
+# Derived values and constants for the git topic. Not tunables.
+
+# The git-core PPA publishes one repo per Ubuntu release, keyed by the Ubuntu
+# codename; there is no Debian suite. Only distributions whose
+# ansible_facts['distribution_release'] IS an Ubuntu codename may add it —
+# the same positive allow-list apps/docker uses (docker_ubuntu_family).
+# Linux Mint reports Mint codenames and is out of scope, like for docker.
+# Verified 2026-12-27: this box (Pop!_OS 22.04) reports distribution_release
+# jammy, the suite the PPA indexes.
+git_ubuntu_family: [Ubuntu, "Pop!_OS"]
+
+# PPA identity, measured 2026-12-27 from two official sources that agree:
+# https://api.launchpad.net/1.0/~git-core/+archive/ubuntu/ppa (the API's
+# signing_key_fingerprint) and https://launchpad.net/~git-core/+archive/ubuntu/ppa
+# (the page's Signing key: 4096R/<fingerprint>). If the PPA ever rotates its
+# key, re-verify here before touching the keyring.
+git_ppa_fingerprint: F911AB184317630C59970973E363C90F8F1B6217
+
+git_ppa_uri: https://ppa.launchpadcontent.net/git-core/ppa/ubuntu
+
+# Topic-owned keyring, the apt-key(8) man page's own recommendation for keys
+# not managed by packages: "Since APT 2.4, /etc/apt/keyrings is provided as
+# the recommended location", referenced per-repo via Signed-By so teardown can
+# remove repo and key together (managers.yaml, apt_repository entry).
+# The binary keyring carries the fingerprint, like the armoured download:
+# a key rotation changes the desired path, so the stat sees it absent and
+# the new key dearmours even when the .asc download was already completed
+# by an interrupted earlier run — without this, both guards go false and
+# the host keeps authenticating with the old key until manual deletion
+# (roborev job 1745).
+git_ppa_keyring: "/etc/apt/keyrings/git-core-ppa-{{ git_ppa_fingerprint }}.gpg"
+
+# The managed source's deterministic path (the deb822 module's name):
+# teardown's removal and Signed-By read reference it, and tests re-point
+# it via the extra var.
+git_ppa_managed_source: /etc/apt/sources.list.d/git-core-ppa.sources
+
+# The legacy artifacts an era of manual `add-apt-repository ppa:git-core/ppa`
+# leaves behind, measured on this machine 2026-12-27:
+#   /etc/apt/sources.list.d/git-core-ubuntu-ppa-jammy.list   (one-line source)
+#   /etc/apt/trusted.gpg.d/git-core-ubuntu-ppa.gpg           (shared trust store key)
+# Both are retired by prerequisites.yaml once the managed source works.
+# Legacy manual-era source files: `add-apt-repository ppa:...` wrote one-line
+# .list files through Ubuntu 22.04 (measured: git-core-ubuntu-ppa-jammy.list)
+# but writes deb822-style .sources files with an inline Signed-By key from
+# 24.04 (noble) on — so the retire glob must cover both suffixes, while the
+# managed git-core-ppa.sources (different prefix) stays untouched.
+git_ppa_legacy_source_glob:
+  - "git-core-ubuntu-ppa-*.list"
+  - "git-core-ubuntu-ppa-*.sources"
+git_ppa_legacy_key_glob: "git-core-ubuntu-ppa*"
