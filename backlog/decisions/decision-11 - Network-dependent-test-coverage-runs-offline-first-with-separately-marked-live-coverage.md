@@ -15,7 +15,7 @@ The galaxy.ansible.com 503 outage of 2026-12-26/27 blocked every push from every
 Test coverage that can run offline **must** run offline; a dependency on a live third-party service is separated into its own, visibly-marked coverage. Concretely:
 
 - The assertion that matters (here: the playbook syntax check) executes against a local fixture (pinned collections, vendored artifacts) with network access denied — it never skips, never silently degrades.
-- The live-service verification (here: does requirements.yml resolve against galaxy today) is a separate, explicitly-marked test whose reachability preflight **skips with the HTTP status in the skip reason** when the service is down — an honest, visible skip, never a fake pass, never a silent one.
+- The live-service verification (here: do the pinned GitHub-tag sources resolve against their live remotes — object amended 2026-12-27, roborev 1616 F1: DOT-518's git transport moved requirements.yml's resolve off the galaxy API, so the example tracks the transport; the principle is unchanged) is a separate, explicitly-marked test whose reachability preflight **skips with the HTTP status in the skip reason** when the service is down — an honest, visible skip, never a fake pass, never a silent one.
 - Pins remain the version contract (requirements.yml, pin policy O1); the offline fixture supplies those exact versions, so the offline path asserts the same property the live path did.
 
 This extends spec.md § Verification's relent rule to network-dependent coverage: a mechanism that can decline (reachability) must be proven to relent, and its declining must be visible.
