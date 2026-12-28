@@ -32,6 +32,269 @@
     - git_dependency_index_available | bool
     - git_consumers | length == 0
 
+# ── git-core PPA teardown ─────────────────────────────────────────────────────
+# Runs on every --tags remove, like apps/docker's source+keyring teardown:
+# the package removal above is the opt-in, dependency-indexed part. The
+# source-and-keyring removal is retention-aware, not unconditional: when
+# the installed git is a PPA build that remains installed after the
+# removal attempts, its live source (the managed pair on a converged
+# host, the legacy pair on a legacy-only host) and its current keyring
+# are KEPT — removing them would freeze the retained build with no
+# upgrade path (roborev jobs 1748 and 1751). Only a distro-built or
+# absent git — or an actually-performed package removal — loses the
+# source, keyring, and legacy leftovers. Removal intent is therefore
+# "no PPA source remains unless the retained package needs one": the
+# managed deb822 source, the topic-owned keyring, AND the legacy
+# manual-era artifacts (which the topic's provisioning retired but did
+# not create) go when the retention gates permit; restoring a removed
+# source is a re-provision, not a teardown goal.
+
+- name: "Remove: read the installed git version"
+  # The locale-pinned probe (apt-cache localizes its labels — the same
+  # lesson as provisioning's adoption probe), run AFTER the package-removal
+  # attempts: the keep decision reads the POST-removal state, because a
+  # requested removal can be DECLINED (no dependency index, another topic
+  # requires git) and the package then remains installed — removing the
+  # source would strand it (roborev jobs 1748 and 1751).
+  ansible.builtin.command:
+    cmd: apt-cache policy git
+  environment:
+    LC_ALL: C
+    LANGUAGE: C
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_remove_policy
+
+- name: "Remove: settle whether a retained PPA-built git keeps its source"
+  # The installed git (the version convention carries the `ppa` tag,
+  # measured 2026-12-27 on the Launchpad page) decides alone: a PPA build
+  # still installed after the removal attempts keeps its update source;
+  # a distro-built or absent git (removal requested and done, or never a
+  # PPA build) tears the source down. Whether removal was REQUESTED is
+  # irrelevant — only the post-removal fact is (roborev job 1751).
+  ansible.builtin.set_fact:
+    git_ppa_keep_source: >-
+      {{ 'ppa' in (git_ppa_remove_policy.stdout | default('')
+         | regex_findall('Installed: (\S+)') | first | default('')) }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Remove: check whether the managed source and current keyring exist"
+  # The retained package's live source may be the MANAGED pair (a
+  # converged host) or the LEGACY pair (a legacy-only host the migration
+  # never completed on). The legacy retire below must not delete the live
+  # pair — whichever it is (roborev job 1751).
+  ansible.builtin.stat:
+    path: "{{ git_ppa_managed_artifact }}"
+  loop:
+    - "{{ git_ppa_managed_source }}"
+    - "{{ git_ppa_keyring }}"
+  loop_control:
+    loop_var: git_ppa_managed_artifact
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_managed_stats
+
+- name: "Remove: settle whether the managed source stands"
+  # The SOURCE's presence alone gates the legacy retire: mid-rotation the
+  # source's Signed-By may still name the OLD keyring, and the conflict
+  # with the legacy files does not care which keyring the source
+  # references (roborev job 1754).
+  ansible.builtin.set_fact:
+    git_ppa_managed_pair_present: >-
+      {{ git_ppa_managed_stats.results[0].stat.exists }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Remove: drop the managed git-core PPA source file"
+  # A plain file removal, not the deb822 module: teardown must not need
+  # python3-debian installed on demand (an apt update that can fail) — a
+  # broken or unreachable PPA is a normal reason to tear it down, and the
+  # removal must be offline-capable and dependency-free (roborev job
+  # 1740). Skipped when a retained PPA-built git keeps its source (roborev
+  # jobs 1748 and 1751).
+  ansible.builtin.file:
+    path: "{{ git_ppa_managed_source }}"
+    state: absent
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - not (git_ppa_keep_source | bool)
+
+- name: "Remove: remove the topic-owned PPA keyring files"
+  ansible.builtin.file:
+    path: "{{ git_ppa_keyring_file }}"
+    state: absent
+  become: true
+  loop:
+    - "{{ git_ppa_keyring }}"
+    # The dearmour's temp output: a failed dearmour or an interruption
+    # between dearmour and mv leaves it behind (roborev job 1733).
+    - "{{ git_ppa_keyring }}.tmp"
+  loop_control:
+    loop_var: git_ppa_keyring_file
+    label: "{{ git_ppa_keyring_file }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - not (git_ppa_keep_source | bool)
+
+- name: "Remove: read the kept source's Signed-By keyring path"
+  # Mid-rotation the kept source's Signed-By may still name the OLD
+  # keyring generation: the sweep below must preserve the key the kept
+  # source actually references, not merely the currently configured one
+  # (roborev job 1754). Soft-failed and defaulted to the configured path:
+  # an unreadable source keeps the default, which the stat above proved
+  # exists.
+  ansible.builtin.command:
+    cmd: "awk '/^Signed-By:/{print $2; exit}' {{ git_ppa_managed_source }}"
+  changed_when: false
+  failed_when: false
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_keep_source | bool
+    - git_ppa_managed_pair_present | bool
+  register: git_ppa_signedby_read
+
+- name: "Remove: settle the kept keyring path"
+  ansible.builtin.set_fact:
+    git_ppa_kept_keyring: >-
+      {{ (git_ppa_signedby_read.stdout | default('') | trim
+          if (git_ppa_signedby_read.stdout | default('') | trim | length > 0)
+          else git_ppa_keyring) }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Remove: recover the interrupted migration's renamed source"
+  # A provisioning run interrupted between the set-aside and the managed
+  # setup leaves the legacy source renamed .retiring with NO managed
+  # source standing: for a retained PPA-built git that residue is its
+  # only PPA source, so it is recovered to its live name before the sweep
+  # (roborev job 1758). With the managed source standing, or when the
+  # package goes, the residue stays inert and sweeps below.
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d
+    patterns: "git-core-ubuntu-ppa-*.retiring"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_keep_source | bool
+    - not (git_ppa_managed_pair_present | bool)
+  register: git_ppa_teardown_residue
+
+- name: "Remove: restore the interrupted migration's renamed source"
+  ansible.builtin.command:
+    argv:
+      - "mv"
+      - "{{ git_ppa_teardown_residue_file.path }}"
+      - "{{ git_ppa_teardown_residue_file.path | regex_replace('\\.retiring$', '') }}"
+  become: true
+  loop: "{{ git_ppa_teardown_residue.files }}"
+  loop_control:
+    loop_var: git_ppa_teardown_residue_file
+    label: "{{ git_ppa_teardown_residue_file.path }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_keep_source | bool
+    - not (git_ppa_managed_pair_present | bool)
+
+- name: "Remove: find the legacy add-apt-repository era source and key files"
+  # The manual era's live pair: retired whenever the managed source
+  # stands or goes (the Signed-By conflict does not care), but PRESERVED
+  # when a retained PPA-built git has no managed pair — on a legacy-only
+  # host these files are the package's only upgrade path (roborev job
+  # 1751).
+  ansible.builtin.find:
+    paths:
+      - /etc/apt/sources.list.d
+      - /etc/apt/trusted.gpg.d
+    patterns: "{{ git_ppa_legacy_source_glob + [git_ppa_legacy_key_glob] }}"
+    recurse: false
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_legacy_pair
+
+- name: "Remove: retire the legacy add-apt-repository era pair"
+  ansible.builtin.file:
+    path: "{{ git_ppa_retired_artifact.path }}"
+    state: absent
+  become: true
+  loop: "{{ git_ppa_legacy_pair.files }}"
+  loop_control:
+    loop_var: git_ppa_retired_artifact
+    label: "{{ git_ppa_retired_artifact.path }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - (not (git_ppa_keep_source | bool)) or (git_ppa_managed_pair_present | bool)
+
+- name: "Remove: find the inert downloads, old key generations, and residue"
+  # The .asc downloads are inert once the keyring is in place; the old
+  # binary-key generations and temps go when the source goes (a retained
+  # PPA-built git keeps its CURRENT keyring — the loop below declines
+  # exactly that file); rename residue and the pre-rotation static names
+  # always sweep (roborev jobs 1722, 1733, 1745 and 1748).
+  ansible.builtin.find:
+    paths:
+      - /etc/apt/sources.list.d
+      - /etc/apt/trusted.gpg.d
+      - /etc/apt/keyrings
+    patterns: "{{ ['git-core-ppa-*.asc', 'git-core-ppa.asc',
+                   'git-core-ppa-*.gpg', 'git-core-ppa.gpg',
+                   'git-core-ppa-*.gpg.tmp', 'git-core-ppa.gpg.tmp',
+                   'git-core-ubuntu-ppa-*.retiring'] }}"
+    # Flat by concatenation of literal patterns: a nested list (the glob
+    # var as one item among strings) is STRINGIFIED by the find module's
+    # argument handling, not flattened — probe-verified 2026-12-28
+    # (roborev job 1740).
+    recurse: false
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_inert_artifacts
+
+- name: "Remove: sweep the inert artifacts and old key generations"
+  ansible.builtin.file:
+    path: "{{ git_ppa_retired_artifact.path }}"
+    state: absent
+  become: true
+  loop: "{{ git_ppa_inert_artifacts.files }}"
+  loop_control:
+    loop_var: git_ppa_retired_artifact
+    label: "{{ git_ppa_retired_artifact.path }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - (not (git_ppa_keep_source | bool))
+      or (git_ppa_retired_artifact.path != git_ppa_keyring
+          and git_ppa_retired_artifact.path != git_ppa_kept_keyring)
+
+- name: "Remove: report why the PPA source was kept"
+  # The operator must see the keep decision and WHICH source remains: the
+  # managed pair on a converged host, the legacy pair on a legacy-only
+  # host the migration never completed on — or neither, in which case
+  # nothing is kept and this stays silent (roborev job 1751).
+  ansible.builtin.debug:
+    msg: >-
+      {{ 'Managed git-core PPA source and current keyring kept: the
+      installed git is a PPA build whose removal was not performed'
+      if (git_ppa_managed_pair_present | bool) else
+      'Legacy git-core PPA source and key kept: the installed git is a
+      PPA build whose removal was not performed and no managed source
+      stands — these files are its only upgrade path' }}
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_keep_source | bool
+    - (git_ppa_managed_pair_present | bool)
+      or (git_ppa_legacy_pair.files | length > 0)
+
 - name: "Remove: report why Git was kept"
   ansible.builtin.debug:
     msg: >-
