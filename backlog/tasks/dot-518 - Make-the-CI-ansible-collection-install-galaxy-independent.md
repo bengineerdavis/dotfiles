@@ -1,7 +1,7 @@
 ---
 id: DOT-518
 title: Make the CI ansible-collection install galaxy-independent
-status: To Do
+status: Done
 created_date: 2026-12-27 23:44
 labels:
 - bug
@@ -9,6 +9,7 @@ labels:
 orchestration:
   status_key: todo
   version: 2
+updated_date: 2026-12-28 03:19
 ---
 
 ## Description
