@@ -33,9 +33,9 @@ Related: DOT-303, DOT-309, DOT-323, DOT-325, DOT-506, DOT-520.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A report-only doctor scans all Molecule state dirs and matching Lima temp roots, reporting scenario, VM/process, age, size, and stale roborev mcp serve processes
+- [ ] #1 A report-only doctor scans all Molecule state dirs under the wrapper's resolved root ${XDG_STATE_HOME:-$HOME/.local/state}/molecule/*/*/* plus matching Lima temp roots, reporting scenario, VM/process, age, size, and stale roborev mcp serve processes
 - [ ] #2 Targeted opt-in teardown works for a named scenario without auto-reaping or touching other checkouts' state
-- [ ] #3 Tests cover discovery, report-only default, and targeted cleanup with mutation evidence in commit trailers
+- [ ] #3 Tests cover discovery at the resolved root — including a case with XDG_STATE_HOME redirected at a fake state directory — report-only default, and targeted cleanup with mutation evidence in commit trailers
 <!-- AC:END -->
 
 ## Implementation Notes
