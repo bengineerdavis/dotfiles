@@ -4,10 +4,8 @@ title: 'Quarantine harness: accept age 1.4 post-quantum identities'
 status: To Do
 created_date: 2026-12-27 16:47
 orchestration:
-  status_key: inprogress
-  version: 3
-  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
-  lease_expires_at: '2026-12-27T22:23:17.060395Z'
+  status_key: todo
+  version: 4
 ---
 
 ## Description
@@ -44,6 +42,14 @@ Constraints:
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Implemented 2026-12-27 by the writer subagent (orchestrator ses_d68f32276ffe4Xb4zrAA7P5Bss) on branch `dot-510-age-pq`, commit `2ada464d`. The measured PQ format matched the task's description exactly (`AGE-SECRET-KEY-PQ-1...`, default for age-keygen and quarantine init; classic via `-pq=false`). SECRET_RE widened with an optional `(?:PQ-)?` group; both directions probed. Red: the 15 fixture errors re-produced by reverting the regex; green: tests/quarantine 15 passed on age v1.4.0. Trailers verified via interpret-trailers; changelog.d fragment added (Fixed). Two safe defaults chosen and recorded: `git add` of the untracked fragment before `git commit -o` (the literal command cannot stage a new file), and 15 individual Failing-test: trailer lines (exact node IDs, per house style). age v1.4.0 confirmed the latest mise version — no upgrade pending. Remaining: push the branch, PR, merge; main's matrix unblocks on merge.
+
+Reconciled 2026-12-27 ~15:45 PST: a second, content-identical implementation
+(commit 1b7fba200, the parallel session's — same regex, its own trailers and
+changelog fragment) was pushed and opened as PR #252 while this record's
+original path awaited its push window. PR #252 is the landing path; commit
+2ada464d and branch dot-510-age-pq are superseded (retained locally until the
+merge, then deletable). main's unpushed history was rebased in between; the
+commit SHAs git log shows for this record are the post-rebase ones.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
@@ -94,5 +100,18 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 Maintainer directed the subsession handoff: writer subagent in worktree .worktrees/dot-510-age-pq on branch dot-510-age-pq; orchestrator resolves questions, maintainer relayed via interaction-questioning. age is already 1.4.0 (mise latest, no newer available) — the fix targets the installed 1.4.0 output. Push-pending on pop-os.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-4fb5eee6dabd42eba91f8842b20487ba
+type: release_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-27T23:29:24.781289Z'
+result: succeeded
+task_id: DOT-510
+from_status: inprogress
+to_status: todo
+```
+Implementation phase complete: the fix lands via PR #252 (the other writer's content-identical commit); record reconciliation by the orchestrator is a queue write, not task work. 2026-12-27.
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
