@@ -55,6 +55,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -690,6 +691,65 @@ def test_no_orphan_teardown_state_in_remove():
     )
 
 
+def _pick_ansible(
+    candidates: list[tuple[list[str], list[str]]],
+) -> tuple[list[str], list[str], subprocess.CompletedProcess[str]]:
+    """Probe each (playbook, galaxy) candidate pair with --version; return
+    the first working pair with its result.
+
+    When every candidate fails, return the LAST pair with the LAST result,
+    so the caller's assertion carries the candidate command, return code
+    and stderr — the inline loop this replaces dropped both diagnostics on
+    total failure (roborev 1668).
+    """
+    playbook_cmd: list[str] = []
+    galaxy_cmd: list[str] = []
+    result: subprocess.CompletedProcess[str] | None = None
+    for playbook_cmd, galaxy_cmd in candidates:
+        result = subprocess.run(
+            [*playbook_cmd, "--version"], capture_output=True, text=True
+        )
+        if result.returncode == 0:
+            break
+    assert result is not None, "candidates is non-empty by construction"
+    return playbook_cmd, galaxy_cmd, result
+
+
+def test_pick_ansible_reports_the_last_failing_candidate(monkeypatch):
+    # roborev 1668: on total probe failure the caller must still receive the
+    # candidate command and the LAST probe's stderr — a generic "no
+    # candidate could be probed" message hid both diagnostics.
+    results = iter(
+        [
+            subprocess.CompletedProcess(
+                args=["fake-playbook"],
+                returncode=1,
+                stdout="",
+                stderr="path ansible broken",
+            ),
+            subprocess.CompletedProcess(
+                args=["uvx"],
+                returncode=2,
+                stdout="",
+                stderr="uvx resolution failed",
+            ),
+        ]
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: next(results))
+    playbook_cmd, _galaxy_cmd, result = _pick_ansible(
+        [
+            (["fake-playbook"], ["fake-galaxy"]),
+            (
+                ["uvx", "--from", "ansible-core", "ansible-playbook"],
+                ["uvx", "--from", "ansible-core", "ansible-galaxy"],
+            ),
+        ]
+    )
+    assert playbook_cmd == ["uvx", "--from", "ansible-core", "ansible-playbook"]
+    assert result.returncode == 2
+    assert result.stderr == "uvx resolution failed"
+
+
 def test_playbook_passes_ansible_syntax_check(tmp_path):
     # mutation: a task-structure error (bad module arg, malformed block, a
     # Jinja block left unclosed at the YAML level) — static greps do not
@@ -748,23 +808,10 @@ def test_playbook_passes_ansible_syntax_check(tmp_path):
     # builds its own env where the newest core is the only ansible.
     candidates.append((uv_playbook, uv_galaxy))
 
-    probe_result: subprocess.CompletedProcess[str] | None = None
-    playbook_cmd: list[str] = []
-    galaxy_cmd: list[str] = []
-    for playbook_cmd, galaxy_cmd in candidates:
-        result = subprocess.run(
-            [*playbook_cmd, "--version"], capture_output=True, text=True
-        )
-        if result.returncode == 0:
-            probe_result = result
-            break
-    assert probe_result is not None, (
-        "no ansible candidate could be probed (PATH and uvx both unusable)"
-    )
+    playbook_cmd, galaxy_cmd, probe_result = _pick_ansible(candidates)
     assert probe_result.returncode == 0, (
-        "ansible-playbook could not be run from PATH or via "
-        f"`uvx --from ansible-core` (rc={probe_result.returncode}): "
-        f"{probe_result.stderr.strip()}"
+        f"ansible-playbook could not be run via {playbook_cmd} "
+        f"(rc={probe_result.returncode}): {probe_result.stderr.strip()}"
     )
 
     # Install the collections the playbook imports. Without them the syntax
