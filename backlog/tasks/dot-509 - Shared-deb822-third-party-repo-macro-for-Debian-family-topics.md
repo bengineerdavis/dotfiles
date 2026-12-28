@@ -50,7 +50,7 @@ Filed at the author's request 2026-12-27; macro-first — the git PPA block
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 the macro adds a caller-configured third-party apt repo (deb822 source + topic-owned keyring) idempotently on a Debian-family harness
-- [ ] #2 the guard parameter proves both scopes — whole-Debian-family and Ubuntu-family-only — and each declines outside its scope
+- [ ] #2 the guard is a caller-configured positive distribution allow-list, proven by behavioral tests: an allowed distribution (Ubuntu, Pop!_OS) accepts a PPA-style repo while Debian and Linux Mint are declined for one — and a caller needing the whole Debian family widens the allow-list explicitly, preserving that separate scope
 - [ ] #3 teardown removes the source, the keyring, and any legacy one-line source, meeting managers.yaml's repo+keyring rule
 - [ ] #4 one existing topic (docker or mise) is migrated onto the macro as the proof consumer; the full suite passes
 <!-- AC:END -->
