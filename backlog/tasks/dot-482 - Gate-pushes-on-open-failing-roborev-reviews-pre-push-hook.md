@@ -1,7 +1,7 @@
 ---
 id: DOT-482
 title: Gate pushes on open failing roborev reviews (pre-push hook)
-status: In Progress
+status: Done
 created_date: 2026-12-21 02:45
 labels:
 - tooling
@@ -42,10 +42,10 @@ Decision record 2026-12-18: approved retro item 1.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 scripts/check_roborev_open.py exists and is wired as a prek pre-push hook.
-- [ ] #2 Tests cover fail/pass scoping, pending wait, ref-line range handling, destination remote, fallback, refusal, and fail-open cases (18 tests).
-- [ ] #3 AGENTS.md carries the roborev job show/comment/close loop.
-- [ ] #4 PR #241 is merged with CI green and its roborev reviews closed.
+- [x] #1 scripts/check_roborev_open.py exists and is wired as a prek pre-push hook.
+- [x] #2 Tests cover fail/pass scoping, pending wait, ref-line range handling, destination remote, fallback, refusal, and fail-open cases (18 tests).
+- [x] #3 AGENTS.md carries the roborev job show/comment/close loop.
+- [x] #4 PR #241 is merged with CI green and its roborev reviews closed.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -57,6 +57,7 @@ Decision record 2026-12-18: approved retro item 1.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #241 (`776855338`) on 2026-12-23, CI green. Script `scripts/check_roborev_open.py` + prek hook `roborev-open-reviews` at pre-push; AGENTS "Answer the roborev reviews" paragraph added. 18 tests passed; five roborev review iterations (1158–1172) on the gate itself were addressed; final pass review 1188 closed.
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 
