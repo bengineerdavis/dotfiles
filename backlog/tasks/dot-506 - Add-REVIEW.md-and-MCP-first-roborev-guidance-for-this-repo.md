@@ -8,7 +8,7 @@ labels:
 priority: medium
 references:
 - backlog/tasks/dot-374 - Find-why-roborev-MCP-lists-no-repo-for-the-dotfiles-checkout.md
-updated_date: 2026-12-27 01:08
+updated_date: 2026-12-28 00:52
 ---
 
 ## Description
@@ -43,6 +43,7 @@ Related: DOT-374 (MCP list-repos prefix bug), DOT-304/DOT-505 (roborev waits), D
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Baseline before fix (2026-12-26): `roborev doctor` reported 0 failures and 2 warnings, including `[warn] no review guidelines; reviewers only see generic instructions`.
 Cross-reference 2026-12-26: template-layer counterpart filed as APT-76 (agentic-project-template PR #32) for stamping/verifying the Roborev MCP server in stamped OpenCode projects; related template tasks APT-26/38/56/69/69.1-69.3/70/71/73.
+2026-12-27 retro cross-reference: stale roborev mcp serve processes were observed (7 processes, ~303 MB RSS, oldest ~15 days; later re-check 9) parented by opencode serve; add this count/age/RSS to the doctor/rework check or follow-up task DOT-522 rather than treating MCP as enforcement. Template counterpart APT-76 (PR #32); MCP prefix filtering bug is DOT-374.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 

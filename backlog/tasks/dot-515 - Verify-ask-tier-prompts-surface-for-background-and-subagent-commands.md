@@ -34,8 +34,8 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 a measured answer exists: whether an ask-tier command inside a background shell or a subagent surfaces the interactive approval prompt to the harness user, recorded as a backlog doc under backlog/docs/
-- [ ] #2 if the prompt does not surface, an opencode upstream issue is filed or the finding is queued with the reproduction steps
+- [ ] #1 a measured answer exists for BOTH surfaces — a background shell AND a subagent session — each with reproduction steps and the observed result, recorded as a backlog doc under backlog/docs/ (roborev 1616 F2: the Ship section requires both contexts; a worker could otherwise close on one)
+- [ ] #2 for EACH context where the prompt does not surface, an opencode upstream issue is filed or the finding is queued with the reproduction steps (roborev 1616 F2)
 - [ ] #3 no permission rules are widened by the verification; probes are read-only except the deliberate approved-command test
 <!-- AC:END -->
 

@@ -1,7 +1,7 @@
 ---
 id: DOT-481
 title: 'retro: capture findings from the ansible-lint gate and roborev follow-up session'
-status: To Do
+status: Done
 created_date: 2026-12-21 02:45
 labels:
 - process
@@ -51,8 +51,8 @@ Related PRs: #204, #211, #222, #241.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The retro findings and their disposition are recorded here with the measured numbers and links to related tasks/PRs.
-- [ ] #2 Each finding has an owner task or an explicit no-new-action record.
+- [x] #1 The retro findings and their disposition are recorded here with the measured numbers and links to related tasks/PRs.
+- [x] #2 Each finding has an owner task or an explicit no-new-action record.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -64,6 +64,7 @@ Related PRs: #204, #211, #222, #241.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Retro findings captured 2026-12-21; owner tasks filed: DOT-482 (item 1, PR #241), DOT-483 (item 2, PR #243), DOT-484 (item 3, PR #244), DOT-485 (Signed-off-by design, deferred). Item 4 tracked already: DOT-434, DOT-328, DOT-438.
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 

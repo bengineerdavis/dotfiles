@@ -2,7 +2,7 @@
 id: DOT-484
 title: Document how a PR's CI verdict arrives (branch-sync dispatch, action_required,
   concurrency)
-status: In Progress
+status: Done
 created_date: 2026-12-21 02:45
 labels:
 - process
@@ -42,8 +42,8 @@ Decision record 2026-12-18: approved retro item 3.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AGENTS.md § Commands (or the linked doc) explains action_required, the branch-sync workflow_dispatch run, and concurrency cancellation with the reading commands.
-- [ ] #2 The note points at DOT-434 for the branch-sync stopgap and does not modify workflow code.
+- [x] #1 AGENTS.md § Commands (or the linked doc) explains action_required, the branch-sync workflow_dispatch run, and concurrency cancellation with the reading commands.
+- [x] #2 The note points at DOT-434 for the branch-sync stopgap and does not modify workflow code.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -58,6 +58,7 @@ Commit b7580c7a4 adds `### Reading a PR's CI verdict` to AGENTS.md § Commands. 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #244 (`4ed2c0bd0`) on 2026-12-23, CI green. AGENTS.md § Commands now carries "Reading a PR's CI verdict": action_required meaning, branch-sync workflow_dispatch Tests run, concurrency cancellation, and `gh run list`/`gh run watch` commands. Docs link check passed; no workflow changes.
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 
