@@ -9,6 +9,11 @@ labels:
 priority: medium
 references:
 - backlog/tasks/dot-424 - topical-guard-upgrade.yaml-against-an-uninstalled-tool.md
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+  lease_expires_at: '2026-12-28T02:53:26.515345Z'
+  version: 1
 ---
 
 ## Description
@@ -53,3 +58,22 @@ Related: DOT-424 (topical scenario reference), DOT-303/309 (Molecule state), DOT
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-6b8947ae5d1840cbb1c1cae74462a256
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-28T00:53:26.515413Z'
+result: succeeded
+task_id: DOT-520
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+fix retro item 4: Molecule scenario contract and lima ordering
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
