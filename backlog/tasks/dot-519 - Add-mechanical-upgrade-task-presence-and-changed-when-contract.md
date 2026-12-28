@@ -8,7 +8,7 @@ labels:
 - tests
 priority: medium
 references:
-- backlog/tasks/dot-505 - Make-roborev-push-gates-announce-pending-waits-and-dedupe-review-jobs.md
+- backlog/completed/dot-424 - topical-guard-upgrade.yaml-against-an-uninstalled-tool.md
 orchestration:
   status_key: inprogress
   lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
@@ -24,7 +24,7 @@ Why: The 2026-12-27 retro found the Ansible router runs upgrade before install, 
 Ship:
 
 - Add a static pytest contract over executable command/shell tasks in home/dotfiles/apps/*/tasks/upgrade.yaml: mutating upgrade commands must be gated by a presence probe and when condition, and changed_when must inspect combined stdout+stderr (or use rc/false) rather than stdout alone.
-- Add presence probes and when guards to uv, clamav, visual-studio-code, gita, deb-get, and mise upgrade tasks; update their changed_when expressions to include stderr.
+- Add presence probes and when guards to uv, clamav, visual-studio-code, gita, deb-get, mise, and apps/chrome's build task — an npm presence probe plus a guard preserving chrome's existing OS/build-flag/checkout conditions; update their changed_when expressions to include stderr.
 - Prove the contract fails against deliberately broken upgrade files and passes on the fixed files, recording Mutation:/Failing-test: trailers in the commit.
 
 Constraints:
@@ -74,6 +74,6 @@ to_status: inprogress
 metadata:
   lease_ttl_seconds: '7200'
 ```
-fix retro item 3: upgrade presence and changed_when contract
+fix retro item 3: upgrade presence and changed_when contract — claimed on bdavis@pop-os; committed locally and push-pending awaiting the author, published by the 2026-12-28 queue-sync push (author-approved)
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
