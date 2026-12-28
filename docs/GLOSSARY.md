@@ -69,6 +69,17 @@ The snapshot in `TASKS.md` § Where things stand: verified facts, settled
 decisions, and the task list, written so a fresh session can resume without
 the previous one's context. Deleted and rewritten, never appended.
 
+## heavy work takes turns
+
+Two heavy jobs — two test suites, two topic runs — take turns on one machine;
+they never run at once. The general principle: when a recurring constraint has
+a classic solution, the classic answer rides in the artifact's default behavior
+rather than in a checklist anyone must remember, and a thing that builds other
+things carries the constraint so everything it stamps inherits it. An existing
+instance is [consumer / provisioner](#consumer--provisioner) — provisioners are
+serialised. First mechanized instance: DOT-431 (pytest-busy). Doc of record:
+`PRD.md` § What it is also for.
+
 ## hot file
 
 A file listed in `TASKS.md` § Cross-session hazards — recently touched by

@@ -16,6 +16,7 @@ Ship:
 - A written placement policy: the boundary between what goes directly in AGENTS.md and what goes in a docs/<reference> file, stated as a decision an agent can apply without asking.
 - The policy applied to at least one real case — the heavy-work-takes-turns placement — with the outcome recorded.
 - The policy itself lands in whichever document the policy decides is right for it (its own dogfood test).
+- The policy also answers `AGENTS.md`'s identity one level up: router (for skills, scripts, conventions — pointers) vs direct instructor (session-level instructions). Author flag 2026-12-24: it is not clear agents actually apply the boundary across project functions, so the policy names at least one observable way to validate or measure the boundary's use over time — under ROADMAP.md's surface-and-override contract (determinant functions surface findings to the author; never silently enforce).
 
 Constraints:
 
@@ -30,6 +31,7 @@ Decision record: none yet — the boundary itself is this task's open question.
 - [ ] #1 A written policy states the boundary: what belongs directly in AGENTS.md vs docs/<reference>
 - [ ] #2 The policy is applied to at least one real case (the heavy-work-takes-turns placement) and the outcome recorded
 - [ ] #3 The rule lands in the doc the policy itself selects for it
+- [ ] #4 The policy states the router-vs-direct-instructor boundary and names at least one observable way to validate, over time, whether agents honor it
 <!-- AC:END -->
 
 ## Implementation Notes

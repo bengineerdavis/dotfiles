@@ -4,6 +4,7 @@ title: Revisit the roborev-review skill's --wait default — a blocking wait tha
   its shell
 status: To Do
 created_date: 2026-11-07 21:23
+updated_date: 2026-12-27 00:53
 ---
 
 ## Description
@@ -19,9 +20,8 @@ Author ruling 2026-11-07: keep the roborev-review skill's --wait default AS IS f
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+2026-12-26 recurrence: during the DOT-424 push attempts, the pre-push gate blocked silently in roborev job wait (no output, 110s/300s timeouts) and repeated pushes enqueued duplicate whole-branch review jobs (1315/1317/1318/1319). The push-gate side is tracked in DOT-505; this task remains the roborev-review skill --wait scope.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->

@@ -1,0 +1,32 @@
+---
+- name: Remove topical twice, proving the probe-gated teardown
+  hosts: all
+  gather_facts: true
+  become: false
+  tasks:
+    - name: Remove the topic
+      ansible.builtin.include_role:
+        name: apps/topical
+        tasks_from: remove
+
+    - name: Remove again — idempotence
+      ansible.builtin.include_role:
+        name: apps/topical
+        tasks_from: remove
+
+    - name: List installed uv tools after both removals
+      ansible.builtin.command:
+        argv: [uv, tool, list]
+      register: topical_uv_tools_after
+      changed_when: false
+
+    - name: Check the shim was removed
+      ansible.builtin.stat:
+        path: "{{ ansible_facts['env']['HOME'] }}/.local/bin/topical"
+      register: topical_shim_after
+
+    - name: Assert the tool and its shim are gone
+      ansible.builtin.assert:
+        that:
+          - topical_uv_tools_after.stdout is not search("^topical v", multiline=True)
+          - not topical_shim_after.stat.exists

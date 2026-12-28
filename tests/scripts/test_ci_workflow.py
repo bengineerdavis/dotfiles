@@ -56,12 +56,49 @@ def test_workflow_dispatch_is_an_entry_point_for_the_branch_sync():
         "the branch sync dispatches this workflow after updating a PR head; "
         "without workflow_dispatch it cannot"
     )
-    assert "base" in (dispatch.get("inputs") or {}), (
+    base_input = (dispatch.get("inputs") or {}).get("base")
+    assert base_input is not None, (
         "a dispatched run has no pull_request payload to read the base SHA from"
+    )
+    assert base_input.get("required") is True, (
+        "a dispatch without base would diff against an empty commit and fail"
     )
     runs = _runs(workflow["jobs"]["tests"])
     assert runs.count("inputs.base") == 2, (
         "both changed-file lint steps must diff against inputs.base"
+    )
+
+
+def test_dispatched_runs_report_a_commit_status():
+    """Dispatched checks are not PR-eligible; a commit status is.
+
+    GitHub excludes workflow_dispatch job checks from a PR's checks
+    section and required-status evaluation even on the head SHA. The
+    dispatched run reports the result as a commit status on that SHA.
+    """
+    job = _workflow()["jobs"]["tests"]
+    assert job["permissions"].get("statuses") == "write", (
+        "posting a commit status needs statuses: write"
+    )
+    status_steps = [s for s in job["steps"] if "statuses/" in s.get("run", "")]
+    assert len(status_steps) == 2, (
+        "report a pending status before the run and the result at the end"
+    )
+    for step in status_steps:
+        condition = step.get("if", "")
+        assert "workflow_dispatch" in condition, (
+            "only a dispatched run needs the commit status; push/pull_request "
+            "checks are already PR-eligible"
+        )
+    assert any("job.status" in step.get("run", "") for step in status_steps), (
+        "the final status must report the job outcome"
+    )
+    runs = _runs(job)
+    assert runs.count("context=branch-sync/tests") == 2, (
+        "pending and result must share one required context name"
+    )
+    assert "statuses/${{ github.sha }}" in runs, (
+        "the status must be posted on the dispatched head SHA"
     )
 
 

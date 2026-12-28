@@ -18,6 +18,54 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #252 — 2026-12-28
+
+### Fixed
+
+- The quarantine test harness's identity matcher only accepted classic age keys (`AGE-SECRET-KEY-1...`). age 1.4's post-quantum format (`AGE-SECRET-KEY-PQ-1...`) matched nothing, so every test in the quarantine suite errored on machines running it. Both formats are now accepted.
+
+## PR #223 — 2026-12-27
+
+### Fixed
+
+- The branch sync's dispatched Tests runs now report a commit status
+  (`branch-sync/tests`) on the head SHA. GitHub excludes `workflow_dispatch`
+  job checks from a pull request's checks section and required-status
+  evaluation, so the previous dispatch reached no PR-visible result; requiring
+  `branch-sync/tests` in branch protection gates a merge on the updated head.
+  The sync also re-dispatches an up-to-date head that has no executed Tests
+  run, so a failed dispatch or a late update is retried, and a manual dispatch
+  now requires the `base` input.
+
+## PR #247 — 2026-12-27
+
+### Added
+
+- prek `main-commit-guard` hook: on main, an agent session (marker env
+  vars `OPENCODE`, `AI_AGENT`, `AGENT`, `CLAUDECODE`, `CLAUDE_CODE`) is
+  blocked from committing unless every staged path is covered by
+  `.main-commit-allowlist` (gitignore-style carve-outs for tools and
+  programs such as backlog) or the human set `MAIN_COMMIT_APPROVED=1`
+  for that one command. Merge commits pass — work lands by merge. Human
+  shells pass. The failure message leads with the worktree route.
+
+## PR #229 — 2026-12-23
+
+### Added
+
+- prek roborev gates: `roborev-commit-review` at pre-commit runs
+  `roborev review --dirty --wait --reasoning low --min-severity high` (cheap,
+  fails only on high/critical findings, skips clean trees); at pre-push
+  `roborev-branch-review` runs `roborev review --branch --wait --reasoning
+  high --min-severity medium` after roborev-flush (whole branch, before a PR).
+  Both skip a host without roborev; the branch hook skips main and detached
+  HEAD.
+
+### Changed
+
+- `.roborev.toml` `review_reasoning` is now `low`, so automatic post-commit
+  reviews stay cheap; the pre-push hook overrides with high reasoning.
+
 ## PR #242 — 2026-12-21
 
 ### Fixed

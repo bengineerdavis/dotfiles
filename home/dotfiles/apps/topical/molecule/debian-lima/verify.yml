@@ -1,0 +1,42 @@
+---
+- name: Verify topical in the Debian guest
+  hosts: all
+  gather_facts: true
+  become: false
+  tasks:
+    - name: Assert a real Debian QEMU guest
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == "Debian"
+          - ansible_facts.distribution_major_version == "12"
+
+    - name: List installed uv tools
+      ansible.builtin.command:
+        argv: [uv, tool, list]
+      register: topical_uv_tools_verify
+      changed_when: false
+
+    - name: Assert topical is installed via uv
+      ansible.builtin.assert:
+        that:
+          - topical_uv_tools_verify.stdout is search("^topical v", multiline=True)
+
+    - name: Check the installed shim runs
+      # uv installs tool shims at ~/.local/bin, which is not on the
+      # non-login PATH Ansible commands use (see prepare.yml).
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_facts['env']['HOME'] }}/.local/bin/topical"
+          - --help
+      register: topical_shim_help
+      changed_when: false
+      failed_when: false
+
+    - name: Assert the shim at least starts
+      ansible.builtin.assert:
+        that:
+          - topical_shim_help.rc == 0
+        success_msg: topical installs and its CLI runs
+        fail_msg: >-
+          topical's shim exited {{ topical_shim_help.rc }} — installed but
+          not runnable; the install spec's entry point may be wrong

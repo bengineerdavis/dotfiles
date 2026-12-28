@@ -168,7 +168,6 @@ machine where the cause is fixed. Measured 2026-11:
   zsh.
 - `pii_redactor` tests when a stale deployed `~/bin/pii-redactor` shadows repo
   source — fix with `chezmoi apply ~/bin/pii-redactor`.
-- the `tests/guards` antigravity check (DOT-401).
 
 Keep the local loop cheap without adding `--ignore`: DOT-73 fixed the old
 clipped and restart_stale failures, and ignoring a directory would hide a real
