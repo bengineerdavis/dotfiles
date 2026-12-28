@@ -96,6 +96,6 @@ to_status: inprogress
 metadata:
   lease_ttl_seconds: '3600'
 ```
-Maintainer-approved gate fix (CI-first ordering, 2026-12-27): implementation committed on branch dot-518-ci-galaxy-free (9f2e850d), push in flight. Orchestrator resolves questions; maintainer merges after green CI. Claim push-pending — main's push is gated behind this very fix; the claim line rides the next main push.
+Maintainer-approved gate fix (CI-first ordering, 2026-12-27): implementation committed on branch dot-518-ci-galaxy-free (9f2e850d), push in flight. Orchestrator resolves questions; maintainer merges after green CI. Claim push-pending on bdavis@pop-os: the claim is committed locally at 2176ca9 and awaits an author push once the CI fix unblocks main — the claim line rides the next main push.
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
