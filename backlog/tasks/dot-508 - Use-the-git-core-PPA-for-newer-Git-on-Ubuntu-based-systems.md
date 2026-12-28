@@ -93,12 +93,16 @@ implementer to answer — fix, comment, close — before any PR:
   python3-debian, which neither this topic nor apps/apt installs on a minimal
   supported host
 
-Branch tip 26e4ec885 (2026-12-27 19:43 PST) already carries commits naming
-both areas — "deb822 python-debian dependency and noble-era legacy glob" and
-"pin a stable locale on the apt-cache policy probe" — so the fixes are
-in flight; the implementer verifies them against the findings, then answers
-and closes the reviews. The lease (bdavis@pop-os, claimed 2026-12-27 16:16Z,
-expired 2026-12-27 17:16Z) is stale; re-claim before resuming work.
+Branch tip 26e4ec885 (2026-12-27 19:43 PST) carries the review 1679 fixes —
+"deb822 python-debian dependency and noble-era legacy glob" — and c9a17836f
+pins the stable locale for the apt-cache policy probe (review 1576). Review
+1569's High finding is NOT yet addressed by any named commit: at 26e4ec885,
+prerequisites.yaml still refreshes the apt cache before retiring the legacy
+source, the exact unsafe ordering 1569 reports. The implementer verifies the
+landed 1679/locale work against its findings, implements the 1569 transition
+fix, then answers and closes all three reviews. The lease (bdavis@pop-os,
+claimed 2026-12-27 16:16Z, expired 2026-12-27 17:16Z) is stale; re-claim
+before resuming work.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
