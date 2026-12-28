@@ -1,7 +1,6 @@
 ---
 id: DOT-531
-title: venv ansible-core (test-vm group) breaks under Python 3.15 and shadows the
-  working mise ansible
+title: venv ansible-core (test-vm group) breaks under Python 3.15 and shadows the working mise ansible
 status: To Do
 created_date: 2026-12-28 20:58
 ---
@@ -9,6 +8,7 @@ created_date: 2026-12-28 20:58
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 ansible-core==2.21.5 (the opt-in `test-vm` dependency group) does not run
 under Python 3.15: `ansible-playbook --version` dies with
 `AttributeError: module 'dataclasses' has no attribute '_is_type'`. When the
@@ -28,10 +28,12 @@ Ship:
 
 - a resolution that keeps molecule/test-vm usable AND keeps bare
   `ansible-playbook` resolution working for the ansible-subprocess suites —
-  options: bump the ansible-core pin to a 3.15-compatible release, move the
-  test-vm group to its own tox/uv environment, or have the suites probe
-  `--version` before choosing an ansible-playbook (the apps/orca test files
-  already carry a working `_find_ansible()` pattern)
+  options: bump the ansible-core pin to a 3.15-compatible release, or move
+  the test-vm group to its own tox/uv environment; the suites'
+  `_find_ansible()` probing (the apps/orca pattern) is at most a temporary
+  or supplementary workaround alongside one of those fixes, never the
+  standalone resolution, because a broken venv ansible-core must not merely
+  be skirted
 
 Constraints:
 
@@ -44,13 +46,17 @@ Constraints:
 Decision record: author ruling referenced in AGENTS.md § Cross-session
 hazards — a tool that turns out broken is surfaced and queued rather than
 routed around silently.
+
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
-- [ ] #1 after the fix, `uv run --frozen --with pytest-xdist pytest tests topics -q -n auto --dist worksteal` is green (baseline-list failures only) even right after `uv sync --frozen --group test-vm`
+
+- [ ] #1 after the fix, `uv run --frozen --with pytest-xdist pytest tests tools -q -n auto --dist worksteal` is green (baseline-list failures only) even right after `uv sync --frozen --group test-vm`
 - [ ] #2 `.venv/bin/ansible-playbook --version` exits 0 on the venv's Python, or .venv/bin no longer contains an ansible-playbook at all
-- [ ] #3 `tests/topics/test_dotagents_sources.py -k ansible-playbook` passes
+- [ ] #3 `uv run --frozen pytest tests/topics/test_dotagents_sources.py -k ansible-playbook` passes
+
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -66,5 +72,7 @@ routed around silently.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
