@@ -39,7 +39,7 @@ Related: DOT-424 (topical reference), DOT-320, DOT-513 (neighbouring venv/ansibl
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A pytest contract scans every upgrade.yaml and rejects an unguarded mutating command and a stdout-only changed_when expression
-- [ ] #2 uv, clamav, visual-studio-code, gita, deb-get and mise upgrade tasks have presence probes and guards; changed_when checks combined stdout+stderr where applicable
+- [ ] #2 uv, clamav, visual-studio-code, gita, deb-get, mise, and apps/chrome's build task have presence probes and guards — chrome's npm probe preserving its existing OS/build-flag/checkout conditions; changed_when checks combined stdout+stderr where applicable
 - [ ] #3 ansible-lint and targeted tests pass, and the contract was seen to fail against broken copies with mutation evidence in the commit
 <!-- AC:END -->
 
