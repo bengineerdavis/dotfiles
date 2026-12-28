@@ -80,7 +80,25 @@ rejected as deprecated.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Routed to the original implementer per the maintainer's ruling, 2026-12-28.
 
+Two open failing reviews hold the branch's findings and stay open for the
+implementer to answer — fix, comment, close — before any PR:
+
+- roborev 1569 (High): the apt cache refresh runs while the legacy .list and
+  the new deb822 entry disagree on Signed-By for the same URI/suite; APT
+  rejects the conflict, so provisioning fails on a pre-managed Ubuntu/Pop!_OS
+  host before the legacy source is retired
+- roborev 1679 (Medium): deb822_repository on the pinned ansible-core needs
+  python3-debian, which neither this topic nor apps/apt installs on a minimal
+  supported host
+
+Branch tip 26e4ec885 (2026-12-27 19:43 PST) already carries commits naming
+both areas — "deb822 python-debian dependency and noble-era legacy glob" and
+"pin a stable locale on the apt-cache policy probe" — so the fixes are
+in flight; the implementer verifies them against the findings, then answers
+and closes the reviews. The lease (bdavis@pop-os, claimed 2026-12-27 16:16Z,
+expired 2026-12-27 17:16Z) is stale; re-claim before resuming work.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
