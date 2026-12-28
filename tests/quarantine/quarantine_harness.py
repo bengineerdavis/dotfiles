@@ -14,4 +14,6 @@ from payload_seam import PAYLOAD_ROOT
 
 SCRIPT = PAYLOAD_ROOT / "bin" / "executable_quarantine"
 
-SECRET_RE = re.compile(r"AGE-SECRET-KEY-1[A-Z0-9]+")
+SECRET_RE = re.compile(r"AGE-SECRET-KEY-(?:PQ-)?1[A-Z0-9]+")
+# age v1.4.0 generates post-quantum identities of the form
+# AGE-SECRET-KEY-PQ-1... (measured 2026-12-27); the classic form has no PQ- tag.

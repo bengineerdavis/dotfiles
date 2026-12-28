@@ -1,8 +1,9 @@
 ---
 id: DOT-490
 title: Block direct commits to main except allowlisted paths and human overrides
-status: To Do
+status: Done
 created_date: 2026-12-21 15:34
+updated_date: 2026-12-27 21:43
 ---
 
 ## Description
@@ -29,10 +30,10 @@ Agreed with the maintainer 2026-12-21: build the main-commit guard now, with an 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A commit on main with non-allowlisted staged paths fails the hook and names the paths plus the override routes (mutation-verified)
-- [ ] #2 A merge commit on main passes (MERGE_HEAD present)
-- [ ] #3 Staged paths matching an allowlist pattern pass
-- [ ] #4 uv run pytest tests/check_main_commit -q is green
+- [x] #1 A commit on main with non-allowlisted staged paths fails the hook and names the paths plus the override routes (mutation-verified)
+- [x] #2 A merge commit on main passes (MERGE_HEAD present)
+- [x] #3 Staged paths matching an allowlist pattern pass
+- [x] #4 uv run pytest tests/check_main_commit -q is green
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -55,9 +56,9 @@ Cut into a follow-up after the first PR lands.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Landed by PR #247, merged 2026-12-27T01:31Z as c8221ac06 (verified ancestor of origin/main 2026-12-27). Review loop: ~22 roborev jobs answered and closed; ten real fixes each with a regression test seen failing first; independent judge (job 1475) added the macOS/APFS raw-byte path finding. AC #4 re-verified on this machine 2026-12-27: uv run --frozen pytest tests/check_main_commit -q -> 43 passed. Completion recorded by a pickup session per the eager-panda II state capture (keyword DOT410-SEMANTIC-CLOSEOUT-RETRO) after its owning session compacted; AC #1-#3 mutation evidence is the PR's review-loop record, not re-derived here. Follow-up knobs (configurable marker list/allowlist/approval var, message reorientation) were cut into a follow-up per Implementation Notes.
+Follow-up: DOT-512 carries the deferred knobs and block-message reorientation (review 1572).
 <!-- SECTION:FINAL_SUMMARY:END -->
-
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
