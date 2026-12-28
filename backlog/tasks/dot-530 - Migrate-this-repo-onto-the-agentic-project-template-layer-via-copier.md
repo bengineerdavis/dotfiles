@@ -8,6 +8,7 @@ created_date: 2026-12-28 19:42
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 ROADMAP.md § Migrating this repo onto the project templates warns that ancillary fixes here risk colliding with a restamp that was never scheduled. The agentic-project-template layer now exists, is copier-based, and carries the task and orchestration conventions this repo already runs on; backlog-md-py-demo (prepped 2026-12-28, its TASK-3) is the worked example at demo scale. The migration has never been scheduled as a task with a done-condition.
 
 Ship:
@@ -26,17 +27,21 @@ Constraints:
 - agentic-project-template's queue was 26 ahead and 71 behind on 2026-12-28 — its tree must be reconciled before its task is queued
 
 Agreed with the maintainer 2026-12-28: prep the demo first, then task this migration; the APT-side task follows that repo's reconciliation.
+
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [ ] #1 the reconciliation inventory covers every root governance file and docs/ file that the layer also stamps, each marked keep-ours, adopt-theirs, or conflict
 - [ ] #2 the stamp ran and git diff main...HEAD touches only layer-owned paths, with no chezmoi payload changes
-- [ ] #3 czd (or chezmoi status with the builtin diff) from the migrated branch shows no unintended drift
+- [ ] #3 from the migrated worktree, `chezmoi -S "$PWD" diff --use-builtin-diff` shows no unintended payload drift (czd reads the shared checkout, so it cannot verify a worktree branch; plain `chezmoi status` prints status entries, not a unified diff, and is not an equivalent fallback)
 - [ ] #4 uv run --frozen pytest tests tools -q matches the known-failures baseline in AGENTS.md
 - [ ] #5 skillet validate . exits 0
 - [ ] #6 the ROADMAP migration line is retired or points at this task
 - [ ] #7 the APT task id is recorded in this task's implementation notes
+
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -52,5 +57,7 @@ Agreed with the maintainer 2026-12-28: prep the demo first, then task this migra
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
