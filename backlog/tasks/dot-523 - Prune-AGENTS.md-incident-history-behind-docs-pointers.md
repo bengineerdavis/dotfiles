@@ -6,6 +6,8 @@ created_date: 2026-12-28 00:47
 labels:
 - docs
 priority: medium
+dependencies:
+- DOT-463
 ---
 
 ## Description
