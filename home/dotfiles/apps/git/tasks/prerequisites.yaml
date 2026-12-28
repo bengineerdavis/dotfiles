@@ -2,6 +2,550 @@
 # Install during prerequisites so consumers see a provided `git` capability.
 # Homebrew and apt upgrade all managed packages in their own upgrade phases.
 
+# ── git-core PPA on the Ubuntu family ─────────────────────────────────────────
+# Ubuntu-based machines carry a dated distro git (jammy: 2.34.x); the
+# git-core PPA publishes the most current stable git for Ubuntu releases
+# (verified 2026-12-27: 2.56.1 for jammy, from the Launchpad PPA page).
+# Mechanism decision 2026-12-27 (author): deb822_repository with a
+# topic-owned keyring — the add-apt-repository route is deprecated
+# (apt-key(8)) and leaves its key in the shared trust store, which teardown
+# cannot remove cleanly. The key lands in /etc/apt/keyrings/ per the same
+# man page's recommendation, referenced via Signed-By.
+#
+# Guard: a positive allow-list of distributions whose release codename IS an
+# Ubuntu suite (the docker_ubuntu_family values). Debian proper keeps the
+# distro git; Debian-family derivatives with non-Ubuntu codenames (Linux
+# Mint) are declined, because the PPA serves no such suite and apt update
+# would 404.
+
+- name: "Prerequisites: ensure the apt keyrings dir"
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: check whether the binary key already exists"
+  ansible.builtin.stat:
+    path: "{{ git_ppa_keyring }}"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_gpg_present
+
+- name: "Prerequisites: check whether the desired armoured key is downloaded"
+  ansible.builtin.stat:
+    path: "/etc/apt/keyrings/git-core-ppa-{{ git_ppa_fingerprint }}.asc"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_asc_present
+
+- name: "Prerequisites: download the PPA's armoured signing key"
+  # keyserver.ubuntu.com serves the armoured key for the fingerprint
+  # measured from Launchpad (vars comment). Same armoured-download shape as
+  # apps/docker's key. The destination carries the fingerprint: get_url
+  # never re-fetches an existing dest (force defaults false), so a key
+  # rotation — a fingerprint bump — must land in a NEW file or the stale
+  # download would be dearmoured forever (roborev job 1722). A changed
+  # fingerprint therefore downloads fresh; the old .asc lingers unread
+  # until teardown removes it.
+  #
+  # Gated on BOTH desired artifacts being absent: get_url with force=false
+  # still makes a conditional HTTP request when the destination exists
+  # (probed against the pinned module, roborev job 1743), so an
+  # unconditional task aborts a fully converged host's provisioning during
+  # a keyserver outage even though its keyring is valid and the file is
+  # local. The keyring half matters because teardown keeps a retained
+  # PPA-built git's keyring while sweeping its .asc — the next
+  # provisioning run must use the valid local keyring, not re-fetch
+  # (roborev job 1754). The rotation case (an .asc present, the keyring
+  # absent) is the dearmour guard's job below, not the fetch's.
+  ansible.builtin.get_url:
+    url: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{{ git_ppa_fingerprint }}"
+    dest: "/etc/apt/keyrings/git-core-ppa-{{ git_ppa_fingerprint }}.asc"
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - not git_ppa_asc_present.stat.exists
+    - not git_ppa_gpg_present.stat.exists
+  register: git_ppa_key_download
+
+- name: "Prerequisites: check gpg is available"
+  # gpg comes from the apt topic's prerequisites (gnupg), which runs first in
+  # the pkg-manager tier. A scoped `run-role.sh git` has no such guarantee, so
+  # preflight it and fail with the fix named (apps/docker pattern).
+  ansible.builtin.stat:
+    path: /usr/bin/gpg
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_gpg_bin
+
+- name: "Prerequisites: fail with the fix if gpg is missing"
+  # Only fail when the dearmour command would actually run: a converged host
+  # with the key present and an unchanged download skips dearmour, so a
+  # missing gpg there is not a problem and must not fail the role.
+  ansible.builtin.fail:
+    msg: >-
+      The PPA key's dearmour needs gpg, which the apt topic installs
+      (gnupg). Run the apt topic first, or `sudo apt-get install -y gnupg`.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - not git_ppa_gpg_bin.stat.exists
+    - git_ppa_key_download is changed or not git_ppa_gpg_present.stat.exists
+
+- name: "Prerequisites: dearmour the signing key to a binary .gpg"
+  # Dearmour into a temp file, then move it over the keyring only on success:
+  # gpg truncates its --output before parsing, so a bad armoured input (e.g.
+  # an HTML error served with HTTP 200) would zero an existing good key. The
+  # temp file keeps the live key intact on failure (apps/docker pattern).
+  # The failure itself is soft (ignore_errors: true) so the recovery below
+  # can run: get_url caches the keyserver's response, and a bad body would
+  # otherwise sit in the .asc forever — the download skips (dest exists)
+  # and every later run re-attempts dearmouring the same bad bytes
+  # (roborev job 1708). ignore_errors — NOT failed_when: false, which
+  # ERASES register.failed even on a non-zero exit (probed on the
+  # installed core: rc=1, failed=False), so the recovery guards would
+  # never fire; ignore_errors preserves failed=True and continues the
+  # play.
+  ansible.builtin.command:
+    cmd: "gpg --dearmor --yes --output {{ git_ppa_keyring }}.tmp /etc/apt/keyrings/git-core-ppa-{{ git_ppa_fingerprint }}.asc"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_key_download is changed or not git_ppa_gpg_present.stat.exists
+  changed_when: git_ppa_key_download is changed or not git_ppa_gpg_present.stat.exists
+  ignore_errors: true
+  register: git_ppa_dearmour
+
+- name: "Prerequisites: move the dearmoured key into place"
+  ansible.builtin.command:
+    cmd: "mv {{ git_ppa_keyring }}.tmp {{ git_ppa_keyring }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_key_download is changed or not git_ppa_gpg_present.stat.exists
+    - git_ppa_dearmour is not failed
+
+- name: "Prerequisites: remove an undearmourable key download"
+  # A keyserver error page served with HTTP 200 is cached by get_url as the
+  # .asc; deleting it here lets the next run fetch fresh — recovery needs no
+  # manual file deletion (roborev job 1708).
+  ansible.builtin.file:
+    path: "/etc/apt/keyrings/git-core-ppa-{{ git_ppa_fingerprint }}.asc"
+    state: absent
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_dearmour is failed
+
+- name: "Prerequisites: fail with the recovery named if the dearmour failed"
+  ansible.builtin.fail:
+    msg: >-
+      The downloaded PPA key could not be dearmoured — the keyserver may
+      have served an error page with HTTP 200, which get_url cached. The
+      invalid download was removed; re-run provisioning to fetch it fresh.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_dearmour is failed
+
+- name: "Prerequisites: re-check the binary key exists"
+  ansible.builtin.stat:
+    path: "{{ git_ppa_keyring }}"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_gpg_after
+
+- name: "Prerequisites: enforce 0644 on the binary key"
+  # gpg may create the keyring with a restrictive become umask (0600), which
+  # apt's unprivileged _apt reader cannot open — NO_PUBKEY persists despite a
+  # successful dearmour (apps/docker, measured 2026-11-08).
+  ansible.builtin.file:
+    path: "{{ git_ppa_keyring }}"
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_gpg_after.stat.exists
+
+- name: "Prerequisites: restore legacy sources an interrupted run left renamed"
+  # A run killed between the set-aside and the restore leaves the legacy
+  # sources named .retiring — invisible to apt AND to the legacy find
+  # below. Recover them first, so this run migrates from the true
+  # pre-migration state instead of stranding the machine with no active
+  # PPA source (roborev jobs 1726 and 1729).
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d
+    patterns: "git-core-ubuntu-ppa-*.retiring"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_retiring
+
+- name: "Prerequisites: restore the interrupted run's renamed sources"
+  ansible.builtin.command:
+    argv:
+      - "mv"
+      - "{{ git_ppa_retired.path }}"
+      - "{{ git_ppa_retired.path | regex_replace('\\.retiring$', '') }}"
+  become: true
+  loop: "{{ git_ppa_retiring.files }}"
+  loop_control:
+    loop_var: git_ppa_retired
+    label: "{{ git_ppa_retired.path }}"
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: find the manual add-apt-repository era sources"
+  # Pre-managed hosts carry the PPA as a hand-made one-line .list (measured
+  # on this machine 2026-12-27: git-core-ubuntu-ppa-jammy.list, added
+  # manually 2026-11-19); on Ubuntu 24.04+ add-apt-repository writes a
+  # deb822-style git-core-ubuntu-ppa-<suite>.sources with an inline
+  # Signed-By key instead (roborev job 1679) — the glob covers both.
+  #
+  # Found BEFORE the managed source is added, because the combination is a
+  # hard apt error, not the duplicate-source warning apps/docker's retire
+  # pattern assumed: apt rejects the same repo defined with differing
+  # Signed-By values ("Conflicting values set for option Signed-By",
+  # measured 2026-12-28 against the real legacy file — roborev job 1722).
+  # The legacy files are set aside below before the managed source exists,
+  # restored if the managed setup fails, and deleted only after the cache
+  # refresh proves the managed source works — a failed migration leaves
+  # the machine exactly as it found it.
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d
+    patterns: "{{ git_ppa_legacy_source_glob }}"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_legacy_sources
+
+- name: "Prerequisites: check whether the managed source already exists"
+  # Snapshot taken BEFORE the migration touches anything: on a failed
+  # setup or refresh the rollback preserves a managed source that existed
+  # when this run started — UNLESS this run recovered .retiring residue,
+  # in which case that source is the interrupted migration's artifact and
+  # rolls back with everything else (the rollback's when decides; see
+  # there). A task result's changed flag cannot make any of these
+  # distinctions: a failed command-style result can carry changed=true
+  # (measured in the harness, roborev job 1724).
+  ansible.builtin.stat:
+    path: /etc/apt/sources.list.d/git-core-ppa.sources
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_managed_before
+
+- name: "Prerequisites: set the legacy sources aside for the managed setup"
+  # Renamed in place with a .retiring suffix: apt reads only *.list and
+  # *.sources from sources.list.d, so a renamed file is invisible to apt
+  # without leaving the directory — and the original content is one mv back
+  # if the managed setup fails.
+  ansible.builtin.command:
+    argv: ["mv", "{{ git_ppa_source.path }}", "{{ git_ppa_source.path }}.retiring"]
+  become: true
+  loop: "{{ git_ppa_legacy_sources.files }}"
+  loop_control:
+    loop_var: git_ppa_source
+    label: "{{ git_ppa_source.path }}"
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: snapshot the managed source's pre-run contents"
+  # A converged host's managed source can be REWRITTEN by this run (a key
+  # rotation or a distribution-release change): if the subsequent refresh
+  # then fails, the rollback must restore the prior WORKING contents, not
+  # keep the rewritten unusable ones (roborev job 1761). Soft-failed: an
+  # absent file (a first-time migration) simply has no prior contents.
+  ansible.builtin.slurp:
+    src: "{{ git_ppa_managed_source }}"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  failed_when: false
+  register: git_ppa_managed_snapshot
+
+- name: "Prerequisites: settle the managed source's prior contents"
+  ansible.builtin.set_fact:
+    git_ppa_managed_prior_contents: >-
+      {{ (git_ppa_managed_snapshot.content | default('') | b64decode)
+         if (git_ppa_managed_snapshot.content | default('') | length > 0)
+         else '' }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: add the git-core PPA as a managed deb822 source"
+  ansible.builtin.deb822_repository:
+    name: git-core-ppa
+    types: [deb]
+    uris: "{{ git_ppa_uri }}"
+    suites: ["{{ ansible_facts['distribution_release'] }}"]
+    components: [main]
+    signed_by: "{{ git_ppa_keyring }}"
+    # The module's parser needs the Python `debian` library, absent on a
+    # minimal supported host; the pinned module (2.21.5+,
+    # install_python_debian probe-verified via ansible-doc 2026-12-28)
+    # installs it on demand — without this the task fails before the PPA
+    # source exists (roborev job 1679). The failure is soft
+    # (ignore_errors preserves the state the rollback below reads): a
+    # failed setup must restore the set-aside legacy sources, not strand
+    # them renamed away (roborev job 1724).
+    install_python_debian: true
+    state: present
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  ignore_errors: true
+  register: git_ppa_repo
+
+- name: "Prerequisites: refresh the apt cache"
+  # Fresh cache before the adoption probe, so the PPA candidate is visible.
+  # Soft-failed (ignore_errors preserves the failure state the recovery
+  # below reads; failed_when would erase it — roborev job 1710's lesson):
+  # a failed refresh on a migration host must restore the legacy sources,
+  # not abort with apt broken and the legacy files renamed away.
+  ansible.builtin.apt:
+    update_cache: true
+    lock_timeout: "{{ apt_lock_timeout | default(300) }}"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  ignore_errors: true
+  register: git_ppa_refresh
+
+- name: "Prerequisites: remove the managed source a failed migration added"
+  # The managed source and the restored legacy sources together re-create
+  # the measured Signed-By conflict, so the rollback removes the managed
+  # file before the legacy files come back. Two states roll back: the
+  # managed file did not exist when this run started (this run created it
+  # — roborev job 1724), OR legacy sources were found and will be
+  # restored — in any of their shapes (live, or recovered from
+  # .retiring residue). Residue shapes the per-run flags missed (roborev
+  # jobs 1730 and 1732/1733: a run B that recovers residue but dies
+  # before the set-aside leaves run C with no residue and a "pre-
+  # existing" managed source), so the legacy find itself is the invariant:
+  # only a genuinely converged host — managed source present, no legacy
+  # sources anywhere — preserves it. Runs before the restore, so a
+  # mid-restore failure cannot leave the conflicting pair behind.
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/git-core-ppa.sources
+    state: absent
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - (git_ppa_legacy_sources.files | default([])) | length > 0
+      or not git_ppa_managed_before.stat.exists
+    - git_ppa_repo is failed or git_ppa_refresh is failed
+  register: git_ppa_rollback
+
+- name: "Prerequisites: restore the managed source's pre-run contents"
+  # The pre-existing managed source was REWRITTEN by this run's setup and
+  # the run then failed: put the prior working contents back, so the
+  # machine returns to the source it had before (roborev job 1761). The
+  # delete-rollback above handles sources this run CREATED; this handles
+  # sources it merely rewrote.
+  ansible.builtin.copy:
+    content: "{{ git_ppa_managed_prior_contents }}"
+    dest: "{{ git_ppa_managed_source }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_managed_prior_contents | length > 0
+    - git_ppa_repo is changed
+    - git_ppa_repo is failed or git_ppa_refresh is failed
+    # A host with legacy sources being restored keeps NO managed source
+    # beside them (the Signed-By conflict) — the restore above-deleted
+    # file stays gone; the contents restore is for a host whose managed
+    # source is its only source (roborev job 1761).
+    - (git_ppa_legacy_sources.files | default([])) | length == 0
+
+- name: "Prerequisites: restore the legacy sources after a failed migration"
+  # The managed setup or its refresh did not prove out: put the machine
+  # back exactly as it was found, then fail with the recovery named. The
+  # legacy files were renamed (not deleted), so the restore is a plain mv.
+  # An empty loop (a fresh host with no legacy files) iterates nothing and
+  # the named fail below still reports honestly.
+  ansible.builtin.command:
+    argv: ["mv", "{{ git_ppa_source.path }}.retiring", "{{ git_ppa_source.path }}"]
+  become: true
+  loop: "{{ git_ppa_legacy_sources.files }}"
+  loop_control:
+    loop_var: git_ppa_source
+    label: "{{ git_ppa_source.path }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_repo is failed or git_ppa_refresh is failed
+
+- name: "Prerequisites: fail with the recovery named after a failed migration"
+  # The wording describes the rule, not one run's shape: on a failed
+  # migration the managed source is rolled back whenever legacy sources
+  # are being migrated (an interrupted retry's managed artifact included)
+  # and preserved only on a converged host with no legacy sources — the
+  # message must be true in every path it reports (roborev job 1733).
+  ansible.builtin.fail:
+    msg: >-
+      The managed git-core PPA setup or its cache refresh failed. The
+      managed source was rolled back for this migration (including one
+      left by an interrupted earlier run); a managed source is preserved
+      only on a host with no legacy sources to migrate. Any legacy
+      sources set aside by this run were restored. Fix the failure and
+      re-run provisioning — the migration retries from the same state.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_repo is failed or git_ppa_refresh is failed
+
+- name: "Prerequisites: remove the set-aside legacy source files"
+  # The refresh succeeded, so the managed source is proven and the legacy
+  # files' retirement completes — they were renamed aside (not deleted) by
+  # the set-aside step, so this is the deletion that rename deferred. On a
+  # failed refresh this task is never reached: the named fail above stops
+  # the play first.
+  ansible.builtin.file:
+    path: "{{ git_ppa_source.path }}.retiring"
+    state: absent
+  become: true
+  loop: "{{ git_ppa_legacy_sources.files }}"
+  loop_control:
+    loop_var: git_ppa_source
+    label: "{{ git_ppa_source.path }}.retiring"
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: retire the legacy shared-trust-store key files"
+  # The manual era's key lives in /etc/apt/trusted.gpg.d/ (plus an empty
+  # `.gpg~` sibling, measured 2026-12-27). apt-key(8) is deprecated except
+  # for apt-key del in maintainer scripts; on modern apt these keys are
+  # plain files, so file removal is the clean path — taken only AFTER the
+  # managed keyring is in place and apt update succeeded, so a dearmour
+  # failure can never leave the machine with no trusted PPA key.
+  ansible.builtin.find:
+    paths: /etc/apt/trusted.gpg.d
+    patterns: "{{ git_ppa_legacy_key_glob }}"
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_legacy_keys
+
+- name: "Prerequisites: remove the retired legacy key files"
+  ansible.builtin.file:
+    path: "{{ git_ppa_legacy_key.path }}"
+    state: absent
+  become: true
+  loop: "{{ git_ppa_legacy_keys.files }}"
+  loop_control:
+    loop_var: git_ppa_legacy_key
+    label: "{{ git_ppa_legacy_key.path }}"
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+# ── One-shot adoption of the PPA candidate ────────────────────────────────────
+# Adding the repo alone does not move an installed git: the apt manager's
+# upgrade pass runs BEFORE this app-tier topic in one provisioning pass, and
+# only sweeps on later upgrade runs. Adoption is derived, not stored: while
+# the installed version differs from the candidate, the move retries on every
+# run (a first attempt that fails on an apt lock or network error is retried
+# next run); once installed matches candidate it self-skips, and upgrades
+# stay with apps/apt. No standing second upgrade path: TOPICS.md § Presence
+# vs currency bans state=latest as an install-pass habit; this is a gated,
+# upgrade-only action (only_upgrade cannot resurrect a removed git) that
+# fires only while the gap exists.
+
+- name: "Prerequisites: read the installed vs candidate git version"
+  ansible.builtin.command:
+    cmd: apt-cache policy git
+  # apt-cache policy localizes its labels ("Installé :", "Candidat :"); the
+  # parsing below matches the English ones, so the probe pins the locale —
+  # on a non-English host both regexes would otherwise return empty and
+  # adoption would silently skip forever (roborev job 1576).
+  environment:
+    LC_ALL: C
+    LANGUAGE: C
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+  register: git_ppa_policy
+
+- name: "Prerequisites: settle the adoption comparison"
+  # Single-backslash regexes: this is a folded block scalar, where YAML does
+  # NOT unescape backslashes — a doubled `\\S` reaches the regex engine
+  # literally and never matches (roborev job 1555, probed on ansible-core
+  # 2.21.5 and 2.22.1). regex_findall returns [] on no match; `first |
+  # default('')` makes the no-match result an explicit empty string, so a
+  # check-mode run (command probe skipped, no stdout) settles empty instead
+  # of erroring — and empty-vs-empty compares equal, so the adoption task
+  # skips, which is the honest result for a probe that never ran.
+  ansible.builtin.set_fact:
+    git_ppa_installed: >-
+      {{ git_ppa_policy.stdout | default('') | regex_findall('Installed: (\S+)') | first | default('') }}
+    git_ppa_candidate: >-
+      {{ git_ppa_policy.stdout | default('') | regex_findall('Candidate: (\S+)') | first | default('') }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: settle adoption eligibility"
+  # Adoption is the initial distro-to-PPA move only: the installed build
+  # must exist, must not be the "(none)" placeholder, and must not itself
+  # be a PPA build. Once git is ON the PPA build, a newer PPA release
+  # recreates an installed-vs-candidate gap but must NOT trigger this
+  # task — that currency belongs to apps/apt's upgrade pass (roborev job
+  # 1555, medium). The PPA's version convention carries the `ppa` tag
+  # (measured 2026-12-27 on the Launchpad page: 1:2.56.1-0ppa1~ubuntu22.04.1).
+  # A second task, because a set_fact's args all resolve BEFORE any of its
+  # own values are assigned — eligibility reads the two facts above.
+  ansible.builtin.set_fact:
+    git_ppa_adoption_eligible: >-
+      {{ (git_ppa_installed | length > 0)
+         and ('(none)' not in git_ppa_installed)
+         and ('ppa' not in git_ppa_installed) }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+- name: "Prerequisites: adopt the PPA candidate for an already-installed git"
+  ansible.builtin.apt:
+    name: git
+    state: latest
+    only_upgrade: true
+    lock_timeout: "{{ apt_lock_timeout | default(300) }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in git_ubuntu_family
+    - git_ppa_adoption_eligible
+    - git_ppa_installed != git_ppa_candidate
+  register: git_ppa_adopt
+
+- name: "Prerequisites: report the PPA adoption state"
+  ansible.builtin.debug:
+    msg: >-
+      [git-ppa] {{ git_ppa_uri }}/{{ ansible_facts['distribution_release'] }}
+      managed ({{ 'source added this run' if (git_ppa_repo | default({})) is changed else 'source already present' }}).
+      installed {{ git_ppa_installed | default('(unknown)') }},
+      candidate {{ git_ppa_candidate | default('(unknown)') }} —
+      {{ 'adoption moved git this run' if (git_ppa_adopt is defined and git_ppa_adopt is changed)
+         else 'already on the PPA build — upgrades follow apps/apt' if ('ppa' in (git_ppa_installed | default(''))
+               and (git_ppa_installed | default('') != git_ppa_candidate | default('')))
+         else 'git absent — the presence task installs the PPA candidate' if (git_ppa_installed | default('') in ['', '(none)'])
+         else 'no adoption move needed' }}
+  when: ansible_facts['os_family'] == 'Debian'
+        and ansible_facts['distribution'] in git_ubuntu_family
+
+# ── Package presence ──────────────────────────────────────────────────────────
 - name: "Prerequisites: install Git via Homebrew"
   community.general.homebrew:
     name: git
@@ -9,6 +553,8 @@
   when: ansible_facts['os_family'] == 'Darwin'
 
 - name: "Prerequisites: install Git via apt"
+  # Runs after the PPA block, so a fresh machine installs straight from the
+  # PPA candidate; the cache was refreshed above.
   ansible.builtin.apt:
     name: git
     state: present
