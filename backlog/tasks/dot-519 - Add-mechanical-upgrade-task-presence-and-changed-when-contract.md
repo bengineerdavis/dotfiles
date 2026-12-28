@@ -9,6 +9,11 @@ labels:
 priority: medium
 references:
 - backlog/tasks/dot-505 - Make-roborev-push-gates-announce-pending-waits-and-dedupe-review-jobs.md
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+  lease_expires_at: '2026-12-28T02:53:07.437043Z'
+  version: 1
 ---
 
 ## Description
@@ -53,3 +58,22 @@ Related: DOT-424 (topical reference), DOT-320, DOT-513 (neighbouring venv/ansibl
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-3008f7de5d7a4eb3bbf4199de5040097
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-28T00:53:07.437128Z'
+result: succeeded
+task_id: DOT-519
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+fix retro item 3: upgrade presence and changed_when contract
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
