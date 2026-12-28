@@ -3,9 +3,6 @@ id: DOT-510
 title: 'Quarantine harness: accept age 1.4 post-quantum identities'
 status: Done
 created_date: 2026-12-27 16:47
-orchestration:
-  status_key: todo
-  version: 4
 ---
 
 ## Description

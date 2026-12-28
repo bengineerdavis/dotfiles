@@ -3,10 +3,6 @@ id: DOT-508
 title: Use the git-core PPA for newer Git on Ubuntu-based systems
 status: Done
 created_date: 2026-12-27 16:13
-orchestration:
-  status_key: done
-  lease_expires_at: '2026-12-27T17:16:31.480265Z'
-  version: 1
 ---
 
 ## Description
