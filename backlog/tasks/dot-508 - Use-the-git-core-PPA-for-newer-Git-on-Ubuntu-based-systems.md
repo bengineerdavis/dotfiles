@@ -1,11 +1,10 @@
 ---
 id: DOT-508
 title: Use the git-core PPA for newer Git on Ubuntu-based systems
-status: To Do
+status: Done
 created_date: 2026-12-27 16:13
 orchestration:
-  status_key: inprogress
-  lease_owner: bdavis@pop-os (opencode)
+  status_key: done
   lease_expires_at: '2026-12-27T17:16:31.480265Z'
   version: 1
 ---
@@ -76,6 +75,22 @@ rejected as deprecated.
 - [ ] #4 the changed test was seen to fail against a deliberately broken copy; Mutation: and Failing-test: trailers are on the test commit (git interpret-trailers)
 - [ ] #5 a changelog.d fragment describes the behaviour for a CHANGELOG.md reader, not as a restated commit log
 <!-- AC:END -->
+
+## Final Summary
+
+Shipped as PR #256 (merge 8cac332fc; one squashed commit 339d3015b — the
+author directed squashing for a clean merge; the 20-cycle review history
+lives in the closed roborev jobs 1523-1762 and the PR body). The git topic
+now manages the git-core PPA on the Ubuntu family: a fingerprinted deb822
+source + topic-owned keyring; the legacy add-apt-repository era migrated
+around apt's measured Signed-By conflict with set-aside/restore semantics
+and interrupted-run residue recovery; a derived one-shot adoption
+(locale-pinned probe, non-PPA-build gate); retention-aware teardown (a
+retained PPA-built git keeps its live source and referenced keyring) with
+paired artifact sweeps. Verified: tests/topics/test_git_topic.py 43 passed
+(executable migration/key/teardown cases over hermetic fixtures, every
+guard mutation-proven), the whole tests/topics suite 256 passed, CI run
+52277639252 green on the PR head.
 
 ## Implementation Notes
 

@@ -1,7 +1,7 @@
 ---
 id: DOT-510
 title: 'Quarantine harness: accept age 1.4 post-quantum identities'
-status: To Do
+status: Done
 created_date: 2026-12-27 16:47
 orchestration:
   status_key: todo
@@ -31,6 +31,12 @@ Constraints:
 - [x] #2 The changed harness was seen failing before the fix (measured 2026-12-27: 15 fixture errors), with Mutation:/Failing-test: trailers on the fix commit verifiable via git interpret-trailers
 - [x] #3 A changelog.d fragment exists, written for a CHANGELOG.md reader
 <!-- AC:END -->
+
+## Final Summary
+
+Shipped as PR #252 (merge a365a7217; the subsession's single-commit branch
+backlog-DOT-510). The quarantine harness accepts both classic and age 1.4
+post-quantum identity stanzas, with the age boundary pinned by test.
 
 ## Implementation Notes
 
