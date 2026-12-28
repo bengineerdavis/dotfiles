@@ -3,6 +3,7 @@ id: DOT-513
 title: python-matrix hook leaves the default venv with an unusable ansible-core
 status: To Do
 created_date: 2026-12-27 21:43
+updated_date: 2026-12-28 00:51
 ---
 
 ## Description
@@ -50,9 +51,8 @@ Constraints:
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Cross-reference 2026-12-27 retro item 2: the fresh-worktree Python 3.15 / ansible-core 2.21.5 breakage is this task's scope; no duplicate task filed. Handoff evidence: .venv CPython 3.15.3 crashed .venv/bin/ansible-playbook with AttributeError dataclasses._is_type; host mise Ansible (Python 3.14) passed 3/3; DOT-456 matrix and DOT-371 context.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->

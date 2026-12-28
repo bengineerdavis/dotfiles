@@ -9,7 +9,7 @@ labels:
 priority: medium
 references:
 - backlog/tasks/dot-276 - Deploy-the-mise-global-config-as-a-chezmoi-managed-copy.md
-- backlog/tasks/dot-410 - Make-one-dotagents-version-own-the-state-the-topic-installs-and-the-guard-audits.md
+- backlog/completed/dot-410 - Make-one-dotagents-version-own-the-state-the-topic-installs-and-the-guard-audits.md
 ---
 
 ## Description

@@ -8,6 +8,11 @@ labels:
 priority: medium
 references:
 - https://github.com/bengineerdavis/dotfiles/pull/241
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+  lease_expires_at: '2026-12-28T02:52:43.839978Z'
+  version: 1
 ---
 
 ## Description
@@ -52,3 +57,22 @@ Related: DOT-304 (roborev-review --wait friction), DOT-482 (pre-push open-review
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-0e5d9709fa7b4684b5516dd03f94dfc8
+type: claim_task
+actor: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
+timestamp: '2026-12-28T00:52:43.840047Z'
+result: succeeded
+task_id: DOT-505
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+fix retro item 1: announce/bound waits and dedupe branch review jobs
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
