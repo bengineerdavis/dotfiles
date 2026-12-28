@@ -70,6 +70,14 @@ ANSIBLE_HOME — CI's condition) succeeds with zero galaxy.ansible.com
 contact. Consumers green unmodified (65 passed, 1 skip). Mutation
 trailers cite the two observed outage failures.
 
+Review 1616 F1 folded in: the herdr syntax-check test's galaxy reachability
+preflight and skip are removed — the Git-backed install needs no live
+service, so the gate runs unconditionally; live-proven passing during the
+2026-12-27 outage (galaxy 503, 1 passed in 12.3s). The ansible probe falls
+through to an isolated `uvx --from ansible-core` when the PATH ansible is
+present but broken (DOT-513's recorded venv defect), so the test no longer
+dies on a shadowing binary; the venv defect's own fix stays with DOT-513.
+
 Reconciled with DOT-507 (roborev 1613 F2): this change makes
 requirements.yml resolve from GitHub tags, so DOT-507's separately-marked
 online coverage verifies the pinned GitHub refs and the dependency closure
