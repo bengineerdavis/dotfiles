@@ -47,10 +47,10 @@ Constraints:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 every collection in requirements.yml installs via its pinned GitHub tag (type: git, version = the existing pin), tags verified by git ls-remote
-- [ ] #2 a local `ansible-galaxy collection install -r requirements.yml -p <tmp>` succeeds with no galaxy.ansible.com contact
-- [ ] #3 the CI step command in tests.yml is byte-identical and tests/scripts/test_ci_workflow.py passes unmodified
-- [ ] #4 changelog.d fragment in the Fixed category
+- [x] #1 every collection in requirements.yml installs via its pinned GitHub tag (type: git, version = the existing pin), tags verified by git ls-remote
+- [x] #2 a local `ansible-galaxy collection install -r requirements.yml -p <tmp>` succeeds with no galaxy.ansible.com contact
+- [x] #3 the CI step command in tests.yml is byte-identical and tests/scripts/test_ci_workflow.py passes unmodified
+- [x] #4 changelog.d fragment in the Fixed category
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -77,6 +77,11 @@ service, so the gate runs unconditionally; live-proven passing during the
 through to an isolated `uvx --from ansible-core` when the PATH ansible is
 present but broken (DOT-513's recorded venv defect), so the test no longer
 dies on a shadowing binary; the venv defect's own fix stays with DOT-513.
+
+Landed: PR #254 merged 2026-12-27 17:46 PST as 198bb2674, after the
+first genuinely green CI of the day (run 52203069074, workflow_dispatch
+on the PR head, base 999a3bece — galaxy-free by this change). The local
+branch dot-518-ci-galaxy-free is merged; its worktree is deletable.
 
 Reconciled with DOT-507 (roborev 1613 F2): this change makes
 requirements.yml resolve from GitHub tags, so DOT-507's separately-marked
