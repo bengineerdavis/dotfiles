@@ -17,7 +17,7 @@ Sequencing: DOT-503's short-term GitHub-tag fixture lands first as the immediate
 Ship:
 
 - A fixture guaranteed populated before the test starts, supplying the exact pinned collection versions without contacting galaxy (vendored exact-version collections or another locally available seeded artifact checked into/maintained by the repo), so the syntax-check coverage runs with an initially empty cache and network access denied.
-- The real galaxy install kept as separate, visibly-marked online coverage (llm_judge-style marker or a dedicated path) that verifies requirements.yml resolves live.
+- The real install kept as separate, visibly-marked online coverage that verifies the pinned references resolve live. Object amended 2026-12-27 (roborev 1613 F2, superseded by DOT-518's git transport): requirements.yml now carries GitHub-tag git sources, so the online check verifies the pinned GitHub refs and the dependency closure against the live remotes — the galaxy API is no longer in the resolve path. The architecture (offline fixture + marked online coverage + honest skip) is unchanged.
 - A reachability preflight that skips the online coverage with the HTTP status in the skip reason — never faking a pass — verified with a deterministic injected HTTP 503 response while preserving execution when the service is reachable.
 
 Constraints:
@@ -32,7 +32,7 @@ Diagnosed 2026-12-27: galaxy 503 reproduced via ansible-galaxy and an independen
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The syntax-check coverage runs with an initially empty cache and network access denied, using a fixture guaranteed populated before the test (vendored exact-version collections or locally available seeded artifact); the evidence names the network-denied probe
-- [ ] #2 The real galaxy install remains as separate, visibly-marked online coverage that verifies requirements.yml resolves against the live service
+- [ ] #2 The real install remains as separate, visibly-marked online coverage that verifies the pinned GitHub-tag sources resolve against the live remotes (object amended for DOT-518's git transport; originally the galaxy API)
 - [ ] #3 A deterministic test injects HTTP 503 into the reachability preflight and asserts the online coverage skips with `503` in the visible reason while the normal reachable path runs; the live outage remains supplementary evidence
 - [ ] #4 uv run pytest tests/herdr -q is green with galaxy down and the skip is visible in output
 <!-- AC:END -->

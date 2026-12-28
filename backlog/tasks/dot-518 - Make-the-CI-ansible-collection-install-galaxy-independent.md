@@ -62,7 +62,19 @@ Constraints:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented 2026-12-27 on branch `dot-518-ci-galaxy-free`, commit `9f2e850d`:
+requirements.yml entries carry git transport (verified tags), the dependency
+closure is pinned (library_inventory_filtering_v1@1.1.5 from its actual
+repo), and a clean-environment install (fresh collections path +
+ANSIBLE_HOME — CI's condition) succeeds with zero galaxy.ansible.com
+contact. Consumers green unmodified (65 passed, 1 skip). Mutation
+trailers cite the two observed outage failures.
 
+Reconciled with DOT-507 (roborev 1613 F2): this change makes
+requirements.yml resolve from GitHub tags, so DOT-507's separately-marked
+online coverage verifies the pinned GitHub refs and the dependency closure
+against the live remotes — the galaxy API is no longer in the resolve path.
+Recorded in both records; DOT-507's architecture is unchanged.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
