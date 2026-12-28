@@ -18,9 +18,9 @@ Why: The 2026-12-27 retro found an orphaned topical-mol QEMU VM from Dec 16 (6d1
 
 Ship:
 
-- Add an explicit report-only doctor mode (extend scripts/run-molecule.sh or add a sibling script) that scans all ~/.local/state/molecule/*/*/* state directories and matching temp Lima roots, reporting scenario, VM/process identity, age and size; include stale roborev mcp serve process counts/RSS (observed 7 growing to 9, ~303 MB) as a separate reported finding.
+- Add an explicit report-only doctor mode (extend scripts/run-molecule.sh or add a sibling script) that scans all Molecule state directories under the wrapper's resolved root, ${XDG_STATE_HOME:-$HOME/.local/state}/molecule/*/*/*, plus matching temp Lima roots, reporting scenario, VM/process identity, age and size; include stale roborev mcp serve process counts/RSS (observed 7 growing to 9, ~303 MB) as a separate reported finding.
 - Provide targeted, opt-in teardown actions for a named scenario's state with confirmation; never auto-reap and never touch another checkout's running work.
-- Add tests using fake state directories/processes proving discovery, report-only default, and targeted cleanup behavior; record mutation evidence in commit trailers.
+- Add tests using fake state directories/processes proving discovery, report-only default, and targeted cleanup behavior; one discovery case redirects XDG_STATE_HOME at a fake state directory so the non-default location is observable; record mutation evidence in commit trailers.
 
 Constraints:
 
@@ -28,7 +28,7 @@ Constraints:
 - Do not delete other sessions' state or live VMs; cross-check PID/owner before suggesting cleanup.
 - Report-only diagnostic; do not add a blocking hook or machine-local state to suite baselines.
 
-Related: DOT-303, DOT-309, DOT-323, DOT-325, DOT-506 (MCP lifecycle), DOT-520.
+Related: DOT-303, DOT-309, DOT-323, DOT-325, DOT-506, DOT-520.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
