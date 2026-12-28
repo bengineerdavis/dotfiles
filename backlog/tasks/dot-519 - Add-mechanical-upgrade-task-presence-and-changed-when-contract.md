@@ -28,7 +28,7 @@ Constraints:
 - Preserve failed_when tolerance for gita and clamav; no real provisioning, no host state changes.
 - Keep ansible-lint green and follow existing topical/herdr probe patterns; no new docs/AGENTS rule when a mechanical test suffices.
 
-Related: DOT-424 (topical reference), DOT-320, DOT-513 (neighbouring venv/ansible state), DOT-521.
+Related: DOT-424 (topical reference), DOT-320, DOT-513 (neighbouring venv/ansible state), DOT-522 (Molecule doctor follow-up).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
