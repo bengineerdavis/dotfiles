@@ -6,6 +6,11 @@ created_date: 2026-12-27 23:44
 labels:
 - bug
 - infrastructure
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-28T01:03:17.281616Z'
+  version: 1
 ---
 
 ## Description
@@ -57,9 +62,40 @@ Constraints:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented 2026-12-27 on branch `dot-518-ci-galaxy-free`, commit `9f2e850d`:
+requirements.yml entries carry git transport (verified tags), the dependency
+closure is pinned (library_inventory_filtering_v1@1.1.5 from its actual
+repo), and a clean-environment install (fresh collections path +
+ANSIBLE_HOME — CI's condition) succeeds with zero galaxy.ansible.com
+contact. Consumers green unmodified (65 passed, 1 skip). Mutation
+trailers cite the two observed outage failures.
 
+Reconciled with DOT-507 (roborev 1613 F2): this change makes
+requirements.yml resolve from GitHub tags, so DOT-507's separately-marked
+online coverage verifies the pinned GitHub refs and the dependency closure
+against the live remotes — the galaxy API is no longer in the resolve path.
+Recorded in both records; DOT-507's architecture is unchanged.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-972f82f70e61454fa4871f3cfe571494
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-28T00:03:17.281670Z'
+result: succeeded
+task_id: DOT-518
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Maintainer-approved gate fix (CI-first ordering, 2026-12-27): implementation committed on branch dot-518-ci-galaxy-free (9f2e850d), push in flight. Orchestrator resolves questions; maintainer merges after green CI. Claim push-pending on bdavis@pop-os: the claim is committed locally at 2176ca9 and awaits an author push once the CI fix unblocks main — the claim line rides the next main push.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
