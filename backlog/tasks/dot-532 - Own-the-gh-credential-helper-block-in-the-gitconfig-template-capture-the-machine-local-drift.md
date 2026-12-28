@@ -2,12 +2,15 @@
 id: DOT-532
 title: Own the gh credential-helper block in the gitconfig template (capture the machine-local
   drift)
-status: To Do
+status: In Progress
 created_date: 2026-12-28 23:35
 labels:
 - git
 - chezmoi
 priority: high
+assignee:
+- bdavis
+updated_date: 2026-12-28 23:54
 ---
 
 ## Description
@@ -41,9 +44,8 @@ Decision record: Author directed 2026-12-28: capture into the source template on
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Branch backlog-DOT-532 in .worktrees/backlog-DOT-532. Template block + tests committed (f387a883); PR next. The live ~/.gitconfig keeps its block until the author applies after merge (AC #3).
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
