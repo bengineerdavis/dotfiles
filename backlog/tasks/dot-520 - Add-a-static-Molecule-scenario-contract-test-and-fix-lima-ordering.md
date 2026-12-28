@@ -8,7 +8,7 @@ labels:
 - tests
 priority: medium
 references:
-- backlog/tasks/dot-424 - topical-guard-upgrade.yaml-against-an-uninstalled-tool.md
+- backlog/completed/dot-424 - topical-guard-upgrade.yaml-against-an-uninstalled-tool.md
 orchestration:
   status_key: inprogress
   lease_owner: ses_e3bf7bcb8ffe9yfbRbVgIpbVhB
