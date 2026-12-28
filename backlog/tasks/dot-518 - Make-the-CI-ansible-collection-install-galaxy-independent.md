@@ -6,6 +6,11 @@ created_date: 2026-12-27 23:44
 labels:
 - bug
 - infrastructure
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2026-12-28T01:03:17.281616Z'
+  version: 1
 ---
 
 ## Description
@@ -63,3 +68,22 @@ Constraints:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-972f82f70e61454fa4871f3cfe571494
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2026-12-28T00:03:17.281670Z'
+result: succeeded
+task_id: DOT-518
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Maintainer-approved gate fix (CI-first ordering, 2026-12-27): implementation committed on branch dot-518-ci-galaxy-free (9f2e850d), push in flight. Orchestrator resolves questions; maintainer merges after green CI. Claim push-pending — main's push is gated behind this very fix; the claim line rides the next main push.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
