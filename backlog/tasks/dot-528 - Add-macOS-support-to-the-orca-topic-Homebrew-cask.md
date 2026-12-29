@@ -3,6 +3,8 @@ id: DOT-528
 title: Add macOS support to the orca topic (Homebrew cask)
 status: To Do
 created_date: 2026-12-28 06:43
+dependencies:
+  - DOT-535
 ---
 
 ## Description
@@ -49,7 +51,7 @@ ticket rather than in the first topic change.
 - [ ] #1 on a checkout where `home/dotfiles/apps/orca` exists (the topic-orca branch has merged), `grep topic_os home/dotfiles/apps/orca/topic.yml` lists both `Darwin` and `Debian`
 - [ ] #2 a stubbed brew executable drives the Darwin path end-to-end: install records the cask and remove.yaml uninstalls it leaving no Orca remnants, while the Debian AppImage install and removal still pass on a Debian-family host — behavior proven, not syntax-checked
 - [ ] #3 the standalone playbook defines `homebrew_prefix` and `user_appdir` itself, and `ansible-playbook home/dotfiles/apps/orca/playbook.yaml --syntax-check` exits 0
-- [ ] #4 the Darwin install and removal paths appear in `apps/orca/tasks/`, the Linux AppImage tasks are unchanged apart from any `when:` guards the split needs, and the topic README plus a changelog.d fragment record the cask choice and the tap name
+- [ ] #4 the Darwin install and removal paths appear in `apps/orca/tasks/`, the Linux AppImage tasks are unchanged apart from any `when:` guards the split needs, the topic README and `home/dotfiles/apps/orca/CHANGELOG.md` record the cask choice and the tap name, and a root `changelog.d` fragment carries the repository-level entry — the two changelog destinations stay distinct
 - [ ] #5 the changed tests were seen to fail against a deliberately broken copy, with Mutation:/Failing-test: trailers
 
 <!-- AC:END -->
