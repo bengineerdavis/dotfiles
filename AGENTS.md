@@ -168,6 +168,13 @@ When a background command's results will be cited as evidence, prefix the
 command with `cd <dir> && pwd &&` and verify the spawned process's cwd with
 `lsof -p <pid>` before reading its output as evidence from that directory.
 
+**The shell tool runs zsh, not bash.** Unquoted variables do not word-split in
+zsh: `for id in $ids` iterates once over the whole string, and a variable
+holding two flags passes to a command as one argument. Two loops failed
+silently this way on 2026-12-18 (an id list polled as one id; a flag pair
+rejected as an unknown flag). Write loops over explicit lists, split with
+`${=var}` when zsh is intended, or inline the arguments.
+
 **Check the tool surface before asserting what a tool does.** A named tool in
 working memory can be stale three ways: retired (`.pre-commit-config.yaml` →
 `prek.toml`), versioned past its docs (Lima's `sudo`/`ssh` subcommands never

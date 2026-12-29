@@ -2,7 +2,7 @@
 id: DOT-483
 title: Enforce test-evidence trailers on test changes and add a PR-template test-evidence
   section
-status: In Progress
+status: Done
 created_date: 2026-12-21 02:45
 labels:
 - testing
@@ -54,11 +54,11 @@ Decision record 2026-12-18: approved retro item 2 (hook + PR-template prompt).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A commit that changes a test path without a Mutation:/Failing-test: trailer (or Mutation: none — reason) fails the commit-msg hook with a message naming the paths.
-- [ ] #2 Commits without test-path changes and merge commits pass.
-- [ ] #3 Tests cover each acceptance/refusal path and the escape hatch.
-- [ ] #4 prek.toml wires the hook at commit-msg and the hook is tested through the real script.
-- [ ] #5 The PR template carries a Test evidence section that names what to record when tests changed.
+- [x] #1 A commit that changes a test path without a Mutation:/Failing-test: trailer (or Mutation: none — reason) fails the commit-msg hook with a message naming the paths.
+- [x] #2 Commits without test-path changes and merge commits pass.
+- [x] #3 Tests cover each acceptance/refusal path and the escape hatch.
+- [x] #4 prek.toml wires the hook at commit-msg and the hook is tested through the real script.
+- [x] #5 The PR template carries a Test evidence section that names what to record when tests changed.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -75,6 +75,7 @@ Measurement record (2026-12-20): scripts/ 2557 mutants; 251-line script 281 muta
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #243 (`7feda2b66`) on 2026-12-23, CI green. `scripts/check_test_evidence.py` commit-msg hook enforces `Mutation:`/`Failing-test:` trailers (or `Mutation: none — reason`) when tests change; prek hook `test-evidence`; PR template `Test evidence` section; AGENTS pointer. 29 tests passed; mutations verified red before green. Mutation-cost measurement recorded in DOT-481.
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 

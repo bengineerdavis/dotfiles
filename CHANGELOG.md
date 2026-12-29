@@ -18,6 +18,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- scriv-insert-here -->
 
+## PR #256 — 2026-12-28
+
+### Added
+
+- The git topic now manages the git-core PPA on Ubuntu-family machines
+  (Ubuntu, Pop!_OS): a signed deb822 source with a topic-owned keyring at
+  `/etc/apt/keyrings/`, one-shot adoption that moves an installed distro git
+  to the PPA candidate once (a failed attempt retries next run), and paired
+  teardown. The manual `add-apt-repository` era's source and key files are
+  retired once the managed source works. Debian proper keeps the distro git;
+  Debian-family derivatives with non-Ubuntu codenames (e.g. Linux Mint) are
+  declined, because the PPA serves no such suite.
+
+## PR #254 — 2026-12-28
+
+### Fixed
+
+- **CI no longer fails on galaxy outages.** The collection install CI uses
+  (`ansible-galaxy collection install -r requirements.yml`) resolved from
+  galaxy.ansible.com, so its 503 outage on 2026-12-27 failed every Tests
+  run — including runs of changes unrelated to Ansible (observed twice on
+  PR #252's head). The pinned collections now install from their GitHub
+  tags (`type: git`, versions unchanged, command unchanged), and
+  `community.docker`'s dependency is pinned explicitly so no resolve ever
+  falls through to the galaxy API. Local installs behave identically.
+
 ## PR #252 — 2026-12-28
 
 ### Fixed

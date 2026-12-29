@@ -5,6 +5,12 @@
 #
 # Run the parent playbook only after these are installed.
 #
+# Transport (DOT-518, 2026-12-27): entries install from their pinned GitHub
+# tags, not the galaxy API — galaxy's 503 outage reds every CI run at the
+# collection step regardless of the change under test (measured twice on PR
+# #252's head: runs 52184560922, 52189046179). Same command, same pins;
+# `type: git` keeps ansible-galaxy off the galaxy API entirely.
+#
 # PIN POLICY (O1, decided 2026-09-19 by the requirements-pin pilot —
 # ai-prompt-library skills/research/pilots/2026-09-19-requirements-pin.md):
 # exact pins to the versions the support grades were recorded against; a
@@ -17,9 +23,15 @@
 # queued scheduled-runner service lands and wants a job.
 
 collections:
-  - name: community.general    # homebrew, homebrew_cask, homebrew_tap, launchd modules; bitwarden/onepassword lookups
-    version: "13.0.1"
-  - name: community.docker     # docker_image module
-    version: "5.2.1"
-  - name: community.vagrant    # the molecule vagrant driver's required collection (molecule_plugins/vagrant/driver.py)
-    version: "1.0.1"
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "13.0.1"    # homebrew, homebrew_cask, homebrew_tap, launchd modules; bitwarden/onepassword lookups
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: "5.2.1"     # docker_image module
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "1.1.5"     # community.docker's dependency (>=1.0.0); pinned so the resolve never falls through to the galaxy API
+  - name: https://github.com/ansible-collections/community.vagrant.git
+    type: git
+    version: "1.0.1"     # the molecule vagrant driver's required collection (molecule_plugins/vagrant/driver.py)
