@@ -20,9 +20,12 @@ has two different deb822 behaviors.
 
 Ship:
 
-- docker parity: apps/docker's deb822 invocations get the same
-  dependency handling the git topic landed (install_python_debian: true
-  or an equivalent pre-install), with docker's tests updated
+- docker install parity: apps/docker's install-path deb822 invocations get
+  the same dependency handling the git topic landed (install_python_debian:
+  true or an equivalent pre-install), with docker's tests updated;
+  remove.yaml's repository teardown keeps plain ansible.builtin.file with
+  no library installation, matching the git reference's dependency-free
+  removal — tests cover both install and removal
 - the check-mode question settled one way: role-level would-be-operation
   reporting in check mode, or the limitation documented in the topic
   README(s) — no silent divergence
