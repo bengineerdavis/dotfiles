@@ -46,7 +46,7 @@ Constraints:
 <!-- AC:BEGIN -->
 
 - [ ] #1 the loop mechanism is recorded: a commit-time review completing after the commit means a later range commit can fix its findings, yet the pre-push open-reviews check still fails the push on the stale open review — observed four times on 2026-12-27 (jobs 1583/1590/1598/1599)
-- [ ] #2 the check (scripts/check_roborev_open.py) or the review workflow resolves the staleness: same-range fix provenance closes or snoozes the stale review automatically, or the check's answer is documented and the manual close-and-comment step is named as required
+- [ ] #2 the check (scripts/check_roborev_open.py) or the review workflow resolves the staleness only on real evidence: automatic resolution requires an identified fresh review of the final push head showing the finding no longer applies, plus a recorded disposition and the fixing commit; a later same-file edit that leaves the finding intact is explicitly verified to keep blocking the push; or the check's answer is documented and the manual close-and-comment step is named as required
 - [ ] #3 the chosen fix is seen against the observed loop once, with the before/after recorded in the task's Final Summary
 
 <!-- AC:END -->
