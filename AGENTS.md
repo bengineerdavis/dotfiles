@@ -69,10 +69,10 @@ Resolve it at the highest layer that already knows the value:
 
 1. **The consuming tool**, where it expands paths itself — `~` in a shell script, or
    in an opencode permission pattern. Nothing to render and nothing to drift.
-1. **chezmoi**, for anything it deploys: `{{ .chezmoi.homeDir }}`, `.chezmoi.os`,
+2. **chezmoi**, for anything it deploys: `{{ .chezmoi.homeDir }}`, `.chezmoi.os`,
    `.chezmoi.arch`, `.chezmoi.username`, `.chezmoi.hostname`. The file becomes
    `*.tmpl`; the target path is unaffected.
-1. **Ansible**, for values only a provisioning run can discover or must persist —
+3. **Ansible**, for values only a provisioning run can discover or must persist —
    the resolved brew prefix, a fact gathered from the machine, a path written into
    state another run reads back.
 
@@ -105,10 +105,10 @@ code, agents do not build it here. The ladder, in order:
 1. **Outsource.** Route the work to its home and do it there. AI work —
    skills, evals, policy, tooling — goes to `ai-prompt-library` (impromptu
    eventually), per the author's 2026-09-12 scoping decision.
-1. **Notify and ask.** If the destination is unclear or the author is present,
+2. **Notify and ask.** If the destination is unclear or the author is present,
    say what would need building and where it could live, and ask before
    anything is created.
-1. **Refuse.** If the author declines outsourcing, the build does not happen.
+3. **Refuse.** If the author declines outsourcing, the build does not happen.
    There is no middle ground where the tool quietly gets built here anyway.
 
 Machine-specific granularity is part of the question, not an afterthought:
@@ -237,8 +237,9 @@ it is fetched locally as its own unowned ref and merged into nothing. One
 namespace per producer; never force-overwrite a notes ref.
 
 ```
-git commit -o <paths> -F -    # --only: commit exactly these, ignore the rest
-git show --stat HEAD          # verify before pushing
+git add <new-path>             # -o pathspecs fail on untracked files — add them first
+git commit -o <paths> -F -     # --only: commit exactly these, ignore the rest
+git show --stat HEAD           # verify before pushing
 ```
 
 **For a co-edited file** — a shared governance doc is the likeliest — the sequence is
@@ -248,6 +249,11 @@ compose: `--only` commits the working-tree content of the named paths and
 discards partial staging, silently taking the other session's hunks. Use
 `-o` for paths only you are touching; use add -p plus a bare commit when
 another session may share the file.
+
+**`git checkout -- <path>` restores the staged content, not the working
+tree.** After staging work-in-progress, re-add before any restore, or the
+post-staging fixes are silently discarded (hit twice on 2026-12-27, once
+nearly losing review fixes).
 
 **A worktree gives you your own index.** That is a stronger reason to use one than
 the file-churn argument below — the index is shared on *every* commit, not just
@@ -694,8 +700,9 @@ belongs in the report it already wrote.
 
 Every commit gets a roborev review. An open review with a failing verdict is a
 finding nobody answered: read it (`roborev job show <id>`), fix it or record
-why it is invalid (`roborev job comment <id> "..."`), then close it
-(`roborev job close <id>`). A pre-push hook fails the push when a commit in
+why it is invalid (`roborev job comment --job <id> -m "..."`), then close it
+(`roborev job close <id>`). The numeric positional form (`roborev job comment <id> "..."`) fails with "commit not found"; the `--job <id> -m` form works
+(measured 2026-12-27). A pre-push hook fails the push when a commit in
 the push range has an open failing review; a daemon that is down does not
 block the push, the same rule as the flush hook.
 
