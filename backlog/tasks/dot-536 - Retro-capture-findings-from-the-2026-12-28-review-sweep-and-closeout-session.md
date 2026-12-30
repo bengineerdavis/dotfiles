@@ -8,6 +8,7 @@ created_date: 2026-12-30 06:13
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 Why: The 2026-12-28 session closed the galaxy-outage day (DOT-518 via
 PR #254, DOT-503/PR #251 superseded, DOT-508 routed and self-resolved via
 PR #256) and swept the outstanding roborev reviews; five findings from that
@@ -28,7 +29,8 @@ Ship:
 - AGENTS.md § Applying is main-only: before any post-sync apply, read the
   second column of `chezmoi status` as what apply will DO — an `MM` target
   means the deployed file drifted AND apply would overwrite it; inventory
-  fold-or-discard per target first (measured: mise config.toml + .gitconfig)
+  fold-or-discard per target first (measured 2026-12-28 during the
+  DOT-510/518 queue-sync pushes: mise config.toml + .gitconfig)
 - backlog queue prose or AGENTS.md: re-cutting a fix another session's
   stream already landed wastes a lane — PR #251 closed byte-identical to
   main after a parallel session shipped the same content; coordinate before
@@ -42,16 +44,20 @@ Constraints:
   topic; the notes only add measured behaviour
 - each note carries its measurement date or review id so the claim is
   greppable
+
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
-- [ ] - [ ] #1 the route-note attribution one-liner is in AGENTS.md § Answer the roborev reviews with the roborev-1826 citation
-- [ ] - [ ] #2 the roborev job-wait listener one-liner is in AGENTS.md § Answer the roborev reviews with the 1825/1826 measurement
-- [ ] - [ ] #3 the manual roborev review enqueue one-liner is in AGENTS.md § Answer the roborev reviews with the cec7ffbc/8ad29a89 measurement
-- [ ] - [ ] #4 the MM-column clobber rule one-liner is in AGENTS.md § Applying is main-only with the measured mise/gitconfig example
-- [ ] - [ ] #5 the coordinate-before-recutting note is recorded in queue prose or AGENTS.md with the PR #251 supersession citation
-- [ ] - [ ] #6 each landed line names exactly one source of truth location and adds no restatement of an existing section
+
+- [ ] #1 the route-note attribution one-liner is in AGENTS.md § Answer the roborev reviews with the roborev-1826 citation
+- [ ] #2 the roborev job-wait listener one-liner is in AGENTS.md § Answer the roborev reviews with the 1825/1826 measurement
+- [ ] #3 the manual roborev review enqueue one-liner is in AGENTS.md § Answer the roborev reviews with the cec7ffbc/8ad29a89 measurement
+- [ ] #4 the MM-column clobber rule one-liner is in AGENTS.md § Applying is main-only with the mise/gitconfig example cited with its measurement date (2026-12-28)
+- [ ] #5 the coordinate-before-recutting note is recorded in queue prose or AGENTS.md with the PR #251 supersession citation
+- [ ] #6 each landed line names exactly one source of truth location and adds no restatement of an existing section
+
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -67,5 +73,7 @@ Constraints:
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
