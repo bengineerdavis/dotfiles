@@ -1,9 +1,9 @@
 ---
 id: DOT-486
 title: Make the dotagents version-owner guard cover every caller and npm spelling
-status: To Do
+status: Done
 created_date: 2026-12-21 04:29
-updated_date: 2026-12-21 04:29
+updated_date: 2026-12-30 06:54
 orchestration:
   status_key: todo
   version: 2
@@ -34,6 +34,12 @@ Constraints:
 - [x] #3 Removing a caller from the hardcoded surface list and inserting unversioned npx are both seen to fail the guard
 - [x] #4 uv run --frozen pytest tests/topics/test_dotagents_version_owner.py -q passes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Landed 2026-12-29: merged to main as 795d049b (dot-486-guard-callers at 8127954ce, which had merged origin/main twice — zero conflicts both times). Full suite on the merged tree: 2 failed / 2001 passed, both the known tests/docs baseline pair (test_lore_md_rules_survive, trunk red). The post-research commits 0aa1ad3a0 (parser-based scan — stdlib/shfmt-py/json5; deps registered in 670827166) and 4ad103a8d (pycache skip) answered the 1337 round-4 pause; review 1337 closed, no open reviews on the branch. Apply of the deployed-tree shim docstring is held with the author (targeted apply pending).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
