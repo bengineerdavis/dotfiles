@@ -23,9 +23,10 @@ Ship:
 - docker install parity: apps/docker's install-path deb822 invocations get
   the same dependency handling the git topic landed (install_python_debian:
   true or an equivalent pre-install), with docker's tests updated;
-  remove.yaml's repository teardown keeps plain ansible.builtin.file with
-  no library installation, matching the git reference's dependency-free
-  removal — tests cover both install and removal
+  remove.yaml's state: absent repository teardown is REPLACED with plain
+  ansible.builtin.file targeting docker.sources and NO library
+  installation, matching the git reference's dependency-free removal —
+  tests cover both install and removal
 - the check-mode question settled one way: role-level would-be-operation
   reporting in check mode, or the limitation documented in the topic
   README(s) — no silent divergence
@@ -45,9 +46,9 @@ Constraints:
 <!-- AC:BEGIN -->
 
 - [ ] #1 a measured answer exists for check-mode behavior on a host without the python-debian library: the deb822 module's own fail-loud contract is documented beside the task, and either the role reports the would-be operation in check mode or the limitation is named in the topic README
-- [ ] #2 apps/docker's install-path deb822 invocations carry install_python_debian: true (or the equivalent library pre-install), matching the git topic's fix; remove.yaml keeps the git reference's offline teardown — plain ansible.builtin.file, no library pre-install — so removal stays dependency-free on library-less hosts; the docker topic's tests updated for both directions
-- [ ] #3 the shared deb822 macro task (DOT-509) inherits the settled pattern; no topic carries a private divergent implementation
-- [ ] #4 the changed tests are seen to fail against a deliberately broken copy, with Mutation:/Failing-test: trailers
+- [ ] #2 apps/docker's state: present deb822 invocations carry install_python_debian: true (or the equivalent library pre-install), matching the git topic's fix; the state: absent removal path deletes the source with plain ansible.builtin.file and NO library pre-install — offline and dependency-free, like the git topic's teardown — so a broken or unreachable repository never blocks its own removal; the docker topic's tests cover both directions
+- [ ] #3 apps/mise's install-path deb822 invocation (tasks/install.yaml) gets the same dependency handling as docker's — the fleet's known consumers are docker, mise, and git (settled); the shared deb822 macro task (DOT-509) inherits the settled pattern and owns migrating any consumer discovered later, so no topic carries a private divergent implementation
+- [ ] #4 the changed tests are seen to fail against a deliberately broken copy, with Mutation:/Failing-test: trailers; mise's install path carries the same regression coverage as docker's — a library-less-host or module-double test exercising mise's repository creation with working dependency handling, the non-Debian skip preserved, and a mutation removing that handling seen to fail mise's test
 
 <!-- AC:END -->
 
