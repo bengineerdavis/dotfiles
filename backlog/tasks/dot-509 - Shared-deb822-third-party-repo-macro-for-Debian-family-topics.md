@@ -2,6 +2,8 @@
 id: DOT-509
 title: Shared deb822 third-party-repo macro for Debian-family topics
 status: To Do
+dependencies:
+- DOT-529
 created_date: 2026-12-27 16:13
 ---
 
