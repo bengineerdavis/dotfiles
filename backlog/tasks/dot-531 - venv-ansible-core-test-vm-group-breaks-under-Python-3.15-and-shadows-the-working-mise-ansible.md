@@ -1,8 +1,12 @@
 ---
 id: DOT-531
-title: venv ansible-core (test-vm group) breaks under Python 3.15 and shadows the working mise ansible
-status: To Do
+title: venv ansible-core (test-vm group) breaks under Python 3.15 and shadows the
+  working mise ansible
+status: In Progress
 created_date: 2026-12-28 20:58
+assignee:
+- bdavis
+updated_date: 2026-12-30 06:37
 ---
 
 ## Description
@@ -62,9 +66,8 @@ routed around silently.
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Author directed 2026-12-29: pin the project venv Python to 3.14 (the latest patched 3.14.x uv resolves) so ansible-core 2.21.5 runs in the venv; 3.15 returns when ansible-core supports it. Recorded as the task's resolution decision; branch backlog-DOT-531.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
