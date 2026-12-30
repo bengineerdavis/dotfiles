@@ -1,12 +1,13 @@
 ---
 id: DOT-538
 title: Settle the unpinned mise python@3.15.3 install breaking ansible's module discovery
-status: To Do
+status: Done
 created_date: 2026-12-30 07:02
 labels:
 - mise
 - ansible
 priority: high
+updated_date: 2026-12-30 18:53
 ---
 
 ## Description
@@ -38,7 +39,7 @@ Decision record: surfaced to the author 2026-12-29 with the three options above;
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Decision (author-directed 2026-12-29/30): uninstall the unpinned python@3.15.3 install. Executed: mise uninstall python@3.15.3 removed the install, the python3.15 shim, and repointed latest -> 3.14.8. Proof (AC #1): a bare ansible.builtin.ping on localhost under the pipx-ansible 2.22.1 controller exits 0 (ok=1 failed=0) - discovery now falls back to the pinned 3.14 shim; the author's own ./update.sh minimal run shows the same healthy discovery. Fallout handled: the pipx fleet's venvs were built on that same 3.15.3, so the uninstall broke ~33 config-managed pipx tools; the author directed a fleet rebuild on the pinned 3.14 (pipx uses uv for venv creation, so each tool is rebuilt against the active mise python), running now. Follow-up queued: pin interpreter_python in the fleet ansible.cfg so discovery stops auto-selecting.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
