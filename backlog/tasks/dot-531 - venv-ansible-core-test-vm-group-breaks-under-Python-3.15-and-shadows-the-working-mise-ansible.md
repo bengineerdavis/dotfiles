@@ -6,7 +6,7 @@ status: In Progress
 created_date: 2026-12-28 20:58
 assignee:
 - bdavis
-updated_date: 2026-12-30 06:37
+updated_date: 2026-12-30 07:01
 ---
 
 ## Description
@@ -67,6 +67,7 @@ routed around silently.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 Author directed 2026-12-29: pin the project venv Python to 3.14 (the latest patched 3.14.x uv resolves) so ansible-core 2.21.5 runs in the venv; 3.15 returns when ansible-core supports it. Recorded as the task's resolution decision; branch backlog-DOT-531.
+Resolution committed on branch backlog-DOT-531 (54c9f555): .python-version = 3.14.8 (the latest patched 3.14 uv resolves; the mise install) plus the conftest ANSIBLE_PYTHON_INTERPRETER pin. The pin's sync exposed a second failure: ansible's module interpreter discovery prefers the newest python3 on PATH - the mise python3.15 shim (installed 2026-12-26, unpinned) whose version the global config does not set - 93 failures across the ansible-subprocess suites. The conftest pin makes the localhost module runs hermetic. Suite green except the two documented tests/docs baseline failures (2 failed, 1982 passed, 25 skipped). Machine-level question queued separately: the unpinned 3.15.3 install breaks real ansible runs (update.sh) on this machine.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 ## Final Summary
 
