@@ -1,0 +1,59 @@
+tests/topics/conftest.py
+  s_fb73bae0701e94::t_f2efc08714fa3a 7-9
+  s_fb73bae0701e94::t_e3f6a0ef9bb355 52-59,72-73,80-82,95-96,109-110
+  s_fb73bae0701e94::t_746f06145d52e7 1
+  s_fb73bae0701e94::t_1936510e2d6d50 60-65,74,83-87
+home/dotfiles/apps/docker/README.md
+  s_fb73bae0701e94::t_25e3d015526ea8 8-10,12-13,21-22,24-27,29-34,38-40
+  s_fb73bae0701e94::t_0c93408a24913e 11,23
+home/dotfiles/roles/deb822_repo/README.md
+  s_fb73bae0701e94::t_f5b1afaf0e8b04 1-122
+home/dotfiles/managers.yaml
+  s_fb73bae0701e94::t_0c93408a24913e 90,102
+  s_fb73bae0701e94::t_b3ead21a8392d0 101,103-104
+home/dotfiles/apps/docker/CHANGELOG.md
+  s_fb73bae0701e94::t_cbbaab0c4ab55d 31,33-40,70,73
+  s_fb73bae0701e94::t_0c93408a24913e 32
+home/dotfiles/roles/deb822_repo/defaults/main.yaml
+  s_fb73bae0701e94::t_3be10d15bcb10d 57-65
+  s_fb73bae0701e94::t_f5b1afaf0e8b04 1-56,66-82
+home/dotfiles/apps/docker/tasks/remove.yaml
+  s_fb73bae0701e94::t_d9b67fcb53871c 25,27-34,36-39
+  s_fb73bae0701e94::t_0c93408a24913e 26,35
+tests/topics/test_deb822_repo_role.py
+  s_fb73bae0701e94::t_acb4b1ef9bfac2 1-31,33-62,68-74,80-90,92-129,132-140,143-163,165-174,176-181,183-195,199-246,250-282,289-343,349-354,356-365,367-440
+  s_fb73bae0701e94::t_a422d803249ce5 130-131,141-142
+  s_fb73bae0701e94::t_5daa5f439a5228 196-198
+  s_fb73bae0701e94::t_a0906a7854fd88 247-249
+  s_fb73bae0701e94::t_2969d0c0306584 283-288
+  s_fb73bae0701e94::t_94d0df1935ea5c 344-348
+  s_fb73bae0701e94::t_45bd1b5c5630b6 32,63-67,91
+  s_fb73bae0701e94::t_1d8f4c20cc50e7 441-443
+  s_fb73bae0701e94::t_17db8f1ef02a19 75-79
+  s_fb73bae0701e94::t_9ab1ab54d27622 164,175,182,355,366
+home/dotfiles/apps/docker/tasks/install.yaml
+  s_fb73bae0701e94::t_91e6ed1502894d 22,24-33,35-43
+  s_fb73bae0701e94::t_0c93408a24913e 23,34
+tests/topics/test_docker_topic.py
+  s_fb73bae0701e94::t_d001275bd62143 1-20,34-39,42-84,88-91,93,97-100,106-107,109-117,119-120
+home/dotfiles/roles/deb822_repo/tasks/main.yaml
+  s_fb73bae0701e94::t_55653ee6ff9e27 118,125,140
+  s_fb73bae0701e94::t_f5b1afaf0e8b04 1-55,57-117,119-124,126-139,141-352
+  s_fb73bae0701e94::t_dbf840843f1ad3 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c5f325f9c3fbf2825bf462a463a72a000d88eea1",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
