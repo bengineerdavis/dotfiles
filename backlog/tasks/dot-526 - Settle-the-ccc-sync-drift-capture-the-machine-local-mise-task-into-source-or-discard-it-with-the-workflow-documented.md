@@ -74,5 +74,10 @@ metadata:
   lease_ttl_seconds: '3600'
 ```
 Drift settle: capture the machine-local mise ccc-sync task into source (templated) or discard with the workflow documented. Claimed by the closeout session as the next lane; its worktree is prepared so the targeted apply's held surface (the drift itself) resolves here. 2027-01-01.
+
+Claim committed locally on main as c51568ff3 and PUSH-PENDING: this lease
+exists only on bdavis@pop-os until the other session's next push wave
+publishes it — re-verify the claim from the queue before acting from any
+other machine. (roborev 2044)
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
