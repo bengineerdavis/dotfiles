@@ -5,9 +5,9 @@ status: To Do
 created_date: 2026-12-28 10:57
 orchestration:
   status_key: inprogress
+  version: 3
   lease_owner: opencode-ses_d3a51d9a-pop-os
-  lease_expires_at: '2026-12-30T07:42:42.680880Z'
-  version: 1
+  lease_expires_at: '2027-01-01T08:27:42.915171Z'
 ---
 
 ## Description
@@ -108,4 +108,32 @@ Own the deb822 chain handoff: DOT-529 implementation (docker/mise deb822 parity)
 
 <!-- RUN_HISTORY_ENTRY:END -->
 
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-f6d2387076b64c48b63d238f8e9f0d2f
+type: release_task
+actor: opencode-ses_d3a51d9a-pop-os
+timestamp: '2027-01-01T06:27:42.221978Z'
+result: succeeded
+task_id: DOT-529
+from_status: inprogress
+to_status: todo
+```
+lease lapsed 2026-12-30 during the worktree-reap incident; re-claiming to finish the branch push and PR
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-42a53b5c135044118615b392da039fb4
+type: claim_task
+actor: opencode-ses_d3a51d9a-pop-os
+timestamp: '2027-01-01T06:27:42.915227Z'
+result: succeeded
+task_id: DOT-529
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+re-claim: implementation complete on branch backlog-DOT-529; finishing push + PR
+<!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
