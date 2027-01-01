@@ -1,8 +1,9 @@
 ---
 id: DOT-545
 title: Triage Dependabot alerts and break them up by topic
-status: To Do
+status: Done
 created_date: 2027-01-01 17:25
+updated_date: 2027-01-01 20:12
 ---
 
 ## Description
