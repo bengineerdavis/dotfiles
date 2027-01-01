@@ -1,0 +1,19 @@
+"backlog/tasks/dot-526 - Settle-the-ccc-sync-drift-capture-the-machine-local-mise-task-into-source-or-discard-it-with-the-workflow-documented.md"
+  s_3046598a78c83e::t_d632258ff0ef5c 60-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "760afe0789f9e2f6fc518bd4054bd7c324bdb5a4",
+  "prompts": {},
+  "sessions": {
+    "s_3046598a78c83e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d68f32276ffe4Xb4zrAA7P5Bss",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
