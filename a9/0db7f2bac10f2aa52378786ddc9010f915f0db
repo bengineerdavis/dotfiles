@@ -1,0 +1,24 @@
+home/dotfiles/apps/lima/molecule/debian/molecule.yml
+  s_84b52d82a909aa::t_5f6adc9080150d 38
+tests/topics/test_molecule_scenario_contract.py
+  s_84b52d82a909aa::t_0fb5e402d9417c 1-85,106-133
+  s_84b52d82a909aa::t_def0759d6ca142 86-105
+home/dotfiles/apps/lima/molecule/debian/README.md
+  s_84b52d82a909aa::t_1aab8059f2344a 8-13,45-46,48-49,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a90db7f2bac10f2aa52378786ddc9010f915f0db",
+  "prompts": {},
+  "sessions": {
+    "s_84b52d82a909aa": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e3bf7bcb8ffe9yfbRbVgIpbVhB",
+        "model": "~deepseek/deepseek-flash-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
