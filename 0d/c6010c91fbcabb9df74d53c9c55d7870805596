@@ -1,0 +1,74 @@
+tests/topics/test_orca_icon_extraction.py
+  s_3902f52d4c8aa3::t_73dd04447821ed 140-177
+  s_342f5fd21cf5d1::t_7d42a6ad3c544c 12,86,107,117,125,129,131,133-139
+home/dotfiles/apps/orca/tasks/install.yaml
+  s_3902f52d4c8aa3::t_42e8d9e03be855 232-234,238-240
+  s_3902f52d4c8aa3::t_d215b100687c08 103-113,118-120,127,140,149,175
+  s_3902f52d4c8aa3::t_3de5a80eabb7d2 214
+  s_3902f52d4c8aa3::t_de707de0e3e7b5 163,167-174
+  s_c8626b94edf108::t_8a62157caca1f6 134-139,141-148,150,160-162,176,224-228
+home/dotfiles/apps/orca/tasks/remove.yaml
+  s_3902f52d4c8aa3::t_d7b450564f17ce 17-22
+  s_3902f52d4c8aa3::t_709ee30a63626e 48-52
+  s_4719eb463ffac8::t_1ee1704de07c13 8-16,23,39-40,42-45
+tests/topics/test_orca_teardown.py
+  s_3902f52d4c8aa3::t_ef241d236d88df 56-60,67
+  s_3902f52d4c8aa3::t_c2db162a39e3da 1-15,17-55,61-62,68-72,76-81,83-116
+  s_3902f52d4c8aa3::t_2f0d57a0a1750f 16
+  s_3902f52d4c8aa3::t_93d72835d6ca2d 73-75,82
+  s_3902f52d4c8aa3::t_82e0700b00febd 63-66
+tests/topics/test_orca_check_mode.py
+  s_3902f52d4c8aa3::t_f0a6bb8c7887e0 8-64,66-67,69-73
+  s_3902f52d4c8aa3::t_2404b9e0f82efe 65,68
+  s_3902f52d4c8aa3::t_e6ff0e1efb14b0 1-7
+home/dotfiles/apps/orca/defaults/main.yaml
+  s_342f5fd21cf5d1::t_1c2ff63b713db9 53-61
+home/dotfiles/apps/orca/tasks/icon.yaml
+  s_342f5fd21cf5d1::t_768c0cccc69724 10-19,21-30,32-45,47-55,57-62,64-69
+home/dotfiles/apps/orca/tasks/refresh-desktop-db.yaml
+  s_342f5fd21cf5d1::t_5c6577732b50f5 1-24
+tests/topics/conftest.py
+  s_342f5fd21cf5d1::t_19b2e4eaff1879 1-42
+tests/topics/test_orca_install_guard.py
+  s_342f5fd21cf5d1::t_667e50a1781b92 43-45,52,93,102,104,110-111,117,121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0dc6010c91fbcabb9df74d53c9c55d7870805596",
+  "prompts": {},
+  "sessions": {
+    "s_342f5fd21cf5d1": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e4e889261ffe462WBmdcQd2Bz7",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_3902f52d4c8aa3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449c85d3ffea5iBehZLiiI3Fo",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_4719eb463ffac8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449ab5f2ffe3SHQLhynsgYvTQ",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_c8626b94edf108": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d41081311ffewE32T7fsbgvvf4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
