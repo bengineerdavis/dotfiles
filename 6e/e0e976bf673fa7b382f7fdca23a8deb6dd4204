@@ -1,0 +1,19 @@
+backlog/docs/handoffs/retro-orchestrator.md
+  s_6c9391805a4ae3::t_a05390d6a3e034 3,8,12-15,17,21,25,29,33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6ee0e976bf673fa7b382f7fdca23a8deb6dd4204",
+  "prompts": {},
+  "sessions": {
+    "s_6c9391805a4ae3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d85a6548effe10rl68hC6WEVHR",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
