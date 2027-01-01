@@ -47,7 +47,7 @@ fix when one is missing:
 
 | Var                         | What it is                                                                                                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deb822_repo_name`          | Source name; derives every path below. Must be a slug matched absolutely (`^[a-z0-9-]+\\Z` — lowercase letters, digits, hyphens; a trailing newline is invalid): the module slug-transforms anything else, and add and teardown would then disagree |
+| `deb822_repo_name`          | Source name; derives every path below. Must be a slug matched absolutely (`^[a-z0-9-]+\Z` — lowercase letters, digits, hyphens; a trailing newline is invalid): the module slug-transforms anything else, and add and teardown would then disagree |
 | `deb822_repo_uris`          | The repo's base URI(s)                                                                                                                                     |
 | `deb822_repo_suites`        | e.g. `["{{ ansible_facts['distribution_release'] }}"]`                                                                                                     |
 | `deb822_repo_components`    | e.g. `[main]`                                                                                                                                              |

@@ -458,19 +458,70 @@ def test_an_underspecified_add_preserves_the_legacy_source(
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
-def test_an_interrupted_rotation_dearmours_on_the_rerun(
+def test_an_interrupted_rotation_installs_on_the_unchanged_rerun(
     tmp_path, deb822_runner, deb822_swap
 ):
-    # The interrupted-rotation regression (roborev finding 2187/1,
-    # reproduced by that review's harness probe): run 1 fetches rotated key
-    # B but dies at the supported gpg-missing stop with keyring A installed.
-    # On the rerun the fetch reports UNCHANGED (B is already cached), so
-    # without the pending marker the dearmour guard would skip and the
-    # stale keyring A would survive forever. The marker keeps it pending;
-    # the second run must install B and clear the marker.
+    # The interrupted-rotation regression at its worst window (roborev
+    # finding 2188/1): the rotated download COMPLETED and the run died
+    # before anything else — the host holds rotated key B in the .asc,
+    # stale keyring A, and provenance naming A's source. The rotation
+    # signal must come from the content difference alone: the rerun's
+    # fetch is unchanged, so no marker or fetch change may be required.
     extra = _repoint_paths(dict(CALLER), tmp_path)
     paths = _expected_paths(tmp_path)
-    paths["keyring"].write_text("KEY-A")  # the converged pre-rotation keyring
+    paths["asc"].write_text("KEY-B")  # the rotated download landed
+    paths["keyring"].write_text("KEY-A")  # the stale keyring
+    provenance = pathlib.Path(str(paths["keyring"]) + ".src-checksum")
+    provenance.write_text("checksum-of-the-old-asc\n")
+    pathlib.Path(extra["deb822_repo_gpg_bin"]).write_text("#!/bin/sh\n")
+    source = tmp_path / SOURCE_NAME
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    end = next(
+        i
+        for i, t in enumerate(tasks)
+        if "add the managed deb822 source" in str(t.get("name", ""))
+    )
+    region = deb822_swap(
+        tasks[:end],
+        "download the armoured signing key",
+        "ansible.builtin.get_url",
+        "ansible.builtin.command",  # unchanged: the bytes are already local
+        {"cmd": "true", "changed_when": False},
+    )
+    region = deb822_swap(
+        region,
+        "dearmour the signing key",
+        "ansible.builtin.command",
+        "ansible.builtin.command",
+        {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
+    )
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert paths["keyring"].read_text() == "KEY-B", (
+        "the rerun must install the rotated key from the content difference alone"
+    )
+    import hashlib
+
+    assert provenance.read_text().strip() == hashlib.sha1(b"KEY-B").hexdigest(), (
+        "the provenance must name the asc that produced the installed keyring"
+    )
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
+def test_the_gpg_stop_keeps_the_rotation_pending(tmp_path, deb822_runner, deb822_swap):
+    # The supported stop inside the same window: run 1 fetches the rotated
+    # key and dies at the gpg-missing preflight with keyring A installed;
+    # the provenance still names A's source. Run 2 (gpg installed, fetch
+    # unchanged) must install B — the same content-difference signal, seen
+    # through a real run boundary.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    paths = _expected_paths(tmp_path)
+    paths["keyring"].write_text("KEY-A")
+    provenance = pathlib.Path(str(paths["keyring"]) + ".src-checksum")
+    provenance.write_text("checksum-of-the-old-asc\n")
     pathlib.Path(extra["deb822_repo_gpg_bin"]).unlink()  # gpg missing on run 1
     source = tmp_path / SOURCE_NAME
     tasks = _tasks(ROLE / "tasks" / "main.yaml")
@@ -503,8 +554,7 @@ def test_an_interrupted_rotation_dearmours_on_the_rerun(
     assert paths["keyring"].read_text() == "KEY-A", (
         "the failed run must not have touched the working keyring"
     )
-    marker = pathlib.Path(str(paths["asc"]) + ".pending-dearmour")
-    assert marker.exists(), "the rotated fetch must leave the pending marker"
+    assert provenance.read_text().strip() == "checksum-of-the-old-asc"
 
     # Run 2: gpg is installed and the fetch is unchanged — the swapped fetch
     # reports changed=false the way get_url does for identical content.
@@ -524,14 +574,16 @@ def test_an_interrupted_rotation_dearmours_on_the_rerun(
     assert paths["keyring"].read_text() == "KEY-B", (
         "the rerun must install the rotated key, not keep the stale one"
     )
-    assert not marker.exists(), "the successful move must clear the marker"
+    import hashlib
+
+    assert provenance.read_text().strip() == hashlib.sha1(b"KEY-B").hexdigest()
 
 
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
 def test_a_trailing_newline_name_is_rejected(tmp_path, deb822_runner):
-    # The preflight's contract is the absolute-match ^[a-z0-9-]+\\Z: Python's
+    # The preflight's contract is the absolute-match ^[a-z0-9-]+\Z: Python's
     # regex $ also matches immediately before a final newline, so a YAML
     # block scalar ("deb822_repo_name: |") would smuggle "docker\n" past a
     # $-anchored guard — the module's legacy-slug branch could then select
@@ -620,6 +672,7 @@ def test_removal_completes_both_halves_offline(tmp_path, deb822_runner, deb822_s
         str(paths["keyring"]),
         str(paths["asc"]),
         str(paths["keyring"]) + ".tmp",
+        str(paths["keyring"]) + ".src-checksum",
     ]
     for seed in seeds:
         pathlib.Path(seed).write_text("seeded\n")
