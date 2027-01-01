@@ -1,0 +1,22 @@
+"backlog/tasks/dot-545 - Triage-Dependabot-alerts-and-break-them-up-by-topic.md"
+  s_6c9391805a4ae3::t_9f44bcd9af4141 4,48,131
+  s_6c9391805a4ae3::t_d824846e6e0b87 6
+"backlog/decisions/decision-13 - Dependabot-pillow-alert-47-waits-on-upstream-no-patched-release-exists.md"
+  s_6c9391805a4ae3::t_8de91e147a7f07 28-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "18472ded257a545745ab1fe814cc11ff92f4ef74",
+  "prompts": {},
+  "sessions": {
+    "s_6c9391805a4ae3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d85a6548effe10rl68hC6WEVHR",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
