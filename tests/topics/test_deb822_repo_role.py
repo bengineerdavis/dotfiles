@@ -458,6 +458,59 @@ def test_an_underspecified_add_preserves_the_legacy_source(
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
+def test_a_pre_provenance_keyring_migrates_once_then_converges(
+    tmp_path, deb822_runner, deb822_swap
+):
+    # The migration path (roborev finding 2195/2): a host with a keyring
+    # and a cached .asc but no recorded provenance — the state every
+    # pre-migration docker host is in. The missing provenance alone must
+    # trigger one dearmour (establishing the record), and the following
+    # unchanged run must do nothing at all.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    paths = _expected_paths(tmp_path)
+    paths["asc"].write_text("CACHED-KEY")
+    paths["keyring"].write_text("HAND-WRITTEN-KEY")  # no .src-checksum beside it
+    pathlib.Path(extra["deb822_repo_gpg_bin"]).write_text("#!/bin/sh\n")
+    source = tmp_path / SOURCE_NAME
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    end = next(
+        i
+        for i, t in enumerate(tasks)
+        if "add the managed deb822 source" in str(t.get("name", ""))
+    )
+    region = deb822_swap(
+        tasks[:end],
+        "download the armoured signing key",
+        "ansible.builtin.get_url",
+        "ansible.builtin.command",  # unchanged: the bytes are already local
+        {"cmd": "true", "changed_when": False},
+    )
+    region = deb822_swap(
+        region,
+        "dearmour the signing key",
+        "ansible.builtin.command",
+        "ansible.builtin.command",
+        {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
+    )
+    import hashlib
+
+    first = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = first.stdout + first.stderr
+    assert first.returncode == 0, output
+    assert paths["keyring"].read_text() == "CACHED-KEY", (
+        "the missing provenance must trigger the one-time migration dearmour"
+    )
+    provenance = pathlib.Path(str(paths["keyring"]) + ".src-checksum")
+    assert provenance.read_text().strip() == hashlib.sha1(b"CACHED-KEY").hexdigest()
+
+    second = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    assert second.returncode == 0, second.stdout + second.stderr
+    assert "changed=0" in second.stdout, second.stdout
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
 def test_an_interrupted_rotation_installs_on_the_unchanged_rerun(
     tmp_path, deb822_runner, deb822_swap
 ):

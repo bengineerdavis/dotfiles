@@ -45,15 +45,15 @@ relative to the working directory.
 Required — no safe default exists, and the preflight fails loud naming the
 fix when one is missing:
 
-| Var                         | What it is                                                                                                                                                 |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Var                         | What it is                                                                                                                                                                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `deb822_repo_name`          | Source name; derives every path below. Must be a slug matched absolutely (`^[a-z0-9-]+\Z` — lowercase letters, digits, hyphens; a trailing newline is invalid): the module slug-transforms anything else, and add and teardown would then disagree |
-| `deb822_repo_uris`          | The repo's base URI(s)                                                                                                                                     |
-| `deb822_repo_suites`        | e.g. `["{{ ansible_facts['distribution_release'] }}"]`                                                                                                     |
-| `deb822_repo_components`    | e.g. `[main]`                                                                                                                                              |
-| `deb822_repo_key_url`       | Where the armoured signing key downloads from                                                                                                              |
-| `deb822_repo_distributions` | The positive distribution allow-list (next section)                                                                                                        |
-| `deb822_repo_state`         | `present` in install.yaml, `absent` in remove.yaml                                                                                                         |
+| `deb822_repo_uris`          | The repo's base URI(s)                                                                                                                                                                                                                             |
+| `deb822_repo_suites`        | e.g. `["{{ ansible_facts['distribution_release'] }}"]`                                                                                                                                                                                             |
+| `deb822_repo_components`    | e.g. `[main]`                                                                                                                                                                                                                                      |
+| `deb822_repo_key_url`       | Where the armoured signing key downloads from                                                                                                                                                                                                      |
+| `deb822_repo_distributions` | The positive distribution allow-list (next section)                                                                                                                                                                                                |
+| `deb822_repo_state`         | `present` in install.yaml, `absent` in remove.yaml                                                                                                                                                                                                 |
 
 Optional — defaults in `defaults/main.yaml`:
 
@@ -96,14 +96,17 @@ not silently without the repo. Callers whose key URL carries a fingerprint
 cost is one conditional HTTP request, which is what the hand-written
 docker block always did.
 
-A rotation whose run dies **between the fetch and the dearmour** (the gpg
-preflight is exactly such a supported stop) leaves a
-`<name>.asc.pending-dearmour` marker beside the cached download. The
-marker keeps the re-dearmour pending across runs — on the rerun the fetch
-reports unchanged, so only the marker remembers — and the successful move
-clears it. Without it, the rerun would skip dearmouring and the stale
-keyring would survive forever while apt failed with NO_PUBKEY against
-metadata signed by the rotated key.
+A rotation whose run dies **anywhere between the fetch and the
+dearmour** (the gpg preflight is exactly such a supported stop) still
+recovers on the next run, from the content alone: a successful dearmour
+records the cached `.asc`'s checksum beside the keyring
+(`<name>.gpg.src-checksum`), and a checksum difference between the cached
+`.asc` and that record triggers dearmouring — even when the next fetch is
+unchanged, because the rotated bytes are already on disk. A keyring with
+no recorded provenance (a pre-migration hand-written keyring, or a first
+install) re-dearmours once to establish the record. Without this, a
+stale keyring would survive forever while apt failed with NO_PUBKEY
+against metadata signed by the rotated key.
 
 ## The distribution allow-list
 
