@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Fixture-backed gh api for check-pr-head-ci command tests."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+fixture = json.loads(Path(os.environ["PR_HEAD_FIXTURE"]).read_text())
+args = sys.argv[1:]
+endpoint = next(arg for arg in args if arg.startswith("repos/"))
+calls_file = Path(os.environ["PR_HEAD_FIXTURE"]).parent / "calls.json"
+calls = json.loads(calls_file.read_text()) if calls_file.exists() else []
+calls.append(endpoint)
+calls_file.write_text(json.dumps(calls))
+
+if endpoint.endswith("/status"):
+    result = fixture["status"]
+elif "/actions/runs" in endpoint:
+    head_sha = next(arg.split("=", 1)[1] for arg in args if arg.startswith("head_sha="))
+    runs = [run for run in fixture["runs"] if run.get("head_sha") == head_sha]
+    result = {"total_count": len(runs), "workflow_runs": runs}
+elif "/pulls/" in endpoint:
+    result = fixture["detail"]
+else:
+    print(json.dumps({"message": "unexpected endpoint"}), file=sys.stderr)
+    raise SystemExit(1)
+print(json.dumps(result))
