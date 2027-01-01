@@ -38,11 +38,11 @@ makes "which tree am I in" cheap to answer — the exact failure modes above.
 Every execution session binds to exactly one queue task, one feature branch
 (\<group>-\<item>, echoing the task id), and one worktree created and driven
 through worktrunk. The session's first act on any new shell is an explicit
-change into its worktree — through the shell-integration function when it is
-loaded (`wt switch --create <branch>` creates and enters; `wt switch <branch>` re-enters in later shells), or an explicit mechanism that does not
-change into its worktree — through the shell-integration function where it
-is loaded (macOS: the zsh init is deployed there), or an explicit mechanism
-that does not rely on the parent shell otherwise. Measured against the
+change into its worktree: an integrated interactive shell enters through the
+shell function (`wt switch --create <branch>` creates and enters; `wt switch <branch>` re-enters in later shells), while every other shell — including a
+noninteractive harness — targets the worktree through the wrapped positional
+form below, without assuming the parent shell's directory changed. Measured
+against the
 installed v0.85.1 help: `--execute` without a positional target opens an
 interactive picker, `--execute` takes a program plus arguments after `--`
 (not a quoted shell line), and `--path` sets the location for a NEW
