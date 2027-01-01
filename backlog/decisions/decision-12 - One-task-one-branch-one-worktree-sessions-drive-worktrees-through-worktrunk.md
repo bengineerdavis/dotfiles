@@ -38,11 +38,23 @@ makes "which tree am I in" cheap to answer — the exact failure modes above.
 Every execution session binds to exactly one queue task, one feature branch
 (\<group>-\<item>, echoing the task id), and one worktree created and driven
 through worktrunk. The session's first act on any new shell is an explicit
-switch into its worktree (`wt switch --create <branch>` to create and enter,
-`wt switch <branch>` in every subsequent shell), never a bare relative path;
-`wt list statusline` identifies the bound worktree; the worktree is removed
+change into its worktree — through the shell-integration function when it is
+loaded (`wt switch --create <branch>` creates and enters; `wt switch <branch>` re-enters in later shells), or an explicit mechanism that does not
+rely on the parent shell otherwise: `wt switch --execute "<command>"` runs a
+command inside the bound worktree, and `wt switch --path <PATH>` selects it.
+A shell that cannot cd (noninteractive harnesses, the agent shell tool) never
+assumes a parent-shell directory change happened. `wt list statusline`
+identifies the bound worktree; the worktree is removed
 with `wt remove` after its PR merges. Subtasks fork child worktrees per
 docs/WORKTREES.md and merge back into the parent branch.
+
+The integration's deployment state is part of the guarantee and is probed,
+not assumed: the eval line lives in the chezmoi source (dot_zshrc.tmpl,
+guarded by `command -v wt`, platform-neutral) but measured 2026-12-31 the
+deployed ~/.zshrc does not carry it yet — `type wt` resolves to the mise
+binary in interactive zsh until the next apply. Until then, sessions use the
+explicit mechanisms above; after apply, interactive shells get the function
+and the plain switch form works.
 
 worktrunk is installed and mise-managed on this host (v0.85.1 via
 `~/.config/mise/config.toml`, recorded in completed DOT-109); new hosts get
@@ -50,8 +62,10 @@ it through the same declaration, not a hand install.
 
 ## Consequences
 
-- Sessions lose the wrong-tree incident class: the switch is explicit and cheap
-  to verify (`wt list statusline` prints the bound worktree).
+- Sessions lose the wrong-tree incident class: the entry is explicit and
+  cheap to verify (`wt list statusline` prints the bound worktree) in both
+  shell classes — integrated interactive shells via the function, everything
+  else via `--execute`/`--path`.
 - Worktree lifecycle stops depending on hand-run git worktree add/rm; the
   post-merge cleanup is one command (`wt remove`) instead of a manual prune
   step.
@@ -59,5 +73,8 @@ it through the same declaration, not a hand install.
   ~/.config/mise/config.toml, v0.85.1 measured 2026-12-31); a host without
   it falls back to the hand convention only until the mise declaration runs
   there. The fallback is documented, not the standing answer.
+- The zsh integration is a chezmoi-managed source line awaiting its next
+  apply on this host (measured 2026-12-31); the decision's guarantee holds
+  per shell class before and after that apply.
 - docs/WORKTREES.md and AGENTS.md § Working alongside other sessions carry
   the operator-facing version of this rule.
