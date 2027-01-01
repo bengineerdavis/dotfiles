@@ -1,0 +1,46 @@
+"backlog/decisions/decision-13 - Dependabot-pillow-alert-47-waits-on-upstream-no-patched-release-exists.md"
+  s_6c9391805a4ae3::t_9ced10eebbaa1b 30
+"backlog/tasks/dot-545 - Triage-Dependabot-alerts-and-break-them-up-by-topic.md"
+  s_6c9391805a4ae3::t_6e1af9264aac1c 106
+  s_6c9391805a4ae3::t_9b9ac0509af961 98
+  s_641bac459c376c::t_2c3dc228b72c3d 4,16,136,139-141
+  s_6c9391805a4ae3::t_fafb8d681afeb7 123
+  s_6c9391805a4ae3::t_2da1066c967869 47,51-97,99,103-105,108,112-117,119-121,128,130-135
+"backlog/tasks/dot-544 - Triage-apps-apt-cache-update-failure-audiobookshelf-PPA-release-info-change.md"
+  s_6c9391805a4ae3::t_9b9ac0509af961 64
+"backlog/tasks/dot-548 - Upgrade-pillow-to-13.0.0-in-the-test-group-44-Dependabot-alerts-uv.lock.md"
+  s_6c9391805a4ae3::t_9b9ac0509af961 15,27
+"backlog/tasks/dot-509 - Shared-deb822-third-party-repo-macro-for-Debian-family-topics.md"
+  s_6c9391805a4ae3::t_a89e7cd2f3ae62 56
+  s_641bac459c376c::t_afc090c710bfa1 6
+  s_6c9391805a4ae3::t_af4d87c84a3bbe 8-12,107-125
+"backlog/tasks/dot-428 - Gate-branch-reaping-on-open-backlog-tasks-refuse-or-escalate-when-a-reap-eligible-branch-carries-claimed-work.md"
+  s_6c9391805a4ae3::t_436fba9ef2b356 37,39-42
+"backlog/tasks/dot-547 - Serialize-the-pre-push-test-matrix-and-make-junit-evidence-per-run.md"
+  s_6c9391805a4ae3::t_979df4d2992c6e 38-39
+  s_6c9391805a4ae3::t_468159fa528754 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "97d5ca9393683347efff26ea0015e8702dcf71bd",
+  "prompts": {},
+  "sessions": {
+    "s_641bac459c376c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d9f824affeZVSRTDOgBhqU7b",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_6c9391805a4ae3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d85a6548effe10rl68hC6WEVHR",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
