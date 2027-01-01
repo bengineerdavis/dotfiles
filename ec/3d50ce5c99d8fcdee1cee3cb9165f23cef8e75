@@ -1,0 +1,21 @@
+"backlog/tasks/dot-546 - Gate-a-branch-s-range-review-must-not-block-main-via-its-base-commit.md"
+  s_6c9391805a4ae3::t_931fe16b9d9738 35-38
+  s_6c9391805a4ae3::t_3f36f2a6a03bd1 20-21
+  s_6c9391805a4ae3::t_c5fbcee6db9fdf 15,51,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ec3d50ce5c99d8fcdee1cee3cb9165f23cef8e75",
+  "prompts": {},
+  "sessions": {
+    "s_6c9391805a4ae3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d85a6548effe10rl68hC6WEVHR",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
