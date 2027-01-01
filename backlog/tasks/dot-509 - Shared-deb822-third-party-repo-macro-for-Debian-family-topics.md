@@ -11,11 +11,16 @@ created_date: 2026-12-27 16:13
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 
-Third-party apt repos are hand-written per topic today — docker and mise each
-carry their own deb822 block (keyring fetch, dearmor, 0644 mode, source add,
-and teardown of source + keyring + legacy files), and the git PPA block
-(DOT-508) will be a third copy. The author wants one reusable macro that new
-and existing topics share, working across Debian, Ubuntu, and their flavors.
+Third-party apt repos were hand-written per topic — docker and mise each
+carried their own deb822 block, and the git topic (DOT-508, merged) landed
+the reference implementation. The macro below unifies the pattern; with
+docker migrated as the proof consumer, the remaining known consumer is
+mise — whose install block passes the armoured `.asc` directly as
+`signed_by` (no dearmour step; APT 1.4+ reads armoured keyrings, so that
+shape is content-and-extension consistent) and whose `remove.yaml` carries
+no repository teardown at all today. The author wants one reusable macro
+that new and existing topics share, working across Debian, Ubuntu, and
+their flavors.
 
 Ship:
 
@@ -94,11 +99,30 @@ covered by the macro's `deb822_repo_dearmor: false` tests, and its
 remove.yaml currently has no repo teardown at all — a live
 managers.yaml-doctrine gap the macro makes a two-line fix). One measured
 note: the dearmour-recovery fail task's `dearmor` gate is redundant
-defense — on the no-dearmor path the register it reads is undefined, which
-Ansible's `is failed` treats as False — kept anyway as symmetric gating.
+defense — on the no-dearmor path the dearmour task is skipped, and a
+skipped task still DEFINES its register with `failed: false`, so
+`is failed` reads False there (probed 2027-01-01: a genuinely undefined
+register in `is failed` ERRORS the conditional instead — the two cases
+are not the same) — kept anyway as symmetric gating.
 The three facts above are all folded in: the macro carries the check-mode
 documentation with the pattern, and the used_by count now reads
 `3 # git, mise, roles/deb822_repo (docker via the macro)`.
+
+Review round (roborev 2154/2155/2165, answered on this branch): five code
+fixes — the key fetch now runs every add-half pass so a static-URL
+rotation is detected and re-dearmoured (a failed fetch is tolerated only
+while a usable local key exists, fatal otherwise); docker's
+package-install task is gated on the same `docker_apt_distributions`
+allow-list the macro consumes (Mint no longer reaches an apt request for
+packages the declined repo alone supplies); the preflights validate the
+repo name (both halves) and the add-half vars before any state change, so
+an underspecified caller no longer strands a seeded legacy source; the
+`deb822_repo_source` override is removed — the module has no filename
+parameter, so the override could only ever be honored by teardown; and
+the keyring/asc paths derive from `deb822_repo_keyrings_dir`, so one
+override relocates the key artifacts. Six further mutations (MR1–MR6)
+proven red-then-green for the new tests; the register-semantics note
+above is the probed correction to this round's finding 5.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
