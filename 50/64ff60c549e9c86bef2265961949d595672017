@@ -1,0 +1,20 @@
+"backlog/decisions/decision-13 - Dependabot-pillow-alert-47-waits-on-upstream-no-patched-release-exists.md"
+  s_004eb781168aa9::t_ea3b715c3d400c 10-16,20-26,28-34,36-42
+  s_004eb781168aa9::t_6d2c4286015458 1-9,17-19,27,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5064ff60c549e9c86bef2265961949d595672017",
+  "prompts": {},
+  "sessions": {
+    "s_004eb781168aa9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796adbffeQWZOvCS4nme0mi",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
