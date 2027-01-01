@@ -1,0 +1,20 @@
+"backlog/tasks/dot-538 - Settle-the-unpinned-mise-python-3.15.3-install-breaking-ansible-s-module-discovery.md"
+  s_c8626b94edf108::t_3dbbffc8ae8864 48
+  s_c8626b94edf108::t_e915eee0ec4482 7-8,16-17,32,36,38,41,47,49,59,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c97ed96d7b82df37ae0002effc5b4664827ca03",
+  "prompts": {},
+  "sessions": {
+    "s_c8626b94edf108": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d41081311ffewE32T7fsbgvvf4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
