@@ -37,15 +37,29 @@ Surfaced 2026-12-18 during the whisperx lifecycle apply verification; author dir
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The decision (capture or discard) is recorded with its reasoning and a date, in an ADR or the task record.
-- [ ] #2 The source state matches the decision: a templated entry exists in the mise config source, or the block is gone from the live config and the workflow is documented where the copier-cat template lives.
+- [x] #1 The decision (capture or discard) is recorded with its reasoning and a date, in an ADR or the task record.
+- [x] #2 The source state matches the decision: a templated entry exists in the mise config source, or the block is gone from the live config and the workflow is documented where the copier-cat template lives.
 - [ ] #3 After the author applies, czd ~/.config/mise/config.toml exits 0 - apply no longer destroys anything.
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+DECISION (2027-01-01, author ruling): DISCARD. The ccc refresh is a
+project-specific workflow, not a global mise install — the global config
+stays generic and the workflow lives where the working copy lives.
 
+Shipped:
+- copier-cat e692a5b: `mise run install-cli` task in its own mise.toml
+  (editable uv tool install, `dir = "{{config_root}}"` so no machine-specific
+  path exists anywhere) + README "Install the CLI" section stating there is
+  deliberately no global mise task. Verified: task installs both entry
+  points (ccc, copier-cat) from the repo root and from a subdirectory.
+- No chezmoi source change needed: the source config already lacks the
+  block, which IS the discard decision's source state.
+
+Pending: AC #3 — author applies (the apply that deletes the live-only block
+is the intended outcome, not loss), then czd on the target exits 0.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
