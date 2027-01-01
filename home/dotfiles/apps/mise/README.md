@@ -51,6 +51,22 @@ Shim references in *other* topics' Ansible tasks (env PATH entries for
 non-interactive command runs) are correct usage — they scope PATH for a single
 command's environment, not the shell.
 
+## Apt repository and check mode
+
+On Debian the topic adds the jdx apt repo as a deb822 source
+(`/etc/apt/sources.list.d/mise.sources`, keyring
+`/etc/apt/keyrings/mise.asc`). The `deb822_repository` module needs the
+Python `debian` library: on a real run the task installs it on demand
+(`install_python_debian: true`); in check mode on a host without the
+library the module fails immediately and its message names the fix. That
+fail-loud contract is deliberate — check mode does not simulate the
+would-be operation (DOT-529).
+
+The install creates the apt source and keyring; `remove.yaml` tears down
+neither yet. The shared deb822 macro task (DOT-509) owns adding that
+teardown — until it lands, removing the topic leaves the source and
+keyring behind.
+
 ## Links
 
 - [project website](https://mise.jdx.dev/)
