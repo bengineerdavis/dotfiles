@@ -47,29 +47,73 @@ Other sessions — owner named where known; unowned stays untouched:
 - topic-orca — owner: the orca landing session; DOT-535 To Do. Its
   checkpoint now enumerates four open branch reviews (see the task's notes);
   stays until merged.
-- dot-516-steering-lines — merged as 4473a7dcc; retro: DOT-516 Done.
-  Deletable by its owner after a merged-branch check.
-- dot-518-ci-galaxy-free — merged as PR #254; retro: DOT-518 Done.
-  Deletable by its owner.
-- dot-503-hermetic-herdr — PR #251 closed as superseded, DOT-503 claim
-  released; retro: superseded, no merge. Deletable by its owner.
-- dot-519-upgrade-contract, dot-505-roborev-push-gates — tied to open tasks
-  (DOT-519, DOT-505); owner: writer lineage; stay.
-- retro-pr203, retro-followups(+v2), retro-batch3, retro-ci-head-evidence,
-  retro-fixes — owner: the retro-batch sessions; PRs #240/#239/#227/#226
-  open, author review pending; stay until merged.
-- claude-harness-bash, roborev-fixes (detached HEADs) — unowned /
-  author-triage: no current claim visible; leave until the author names an
-  owner.
+- dot-516-steering-lines — owner: the DOT-516 steering session (bdavis@pop-os,
+  opencode; merged the branch locally as 4473a7dcc, then recorded the task
+  done). Retro: DOT-516 Done, landed. Cleanup: worktree deletable by that
+  owner after a merged-branch check (git branch --merged main).
+- dot-518-ci-galaxy-free — owner: the DOT-518 CI-galaxy session (its claim
+  and implementation notes are on the DOT-518 task; merged as PR #254).
+  Retro: DOT-518 Done. Cleanup: deletable by that owner after the merged
+  check.
+- dot-503-hermetic-herdr — owner: the DOT-503 session (claim released
+  2026-12-28; superseded by the DOT-507 reconciliation). Retro: superseded —
+  PR #251 closed byte-identical to main, no merge; the settled scope moved
+  to DOT-507. Cleanup: deletable by that owner or the author.
+- dot-519-upgrade-contract — owner: the session that claimed DOT-519 (claim
+  6181c014). Retro: pending — DOT-519 To Do. Stays.
+- dot-505-roborev-push-gates — owner: the session claiming DOT-505 (claim
+  fa075c4bd). Retro: pending — DOT-505 To Do. Stays.
+- backlog-DOT-531 — owner: the DOT-531 session (venv ansible-core shadowing;
+  its task is In Progress with the 3.14 pin resolution). Retro: pending.
+  Stays.
+- backlog-DOT-532 — owner: the DOT-532 writer session, active 2026-12-31.
+  Retro: pending — implementation on its branch. Stays; its range reviews
+  are its loop's.
+- backlog-DOT-317, backlog-DOT-431, backlog-completed-moves — owner: the
+  queue-machinery sessions that created them (DOT-317 changelog collector,
+  DOT-431 pytest-busy, the completed-storage moves). Retro: their tasks'
+  records. Stays until their owners sweep them.
+- topic-orca — owner: the orca landing session (DOT-535's notes name its
+  state). Retro: pending — DOT-535 To Do. Stays until merged.
+- retro-pr203 — owner: the PR-203 retro session; retro: the batch's capture
+  lives in open PR #240. Stays until merged.
+- retro-followups and retro-followups-v2 — owner: the retro-followups
+  session; retro: open PR #239 (v2 is its revision branch). Stays.
+- retro-batch3 — owner: the batch-3 retro session; retro: open PR #227.
+  Stays.
+- retro-ci-head-evidence — owner: the CI-head-evidence retro session; retro:
+  open PR #226. Stays.
+- retro-fixes — owner: the retro-ci-guard lineage (detached HEAD in this
+  snapshot); retro: folded into the retro-batch PRs; disposition is
+  author-triage. Do not touch until named.
+- claude-harness-bash — unowned / author-triage: detached HEAD, no visible
+  task. Retro: N/A until the author names what it holds.
+- roborev-fixes — unowned / author-triage: detached HEAD, no visible task.
+  Retro: N/A until triaged.
 - closeout-retro-20261231 (branch agent/closeout-retro-20261231) — created
   after this snapshot; owner: the DOT-536 retro session, active, carrying
-  unmerged DOT-536/AGENTS commits; stays until its work merges; excluded
-  from any sweep while active.
-- lore-\* and older strays (lore-help-docs, lore-provider-header,
-  loreai-vm-header, loreai-key-capture, loreai-plugin-verify, lore-restore,
-  gita-registration, gita-worktree, session-agent, orch\_*, oc-agentsview,
-  pr-131, ci-*) — unowned / author-triage in this snapshot: they predate
-  this session; leave until the author or an owner triages.
+  unmerged DOT-536/AGENTS commits. Retro: this is the DOT-536 capture in
+  flight. Stays until its work merges; excluded from any sweep while active.
+- lore-help-docs, lore-provider-header, loreai-vm-header, loreai-key-capture,
+  loreai-plugin-verify, lore-restore — owner: the Lore plugin thread sessions
+  (DOT-242.x-DOT-308 lineage; several landed as PRs, the unmerged remainder
+  unverifiable from this snapshot). Retro: their tasks' records. Do not
+  touch until the author or an owner names the current claim.
+- gita-registration, gita-worktree, session-agent, orch_mig, orch_rec_guards,
+  orch_sub_migimpl, orch_sub_oc2guard, orch_sub_vrun, oc-agentsview — owner:
+  the orchestration-migration and gita thread sessions (DOT-306/386-388
+  lineage). Retro: their tasks' records; current claims unverifiable from
+  this snapshot — author-triage for the remainder. Do not touch until named.
+- pr-131, ci-combined, ci-suite-a, changelog-106, changelog-collect-retry,
+  topics-upgrade-tags, apt-keyring-asc-fix, vm-cleanup-impl,
+  dot-339-fact-vars, dot314-junit, dot434-robo-fixes, dot434-sync-verify,
+  docs-path-fix, czd-drift, contextual-command, ansible-lint-gate,
+  dot-305-note, retro2-flat, taskclose, mise-rust-ownership, dot-281-pr,
+  backlog-carve, retro-dot335, retro-doc-rules, retro-tooling-notes,
+  retro-readfork, retro-findings — unowned / author-triage in this snapshot:
+  they predate this session, no current claim visible; retro state lives in
+  their (mostly completed) tasks. Do not touch until the author names
+  owners.
 
 Ship:
 
