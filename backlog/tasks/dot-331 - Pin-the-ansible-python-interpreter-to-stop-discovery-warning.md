@@ -1,13 +1,14 @@
 ---
 id: DOT-331
 title: Pin the ansible python interpreter to stop the discovery warning
-status: To Do
+status: Done
 created_date: 2026-11-09 00:00
 labels:
 - ansible
 - warning
 - self-healing
 priority: medium
+updated_date: 2027-01-01 05:26
 ---
 
 ## Description
@@ -60,3 +61,9 @@ hides the warning without pinning — likely the wrong choice for this task).
 - [ ] the pin resolves at deploy time (no hardcoded per-user mise path)
 - [ ] verified on a non-author machine shape where python differs
 <!-- SECTION:ACCEPTANCE:END -->
+
+## Implementation Notes
+
+<!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+Superseded by DOT-539 (2026-12-31, roborev review 1943 finding 1): DOT-539 is the same interpreter-pin work with the December 2026 incident evidence. Closed via supersession, not completion - the deliverable is tracked and verified in DOT-539, which carries this task's non-author-machine verification requirement as its AC #4.
+<!-- SECTION:IMPLEMENTATION_NOTES:END -->
