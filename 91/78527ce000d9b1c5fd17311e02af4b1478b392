@@ -1,0 +1,19 @@
+"backlog/tasks/dot-531 - venv-ansible-core-test-vm-group-breaks-under-Python-3.15-and-shadows-the-working-mise-ansible.md"
+  s_c8626b94edf108::t_8454044a60fe9b 3,7,68,70-71,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9178527ce000d9b1c5fd17311e02af4b1478b392",
+  "prompts": {},
+  "sessions": {
+    "s_c8626b94edf108": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d41081311ffewE32T7fsbgvvf4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
