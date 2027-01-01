@@ -1,0 +1,14 @@
+"backlog/tasks/dot-532 - Own-the-gh-credential-helper-block-in-the-gitconfig-template-capture-the-machine-local-drift.md"
+  h_3789f648fd203c 3,7-8,11,13-17,23,40,44,46,50,56,59,61,69,71,73-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e5136bccc316186ddab4f8fa5ed1aa3b53475ac7",
+  "prompts": {},
+  "humans": {
+    "h_3789f648fd203c": {
+      "author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
