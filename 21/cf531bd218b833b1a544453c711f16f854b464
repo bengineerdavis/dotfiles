@@ -1,0 +1,31 @@
+changelog.d/20270101_120000_bengineerdavis_gate-range-ref-match.md
+  s_4360d992e4ee61::t_df40e395411d61 1-8
+tests/hooks/test_check_roborev_open.py
+  s_4360d992e4ee61::t_eb68c815843d59 383-387,390-407,409-416,418-419,422-449,451,457-459,462-472,479-492
+  s_4360d992e4ee61::t_933add6b642c48 453-456
+  s_4360d992e4ee61::t_a02ef20b312792 473-474,478
+  s_4360d992e4ee61::t_7049819563aae6 408
+  s_4360d992e4ee61::t_4cabcae95f03f7 388-389,417
+  s_4360d992e4ee61::t_133c3550e90798 420-421,450,452,460-461
+  s_4360d992e4ee61::t_dc4ba3327150ea 475-477
+scripts/check_roborev_open.py
+  s_4360d992e4ee61::t_165336b3767572 13-15
+  s_4360d992e4ee61::t_12c5918f411227 168
+  s_4360d992e4ee61::t_b8f769f8766e83 132-161,166-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "21cf531bd218b833b1a544453c711f16f854b464",
+  "prompts": {},
+  "sessions": {
+    "s_4360d992e4ee61": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796ae0ffey15wOZ2GOMyuWC",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
