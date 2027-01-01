@@ -1,13 +1,14 @@
 ---
 id: DOT-529
 title: deb822 check-mode on library-less hosts, and docker parity
-status: To Do
+status: Done
 created_date: 2026-12-28 10:57
 orchestration:
   status_key: inprogress
   version: 3
   lease_owner: opencode-ses_d3a51d9a-pop-os
   lease_expires_at: '2027-01-01T08:27:42.915171Z'
+updated_date: 2027-01-01 19:27
 ---
 
 ## Description
@@ -76,6 +77,27 @@ chain handoff's "DOT-509 eligible" line was stale on this point.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
+Shipped as PR #259 (merge c0d122317632a7e49bb2f312bd0a0d2683ac53;
+implementation commits 6fe241ef3 docker and 1f10336cb mise plus the
+review-response commit 1600aba58; the review history lives in the closed
+roborev jobs 1977/1978/1986/2031/2054/2098 and the PR body). Both topics
+now match the git reference: `install_python_debian: true` on the
+state-present deb822 task, docker's teardown replaced with plain
+`ansible.builtin.file` removal of `docker.sources` (offline,
+dependency-free), the check-mode fail-loud contract documented beside
+each task and in both topic READMEs, and mise's missing per-topic
+CHANGELOG created. The two-axis review's adjustments folded in
+(1600aba58): the darwin-skip direction mutation-proven by guard removal
+(both `[darwin-skips]` cases red by execution), probe date and version
+restored to the ported comments, the in-topic teardown record, doc tests
+pinned to stable tokens, and the shared harness
+(`tests/topics/conftest.py`). The review's queue items landed on
+DOT-509's record (the `.asc` signed_by mismatch, git's check-mode docs
+gap, the managers.yaml count). Verified: tests/topics + tests/backlog +
+tests/run_role 333 passed pre-refactor; the two suites 10 passed
+post-refactor with M1/M9/M10 re-proven red; CI run 53186114616 green on
+the merged head. DOT-509 (the shared macro) is the inheriting task.
 
 <!-- SECTION:FINAL_SUMMARY:END -->
 

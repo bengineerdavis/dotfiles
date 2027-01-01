@@ -1,8 +1,9 @@
 ---
 id: DOT-536
 title: 'Retro: capture findings from the 2026-12-28 review-sweep and closeout session'
-status: To Do
+status: Done
 created_date: 2026-12-30 06:13
+updated_date: 2027-01-01 05:39
 ---
 
 ## Description
@@ -51,19 +52,24 @@ Constraints:
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 the route-note attribution one-liner is in AGENTS.md § Answer the roborev reviews with the roborev-1826 citation
-- [ ] #2 the roborev job-wait listener one-liner is in AGENTS.md § Answer the roborev reviews with the 1825/1826 measurement
-- [ ] #3 the manual roborev review enqueue one-liner is in AGENTS.md § Answer the roborev reviews with the cec7ffbc/8ad29a89 measurement
-- [ ] #4 the MM-column clobber rule one-liner is in AGENTS.md § Applying is main-only with the mise/gitconfig example cited with its measurement date (2026-12-28)
-- [ ] #5 the coordinate-before-recutting note is recorded in queue prose or AGENTS.md with the PR #251 supersession citation
-- [ ] #6 each landed line names exactly one source of truth location and adds no restatement of an existing section
+- [x] #1 the route-note attribution one-liner is in AGENTS.md § Answer the roborev reviews with the roborev-1826 citation
+- [x] #2 the roborev job-wait listener one-liner is in AGENTS.md § Answer the roborev reviews with the 1825/1826 measurement
+- [x] #3 the manual roborev review enqueue one-liner is in AGENTS.md § Answer the roborev reviews with the cec7ffbc/8ad29a89 measurement
+- [x] #4 the MM-column clobber rule one-liner is in AGENTS.md § Applying is main-only with the mise/gitconfig example cited with its measurement date (2026-12-28)
+- [x] #5 the coordinate-before-recutting note is recorded in queue prose or AGENTS.md with the PR #251 supersession citation
+- [x] #6 each landed line names exactly one source of truth location and adds no restatement of an existing section
 
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
-
+Landed 2026-12-31 on agent/closeout-retro-20261231, commit 2554efbf (plus
+the roborev-form qualification from review 1900 in dd786932): five one-liners
+plus the cwd-relative chezmoi target lesson (measured 2026-12-31 — bare
+`dotfiles` from the shared checkout failed "not managed"; absolute
+`~/dotfiles` is the form). Each line carries its review id or measurement
+date. Merge to main pending the maintainer's go.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
