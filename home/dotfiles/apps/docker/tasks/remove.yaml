@@ -23,14 +23,16 @@
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: "Docker (Debian): drop Docker's official apt repository"
-  ansible.builtin.deb822_repository:
-    name: docker
-    types: [deb]
-    uris: "https://download.docker.com/linux/{{ docker_apt_distro }}"
-    suites: ["{{ ansible_facts['distribution_release'] }}"]
-    components: [stable]
-    architectures: "{{ docker_apt_arch }}"
-    signed_by: /etc/apt/keyrings/docker.gpg
+  # A plain file removal, not the deb822 module: teardown must not need the
+  # Python `debian` library installed on demand (an apt operation that can
+  # fail) — a broken or unreachable repository is a normal reason to tear it
+  # down, and the removal must be offline-capable and dependency-free (the
+  # git topic's teardown doctrine, roborev job 1740). The managed source's
+  # path is deterministic: the module writes
+  # /etc/apt/sources.list.d/<name>.sources and this topic's name is docker
+  # (the path this topic's changelog has recorded since 2026-11-02).
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/docker.sources
     state: absent
   become: true
   when: ansible_facts['os_family'] == 'Debian'

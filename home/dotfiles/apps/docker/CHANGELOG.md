@@ -18,6 +18,13 @@ edge cases". Section names follow antsibull-changelog.
   install.yaml now adds Docker's official repo and installs the CE stack
   (docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin,
   docker-compose-plugin, docker-ce-rootless-extras).
+- 2026-12-30: the repository teardown no longer invokes the
+  `deb822_repository` module. The module needs the Python `debian` library
+  and would install it on demand — an apt operation that can fail — so a
+  broken or unreachable repository could block its own removal. remove.yaml
+  now drops `/etc/apt/sources.list.d/docker.sources` with plain
+  `ansible.builtin.file`, offline and dependency-free (the git topic's
+  teardown doctrine, roborev job 1740).
 
 ### minor_changes
 
@@ -42,6 +49,11 @@ edge cases". Section names follow antsibull-changelog.
   policy recorded the same day (see policy/personal.yaml § packaging): snap
   banned, portability across the Linux/Unix family required, Debian-proper
   mechanisms the default.
+- 2026-12-30: the repository task sets `install_python_debian: true`. The
+  module's parser needs the Python `debian` library; without the flag the
+  install fails on a minimal host before the source exists (the gap
+  apps/git measured, roborev job 1679). Parity with the git topic's
+  reference implementation (DOT-529).
 
 ### known_issues
 
