@@ -1,0 +1,19 @@
+tests/chezmoi/test_git_global_config.py
+  s_641bac459c376c::t_617d0dae210391 121-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "410fed45a3e811bc5fa35b4e76a5186877740bf2",
+  "prompts": {},
+  "sessions": {
+    "s_641bac459c376c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d9f824affeZVSRTDOgBhqU7b",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
