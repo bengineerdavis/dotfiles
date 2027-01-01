@@ -1,0 +1,68 @@
+home/dotfiles/roles/deb822_repo/README.md
+  s_fb73bae0701e94::t_d881084bc431de 60-74,80-97
+  s_fb73bae0701e94::t_b61304084659c3 98
+home/dotfiles/roles/deb822_repo/tasks/main.yaml
+  s_fb73bae0701e94::t_188b8c43e3049a 52-78
+  s_fb73bae0701e94::t_972eefec7812d8 117-134,144-162
+  s_fb73bae0701e94::t_a4b9ff880b7cf5 365-367,369
+  s_fb73bae0701e94::t_032da9372943ce 19-22
+tests/topics/conftest.py
+  s_fb73bae0701e94::t_98bdadb5be2070 45-73
+  s_fb73bae0701e94::t_b028a6f1d66014 83-92,95,110-115
+  s_4360d992e4ee61::t_630982bf8672d1 44
+home/dotfiles/apps/docker/tasks/remove.yaml
+  s_fb73bae0701e94::t_1bbd858a1836e5 38
+home/dotfiles/apps/docker/tasks/install.yaml
+  s_fb73bae0701e94::t_685db484b4762c 46-51,64-66
+  s_fb73bae0701e94::t_2f8458b0617b2b 42
+home/dotfiles/apps/docker/vars/main.yaml
+  s_fb73bae0701e94::t_dd8c327b58013a 16-22
+tests/topics/test_deb822_repo_role.py
+  s_fb73bae0701e94::t_1eabe76d2b6038 7-11,20-32,70-73,83,99-103,106-108,112-121,146,151-153,155-157,159,166,170,175,177,182,185,188-189,192-195,197,199,204-276,285,287-303,342-344,360,362,364,366-367,370-375,377,379-383,385,392,404-415,429-441,447-450,453-454,456-460,464-470,475,480,488,496,499,501,508,512,517-523,529-551,553-555,558-572,575-580,582,598,638-644,646-650,654-655
+  s_fb73bae0701e94::t_42008a3f37fbbc 346,390,416-428
+  s_fb73bae0701e94::t_2def8a42f321d2 277-284,286,524-528,651-652
+  s_fb73bae0701e94::t_3615fa58cdf891 85-88,363,386-389,391
+  s_fb73bae0701e94::t_ed361b7f091546 401-403
+  s_6c9391805a4ae3::t_5f65a16f1a1d77 84,89
+tests/topics/test_docker_topic.py
+  s_fb73bae0701e94::t_e4e99b0ba2b5e1 7,9-19,34-43,66-68,76,82-86,96-98,103,105-106,143-169,184-186,188,191-193
+  s_fb73bae0701e94::t_944ec37e69eace 187,189
+  s_fb73bae0701e94::t_3368e0b8c8d885 170-183,190
+  s_fb73bae0701e94::t_4a79528e53af90 44-48
+home/dotfiles/roles/deb822_repo/defaults/main.yaml
+  s_fb73bae0701e94::t_fd72c408a9fccd 66-73
+  s_fb73bae0701e94::t_03d0302799a3f0 76-82,84
+  s_fb73bae0701e94::t_db6ade8751ab48 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6706786337cb6490ba3d53223a6fe63a20a92f7f",
+  "prompts": {},
+  "sessions": {
+    "s_4360d992e4ee61": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796ae0ffey15wOZ2GOMyuWC",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_6c9391805a4ae3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d85a6548effe10rl68hC6WEVHR",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
