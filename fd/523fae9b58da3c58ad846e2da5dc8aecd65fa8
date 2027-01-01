@@ -1,0 +1,71 @@
+"backlog/completed/dot-529 - deb822-check-mode-on-library-less-hosts-and-docker-parity.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-169
+"backlog/completed/dot-536 - Retro-capture-findings-from-the-2026-12-28-review-sweep-and-closeout-session.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-85
+"backlog/tasks/dot-428 - Gate-branch-reaping-on-open-backlog-tasks-refuse-or-escalate-when-a-reap-eligible-branch-carries-claimed-work.md"
+  s_fb73bae0701e94::t_5337cec3039be0 3,7-8,15,29,33,35,37,39-43,50-65,75,77
+AGENTS.md
+  s_fb73bae0701e94::t_5337cec3039be0 449-453,557-564,723-738
+"backlog/completed/dot-331 - Pin-the-ansible-python-interpreter-to-stop-discovery-warning.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-69
+"backlog/completed/dot-538 - Settle-the-unpinned-mise-python-3.15.3-install-breaking-ansible-s-module-discovery.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-62
+backlog/docs/handoffs/retro-orchestrator.md
+  s_fb73bae0701e94::t_5337cec3039be0 1-47
+tests/hooks/test_check_roborev_open.py
+  s_fb73bae0701e94::t_5337cec3039be0 383-577
+"backlog/tasks/dot-531 - venv-ansible-core-test-vm-group-breaks-under-Python-3.15-and-shadows-the-working-mise-ansible.md"
+  s_fb73bae0701e94::t_5337cec3039be0 9-13,90-157
+"backlog/tasks/dot-535 - Land-the-apps-orca-topic-from-the-topic-orca-branch.md"
+  s_fb73bae0701e94::t_5337cec3039be0 39-73
+"backlog/decisions/decision-13 - Dependabot-pillow-alert-47-waits-on-upstream-no-patched-release-exists.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-44
+"backlog/tasks/dot-532 - Own-the-gh-credential-helper-block-in-the-gitconfig-template-capture-the-machine-local-drift.md"
+  s_fb73bae0701e94::t_5337cec3039be0 3,7-8,11,13-17,23,40,44,46,50,56,59,61,69,71,73-139
+"backlog/tasks/dot-547 - Serialize-the-pre-push-test-matrix-and-make-junit-evidence-per-run.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-59
+"backlog/completed/dot-486 - Make-the-dotagents-version-owner-guard-cover-every-caller-and-npm-spelling.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-119
+CHANGELOG.md
+  s_fb73bae0701e94::t_5337cec3039be0 21-33
+"backlog/tasks/dot-509 - Shared-deb822-third-party-repo-macro-for-Debian-family-topics.md"
+  s_fb73bae0701e94::t_5337cec3039be0 8-12,147-165
+"backlog/tasks/dot-551 - Retro-orchestrator-land-DOT-428-DOT-429-DOT-430-DOT-470-DOT-473-one-branch-worktree-each-DOT-526-already-landed-worktree-cleanup-after-each-merge.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-34
+"backlog/tasks/dot-545 - Triage-Dependabot-alerts-and-break-them-up-by-topic.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-142
+"backlog/completed/dot-438 - Remove-the-stale-unmanaged-dotfiles-files-that-shadow-16-topics-role-entries.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-96
+"backlog/tasks/dot-544 - Triage-apps-apt-cache-update-failure-audiobookshelf-PPA-release-info-change.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-107
+"backlog/tasks/dot-546 - Gate-a-branch-s-range-review-must-not-block-main-via-its-base-commit.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-45
+"backlog/tasks/dot-549 - Upgrade-wcmatch-to-12.0.5-in-the-test-vm-group-2-Dependabot-alerts-uv.lock.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-46
+"backlog/tasks/dot-550 - Upgrade-setuptools-to-84.1.0-in-the-test-llm-group-1-Dependabot-alert-uv.lock.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-39
+"backlog/tasks/dot-548 - Upgrade-pillow-to-13.0.0-in-the-test-group-44-Dependabot-alerts-uv.lock.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-47
+scripts/check_roborev_open.py
+  s_fb73bae0701e94::t_5337cec3039be0 13-15,132-175,180-182
+"backlog/tasks/dot-526 - Settle-the-ccc-sync-drift-capture-the-machine-local-mise-task-into-source-or-discard-it-with-the-workflow-documented.md"
+  s_fb73bae0701e94::t_5337cec3039be0 5,11-14,39-41,47-49,51-65,71-82,88-123
+"backlog/completed/dot-516 - Steering-file-one-liners-from-the-2026-12-27-session-retro.md"
+  s_fb73bae0701e94::t_5337cec3039be0 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fd523fae9b58da3c58ad846e2da5dc8aecd65fa8",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
