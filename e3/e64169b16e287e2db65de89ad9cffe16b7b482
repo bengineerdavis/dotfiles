@@ -1,0 +1,30 @@
+scripts/roborev-commit-gate.py
+  s_f2a69986f31be2::t_54d0b870081f2e 177-182
+  s_f2a69986f31be2::t_7cb7b06e45ddfd 13,43-96,102
+  s_f2a69986f31be2::t_650e46fdcd424e 104-109
+changelog.d/20270101_200519_bengineerdavis_roborev_gate_followup.md
+  s_f2a69986f31be2::t_c4096e3ae738cd 1-19
+scripts/roborev-branch-gate.py
+  s_f2a69986f31be2::t_598e1e96ce467f 16,71-136,157,172-178
+prek.toml
+  s_f2a69986f31be2::t_c72bd343ce0eed 318-319
+tests/hooks/test_roborev_hooks.py
+  s_f2a69986f31be2::t_303b16bdefefa7 86-92
+  s_f2a69986f31be2::t_9825e4f906fc35 82-85,93-103,293-313,414-465,787-811
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e3e64169b16e287e2db65de89ad9cffe16b7b482",
+  "prompts": {},
+  "sessions": {
+    "s_f2a69986f31be2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de744d6f9ffebWBP6RyiQuVim4",
+        "model": "~deepseek/deepseek-flash-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
