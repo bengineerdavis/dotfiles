@@ -1,0 +1,39 @@
+tests/hooks/test_check_roborev_open.py
+  s_84b52d82a909aa::t_b5b73889b9c1b0 9,83-88,116-118,135-138,205-292,296,298,300-303,306-309,313
+  s_004eb781168aa9::t_02df32fc3c8211 293-295,297,299,304-305,310-312,314-317
+tests/hooks/test_roborev_hooks.py
+  s_84b52d82a909aa::t_e449c16d7af50e 20-21
+  s_84b52d82a909aa::t_d9c2ff61879efc 418,420-423,426-566,571,573-574,578-579,583,585-586
+  s_84b52d82a909aa::t_197c126995bdd7 12,76-80,411-417,419,424-425,567-570,572,575-577,580-582,584,587-588
+scripts/check_roborev_open.py
+  s_84b52d82a909aa::t_ef1d666d89f87e 23-24,31-55
+  s_84b52d82a909aa::t_ae19d942b48d04 56-61,224-230,232-256
+scripts/roborev-branch-gate.py
+  s_84b52d82a909aa::t_0eb7e49b0ec329 43,47,51-100,103
+  s_84b52d82a909aa::t_6025fa75d817a3 166
+  s_84b52d82a909aa::t_e5b21a5cb4ec79 14,19,26-42,44-46,48-50,101-102,104-134,154-155,157,167-168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "94882b0fbe5f567ec502eb6a0ed19e2896734f6a",
+  "prompts": {},
+  "sessions": {
+    "s_004eb781168aa9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796adbffeQWZOvCS4nme0mi",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_84b52d82a909aa": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e3bf7bcb8ffe9yfbRbVgIpbVhB",
+        "model": "~deepseek/deepseek-flash-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
