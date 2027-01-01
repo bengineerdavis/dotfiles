@@ -30,8 +30,11 @@
 - name: "mise (Debian): add apt repository"
   # The module's parser needs the Python `debian` library, absent on a
   # minimal supported host; the pinned module installs it on demand with
-  # install_python_debian (probe-verified via ansible-doc: default false,
-  # runs `apt install python3-debian`) — without the flag the task fails
+  # install_python_debian (probe-verified via ansible-doc 2026-12-31 on
+  # the pinned 2.21.5; module source re-verified 2027-01-01 on 2.22.1:
+  # default false, and the on-demand install is two apt operations —
+  # `apt update`, then `apt install python3-debian`) — without the flag
+  # the task fails
   # before the source exists (the gap apps/git measured, roborev job 1679).
   #
   # Check mode is the module's fail-loud contract, documented here rather

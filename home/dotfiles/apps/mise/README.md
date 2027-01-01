@@ -62,6 +62,11 @@ library the module fails immediately and its message names the fix. That
 fail-loud contract is deliberate — check mode does not simulate the
 would-be operation (DOT-529).
 
+The install creates the apt source and keyring; `remove.yaml` tears down
+neither yet. The shared deb822 macro task (DOT-509) owns adding that
+teardown — until it lands, removing the topic leaves the source and
+keyring behind.
+
 ## Links
 
 - [project website](https://mise.jdx.dev/)
