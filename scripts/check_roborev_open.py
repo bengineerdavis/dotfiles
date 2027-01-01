@@ -10,6 +10,9 @@ Scope: the commits named by git's pre-push ref-update lines (stdin). When
 there is no hook input (manual run) it falls back to upstream..HEAD, or
 origin/main..HEAD. Existing open reviews on older main commits do not block
 unrelated pushes — a gate red on arrival is a gate everyone learns to bypass.
+A range review (`base..tip`) is matched by the commits its range contains,
+never by its endpoint tokens: the base endpoint is routinely a pushed main
+commit that the range does not review.
 
 A queued/running review has no verdict yet; the script waits for it so a push
 cannot slip past before the review finishes. Fail-open when roborev is
@@ -126,10 +129,57 @@ def _is_pending(job: dict[str, Any]) -> bool:
     return not job.get("closed", False) and job.get("verdict") in (None, "")
 
 
+_EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def _resolve_commit(token: str) -> str | None:
+    rev = _git("rev-parse", "--verify", "--quiet", f"{token}^{{commit}}")
+    if rev.returncode != 0:
+        return None
+    return rev.stdout.strip() or None
+
+
+def _range_commit_set(git_ref: str) -> set[str] | None:
+    """Commits a base..tip range review covers, or None when git_ref is not a
+    range or its endpoints cannot be resolved.
+
+    A range's endpoint tokens are not what it reviews: `base..tip` covers
+    the commits between them. The base endpoint is routinely a pushed main
+    commit, so prefix-matching the tokens blocks unrelated pushes
+    (DOT-546). Match on the range's commits instead. A range starting at
+    a root commit names the empty tree as base — a tree, so rev-parse
+    cannot peel it to a commit; its reviewed set is rev-list tip. An
+    unresolvable range (unknown SHA, pruned history) falls back to the
+    pre-DOT-546 prefix match by design: blocking every push on one
+    unresolvable review would recreate the stale-review over-blocking
+    this gate exists to prevent. Roborev unavailability is a separate
+    fail-open rule (module docstring).
+    """
+    tokens = re.findall(r"[0-9a-f]{7,40}", git_ref)
+    if ".." not in git_ref or len(tokens) < 2:
+        return None
+    base = _resolve_commit(tokens[0])
+    tip = _resolve_commit(tokens[-1])
+    if base is None and tokens[0].lower() == _EMPTY_TREE_SHA:
+        if tip is None:
+            return None
+        revs = _git("rev-list", tip)
+    elif base is None or tip is None:
+        return None
+    else:
+        revs = _git("rev-list", f"{base}..{tip}")
+    if revs.returncode != 0:
+        return None
+    return {line.strip() for line in revs.stdout.splitlines() if line.strip()}
+
+
 def _ref_matches(git_ref: Any, commits: set[str]) -> bool:
     """True when the job's git_ref names one of the pushed commits."""
     if not isinstance(git_ref, str):
         return False
+    range_commits = _range_commit_set(git_ref)
+    if range_commits is not None:
+        return bool(range_commits & commits)
     for token in re.findall(r"[0-9a-f]{7,40}", git_ref):
         if any(sha.startswith(token) or token.startswith(sha) for sha in commits):
             return True

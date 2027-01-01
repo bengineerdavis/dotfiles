@@ -380,3 +380,198 @@ def test_explicit_url_or_unknown_destination_does_not_fall_back_to_origin(
     assert result.returncode == 1
     assert "#18" in result.stderr
     assert "refusing to push unchecked" not in result.stderr
+
+
+def _diverged_repo(tmp_path: pathlib.Path) -> tuple[pathlib.Path, str, str, str, str]:
+    """main: c1 <- c2; feature: branched at c2, then f1 <- f2.
+
+    Range reviews name two endpoints (base..tip), so the tests need a
+    history where a range's endpoints sit on different sides of a push.
+    """
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-b", "main")
+    for content, message in (("a\n", "c1"), ("a2\n", "c2")):
+        (repo / "a.txt").write_text(content)
+        _git(repo, "add", ".")
+        _git(repo, "commit", "-m", message)
+    c2 = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "checkout", "-b", "feature")
+    (repo / "b.txt").write_text("b\n")
+    _git(repo, "add", "b.txt")
+    _git(repo, "commit", "-m", "f1")
+    f1 = _git(repo, "rev-parse", "HEAD")
+    (repo / "b.txt").write_text("more feature work\n")
+    _git(repo, "add", "b.txt")
+    _git(repo, "commit", "-m", "f2")
+    f2 = _git(repo, "rev-parse", "HEAD")
+    c1 = _git(repo, "rev-parse", "main~")
+    return repo, c1, c2, f1, f2
+
+
+def _push_line(branch: str, local_sha: str, remote_sha: str) -> str:
+    return f"refs/heads/{branch} {local_sha} refs/heads/{branch} {remote_sha}\n"
+
+
+def test_range_review_of_unpushed_commits_does_not_block(tmp_path):
+    """A range review over commits all outside the push is green."""
+    repo, c1, c2, f1, f2 = _diverged_repo(tmp_path)
+    _git(repo, "checkout", "main")
+    # Pushing main c1..c2 sends only c2; the feature range f1..f2
+    # is unpushed.
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(19, f"{f1}...{f2}")],
+        input_text=_push_line("main", c2, c1),
+    )
+
+    assert result.returncode == 0
+
+
+def test_range_review_containing_pushed_commit_blocks(tmp_path):
+    """A range review that covers commits in the push still blocks."""
+    repo, _c1, c2, _f1, f2 = _diverged_repo(tmp_path)
+    _git(repo, "checkout", "feature")
+    # Pushing feature c2..f2 sends f1 and f2; the branch's range review
+    # (base c2...tip f2) covers both of them.
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(20, f"{c2}...{f2}")],
+        input_text=_push_line("feature", f2, c2),
+    )
+
+    assert result.returncode == 1
+    assert "#20" in result.stderr
+
+
+def test_range_review_base_pushed_tip_unpushed_does_not_block(tmp_path):
+    """A branch range review whose base endpoint is a pushed commit.
+
+    This is the live bug (DOT-546): the review carries base (pushed) and
+    tip (unpushed branch tip) endpoints, but the commits it reviewed
+    live only on the branch. Prefix-matching the base token blocked
+    every main push that included it; the range's commits, not its
+    endpoints, decide.
+    """
+    repo, c1, c2, f1, _f2 = _diverged_repo(tmp_path)
+    _git(repo, "checkout", "main")
+    # Pushing main c1..c2 sends only c2 — the range review's base
+    # endpoint, not a commit it reviewed.
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(21, f"{c2}...{f1}")],
+        input_text=_push_line("main", c2, c1),
+    )
+
+    assert result.returncode == 0
+
+
+def test_unresolvable_range_endpoint_falls_back_to_prefix_match(tmp_path):
+    """An unresolvable endpoint falls back to prefix matching.
+
+    Rev-parse cannot resolve every endpoint (unknown SHA, pruned
+    history). The fallback is the old prefix matching, which blocks on
+    any matching token — fail-closed for data problems.
+    """
+    repo, c1, c2, _f1, _f2 = _diverged_repo(tmp_path)
+    _git(repo, "checkout", "main")
+    unknown_sha = "d" * 7  # no commit in this repo starts with ddddddd
+    # Tip resolves to c2 (a pushed commit), base does not resolve: the
+    # fallback must prefix-match the tip token and block.
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(22, f"{unknown_sha}...{c2}")],
+        input_text=_push_line("main", c2, c1),
+    )
+
+    assert result.returncode == 1
+    assert "#22" in result.stderr
+
+
+def test_root_inclusive_range_review_blocks_interior_push(tmp_path):
+    """A root-inclusive range review blocks an interior-commit push.
+
+    A range starting at a branch's first commit names the empty tree as
+    base — a tree, not a commit, so rev-parse cannot resolve it with
+    ^{commit}. Treating that as an unresolvable endpoint would fall back
+    to prefix matching and miss a push of an interior commit (reviewed,
+    but neither endpoint). The root-inclusive reviewed set is
+    rev-list tip.
+    """
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-b", "main")
+    for content, message in (("a\n", "c1"), ("a2\n", "c2"), ("a3\n", "c3")):
+        (repo / "a.txt").write_text(content)
+        _git(repo, "add", "a.txt")
+        _git(repo, "commit", "-m", message)
+    c2 = _git(repo, "rev-parse", "main~")
+    c3 = _git(repo, "rev-parse", "main")
+    empty_tree = _git(repo, "hash-object", "-t", "tree", "--stdin")
+    assert empty_tree == "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+    # The job reviewed c1..c3 (tip c3, unpushed); the push sends c2.
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(23, f"{empty_tree}...{c3}")],
+        input_text=_push_line("main", c2, _git(repo, "rev-parse", "main~2")),
+    )
+
+    assert result.returncode == 1
+    assert "#23" in result.stderr
+
+
+def _prune_tip(repo: pathlib.Path) -> str:
+    """Create a commit on main, abandon it, and gc it out of the ODB."""
+    _git(repo, "commit", "--allow-empty", "-m", "to be pruned")
+    pruned = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "reset", "--hard", "HEAD~1")
+    _git(repo, "reflog", "expire", "--expire=now", "--all")
+    _git(repo, "gc", "--prune=now", "--quiet")
+    return pruned
+
+
+def test_pruned_tip_range_still_blocks_on_matching_base(tmp_path):
+    """A range whose tip was gc-pruned falls back to endpoint matching.
+
+    The fallback is not a blanket green: the resolvable base token still
+    blocks when it names a pushed commit. (gc pruning is how a range tip
+    leaves the object database after its branch was reset.)
+    """
+    repo, c1, c2, _f1, _f2 = _diverged_repo(tmp_path)
+    pruned = _prune_tip(repo)
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(24, f"{c2}...{pruned}")],
+        input_text=_push_line("main", c2, c1),
+    )
+
+    assert result.returncode == 1
+    assert "#24" in result.stderr
+
+
+def test_pruned_tip_range_with_unknown_base_stays_green(tmp_path):
+    """A range whose endpoints are all unresolvable cannot block.
+
+    With no resolvable token, the fallback can neither confirm nor deny
+    overlap; blocking would let one pruned-tip review hold every push
+    hostage — the stale-review over-blocking DOT-546 exists to prevent.
+    Roborev's review of DOT-546 proposed fail-closed blocking here; the
+    test pins the spec ruling (14b91e894) pending the author's revisit.
+    """
+    repo, c1, c2, _f1, _f2 = _diverged_repo(tmp_path)
+    pruned = _prune_tip(repo)
+    unknown_sha = "e" * 7  # no object in this repo starts with eeeeeee
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(25, f"{unknown_sha}...{pruned}")],
+        input_text=_push_line("main", c2, c1),
+    )
+
+    assert result.returncode == 0
