@@ -1,0 +1,19 @@
+"backlog/tasks/dot-486 - Make-the-dotagents-version-owner-guard-cover-every-caller-and-npm-spelling.md"
+  s_c8626b94edf108::t_750cc55f04c09f 15,29,33,35,40,46,52,64,71-72,76,78,82,84,86,99,101,103,105,116,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "535657c89a6f74cbf1e02563b77f4c23d9cb4fc0",
+  "prompts": {},
+  "sessions": {
+    "s_c8626b94edf108": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d41081311ffewE32T7fsbgvvf4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
