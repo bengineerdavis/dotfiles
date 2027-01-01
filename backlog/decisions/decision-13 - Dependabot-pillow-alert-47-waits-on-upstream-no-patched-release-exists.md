@@ -27,7 +27,7 @@ work item is queued for it, because the action is "wait for upstream."
 
 Reachability context for the record: the vulnerable path is exercised in
 this repo only by dev tooling — `tests/ollama_evals` imports PIL at module
-level and the deployed eval renderer `home/dotfiles/apps/ollama/files/ollama-evals`
+level and the deployed eval renderer `home/dotfiles/apps/ollama/files/executable_ollama-evals`
 uses `Image`/`ImageDraw`/`ImageFont` on locally generated images. No
 untrusted image input reaches the flagged code, so the residual risk while
 waiting is negligible.

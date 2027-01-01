@@ -34,8 +34,12 @@ Related: DOT-286 (reap reporting), DOT-426 (carve-out reconciliation docs). Auth
 <!-- AC:BEGIN -->
 
 - [ ] #1 Reaping a branch that carries work for an open task fails, or halts for explicit author approval, naming the task id.
-- [ ] #2 Branches with no matching open task reap unchanged - the gate adds no friction to the clean path.
+- [ ] #2 A branch with no matching open task reaps unchanged ONLY when none of the blockers below exist — an open PR on the branch, a dirty worktree, or a lapsed-but-recent lease all stop the reap even without a task match.
 - [ ] #3 The check runs at reap time or on a cadence automatically, not from agent memory.
+- [ ] #4 A lapsed/stale lease is treated as evidence of recent ownership, matched against a grace window, not read as free.
+- [ ] #5 An open PR whose head is the branch blocks reaping.
+- [ ] #6 A dirty worktree (uncommitted or untracked files) blocks reaping regardless of task state.
+- [ ] #7 The pre-removal stash discipline holds: untracked files are diffed across worktrees before any force-removal.
 
 <!-- AC:END -->
 

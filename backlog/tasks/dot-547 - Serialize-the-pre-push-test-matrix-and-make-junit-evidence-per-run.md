@@ -32,9 +32,11 @@ Directed by the author 2027-01-01 after the DOT-529 session's three-way gate pil
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 Two concurrent pushes cannot write the same junit evidence path: each gate's report lands under its own run-unique path.
+- [ ] #1 Two concurrent pushes cannot write the same junit evidence path: each gate's report lands under its own per-run path — unique per invocation (per-run id such as PID, timestamp, or mktemp, not merely per-branch: two pushes of the same branch and head must not collide).
 - [ ] #2 A push started while another gate holds the matrix waits for it to finish instead of running concurrently.
 - [ ] #3 Verification: the junit path scheme is inspectable in the gate's config and distinguishes runs — tox/pytest invocation shows a per-run component in the --junitxml value.
+- [ ] #4 The gate-start watcher avoids self-matching: with no gate running, a watcher whose own command string contains the polling pattern reports no gate promptly; with a real gate running, the same watcher still detects it (the measured 20-minute idle phantom cannot recur).
+- [ ] #5 The existing gate documentation explains the lock-waiting behavior: a later push waits for the active matrix, what it is waiting on, and what the pusher should do (Ship item 3's documentation deliverable).
 
 <!-- AC:END -->
 

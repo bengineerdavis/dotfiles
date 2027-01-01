@@ -3,8 +3,13 @@ id: DOT-509
 title: Shared deb822 third-party-repo macro for Debian-family topics
 status: To Do
 dependencies:
-  - DOT-529
+- DOT-529
 created_date: 2026-12-27 16:13
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode-ses_d3a51d9a-pop-os
+  lease_expires_at: '2027-01-01T23:28:29.580167Z'
+  version: 1
 ---
 
 ## Description
@@ -48,7 +53,7 @@ Constraints:
   with Mutation: and Failing-test: trailers.
 
 Filed at the author's request 2026-12-27; macro-first — the git PPA block
-(DOT-508) is a candidate consumer after it merges.
+(DOT-508) is the merged reference implementation (8cac332fc, DOT-508 done) and the first candidate macro consumer.
 
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -99,3 +104,22 @@ From the DOT-529 implementation and its PR #259 review (recorded 2027-01-01):
 <!-- DOD:BEGIN -->
 
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-409176b491ac4f609c60d7f1152d8725
+type: claim_task
+actor: opencode-ses_d3a51d9a-pop-os
+timestamp: '2027-01-01T19:28:29.580232Z'
+result: succeeded
+task_id: DOT-509
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '14400'
+```
+inherits the settled DOT-529 pattern; PR #259 merged c0d122317
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
