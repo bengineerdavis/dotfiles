@@ -2,7 +2,7 @@
 id: DOT-526
 title: 'Settle the ccc-sync drift: capture the machine-local mise task into source
   or discard it with the workflow documented'
-status: To Do
+status: Done
 created_date: 2026-12-28 01:05
 labels:
 - mise
@@ -13,6 +13,7 @@ orchestration:
   lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
   lease_expires_at: '2027-01-01T18:47:29.481823Z'
   version: 1
+updated_date: 2027-01-01 20:02
 ---
 
 ## Description
@@ -39,7 +40,7 @@ Surfaced 2026-12-18 during the whisperx lifecycle apply verification; author dir
 <!-- AC:BEGIN -->
 - [x] #1 The decision (capture or discard) is recorded with its reasoning and a date, in an ADR or the task record.
 - [x] #2 The source state matches the decision: a templated entry exists in the mise config source, or the block is gone from the live config and the workflow is documented where the copier-cat template lives.
-- [ ] #3 After the author applies, czd ~/.config/mise/config.toml exits 0 - apply no longer destroys anything.
+- [x] #3 After the author applies, czd ~/.config/mise/config.toml exits 0 - apply no longer destroys anything.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -65,7 +66,18 @@ is the intended outcome, not loss), then czd on the target exits 0.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-
+Settled 2027-01-01. Decision: DISCARD (author ruling) — the ccc refresh is
+a project-specific workflow, not a global mise install. copier-cat e692a5b
+owns it (mise run install-cli, path resolved at runtime via
+{{config_root}}, README documents the deliberate absence of a global
+task). AC #3 proven after the author's approved apply:
+`chezmoi apply --force ~/.config/mise/config.toml` exit 0 (the --force
+covers the MM confirmation prompt — every byte of drift was inventoried
+first, discard-by-ruling), czd on the target exits 0. The apply also
+landed DOT-410's shim-form dotagents tasks the live copy had been missing.
+Live config verified: zero ccc-sync occurrences, dotagents --user form at
+lines 263/267. Record commits 04041a68a + this close-out ride the
+push-pending wave.
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
