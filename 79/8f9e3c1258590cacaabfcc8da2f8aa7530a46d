@@ -1,0 +1,20 @@
+"backlog/tasks/dot-539 - Pin-interpreter-python-in-the-fleet-ansible.cfg-so-module-discovery-stops-auto-selecting.md"
+  s_c8626b94edf108::t_139db8f6ceecb9 41
+  s_c8626b94edf108::t_bb3d573df3b0ca 7-8,15,30-31,35,37,42,58,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "798f9e3c1258590cacaabfcc8da2f8aa7530a46d",
+  "prompts": {},
+  "sessions": {
+    "s_c8626b94edf108": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d41081311ffewE32T7fsbgvvf4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}

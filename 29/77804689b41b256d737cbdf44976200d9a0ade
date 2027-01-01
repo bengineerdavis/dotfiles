@@ -1,0 +1,19 @@
+"backlog/tasks/dot-535 - Land-the-apps-orca-topic-from-the-topic-orca-branch.md"
+  s_3902f52d4c8aa3::t_dbcd9f7c1217af 38-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2977804689b41b256d737cbdf44976200d9a0ade",
+  "prompts": {},
+  "sessions": {
+    "s_3902f52d4c8aa3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449c85d3ffea5iBehZLiiI3Fo",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}

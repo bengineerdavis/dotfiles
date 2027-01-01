@@ -1,0 +1,21 @@
+"backlog/tasks/dot-542 - Add-a-debian-lima-molecule-scenario-for-apps-orca-class-9-VM-e2e.md"
+  s_3902f52d4c8aa3::t_bfa8b86a9bb44b 56-60
+  s_3902f52d4c8aa3::t_c90d8984a93d0e 12-49,53,55,76,78
+  s_3902f52d4c8aa3::t_835abb39e197e3 1-11,50-52,54,61-75,77,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9362cfbd6c8c83323d7f6e311cd4df73b2228638",
+  "prompts": {},
+  "sessions": {
+    "s_3902f52d4c8aa3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449c85d3ffea5iBehZLiiI3Fo",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
