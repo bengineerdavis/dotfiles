@@ -4,8 +4,11 @@ DOT-509 extracts the pattern apps/git landed as the reference (PR #256) at
 the level docker and mise actually shared, and migrates docker onto it as
 the proof consumer. This suite owns the macro's own contract:
 
-- the add direction executed end to end with module doubles, and idempotent
-  on a second run (AC#1)
+- the add direction executed end to end with module doubles, idempotent on
+  a second run (AC#1), and rotation-aware: a changed served key
+  re-dearmours the keyring on the next run
+- the outage contract: a failed key fetch is tolerated while a usable local
+  copy exists and fatal when there is neither
 - the guard as a caller-set positive distribution allow-list, proven by
   behavior in both directions: an allowed distribution opens a PPA-style
   repo, Debian and Linux Mint decline it, and a caller needing the whole
@@ -14,13 +17,19 @@ the proof consumer. This suite owns the macro's own contract:
   and the dearmour residue, offline and dependency-free (AC#3)
 - the no-dearmour shape (mise's armoured-keyring-as-signed_by) runs without
   gpg present — the dearmour gate relents in that direction too
+- caller-contract preflights failing loud before any state change, with a
+  seeded legacy source preserved when the caller under-specifies the add
 
-The behavioral runs pass the complete caller var set via extra (the
-caller-in-production shape) with with_defaults=False, and re-point every
-path the macro touches into tmp_path through those vars — the var-driven
-design makes the harness hermetic without task surgery for paths. Only the
-module doubles (the network fetch, the dearmour, the repo write) are
-swapped, mirroring test_git_topic.py's technique.
+The behavioral runs pass the caller var set via extra and re-point the
+path roots (the keyrings dir, the legacy list, the gpg binary) through
+those vars — the derived keyring/asc paths then resolve beneath the
+override automatically, so every run also exercises the derivation. The
+managed source's path is derived inside the task from the name alone (the
+module has no filename parameter), so the removal test re-points that one
+literal the way test_git_topic.py's region helpers re-point literals — its
+expression is pinned statically in test_derived_paths_follow_the_callers_name.
+Only the module doubles (the network fetch, the dearmour, the repo write)
+are swapped, mirroring test_git_topic.py's technique.
 
 Mutation provenance lives in the per-test comments and the commit trailers.
 """
@@ -29,7 +38,6 @@ from __future__ import annotations
 
 import pathlib
 import shutil
-from typing import Any
 
 import pytest
 
@@ -59,12 +67,10 @@ DARWIN_FACTS = {"os_family": "Darwin"}
 # A docker-shaped caller: dearmour on, architectures set, the whole family
 # allowed. The repo name is deliberately not "docker" — the macro is
 # caller-agnostic, and a distinct name proves the derived paths follow the
-# caller's name, not the proof consumer's.
-# The var bags are YAML-ish by nature: string paths beside booleans and
-# lists, passed through to Ansible verbatim. Any is the honest type here;
-# pyrefly otherwise infers bool from deb822_repo_dearmor and rejects the
-# path arithmetic at every use site.
-CALLER: dict[str, Any] = {
+# caller's name, not the proof consumer's. The defaulted vars (dearmor,
+# architectures) come from the role's defaults, which every run loads —
+# the defaults' own derivations are under test too.
+CALLER = {
     "deb822_repo_name": "test-repo",
     "deb822_repo_uris": "https://example.com/linux/deb",
     "deb822_repo_suites": ["jammy"],
@@ -72,12 +78,14 @@ CALLER: dict[str, Any] = {
     "deb822_repo_key_url": "https://example.com/linux/deb/gpg",
     "deb822_repo_distributions": ["Debian", "Ubuntu", "Pop!_OS"],
     "deb822_repo_state": "present",
-    # with_defaults=False skips the role's defaults, so the tests carry the
-    # defaulted vars a real caller would inherit: the docker-shaped dearmour
-    # and an architectures value for the omit-or-pass expression.
-    "deb822_repo_dearmor": True,
-    "deb822_repo_architectures": "amd64",
 }
+
+SOURCE_NAME = "test-repo.sources"
+
+# A deletion marker for var overrides: a dict-merge cannot express "this
+# caller forgot the var entirely", which is the case the state preflight's
+# is-not-defined branch exists for.
+_MISSING = object()
 
 
 def _tasks(path: pathlib.Path) -> list[dict]:
@@ -88,22 +96,30 @@ def _tasks(path: pathlib.Path) -> list[dict]:
     return loaded
 
 
-def _repoint_paths(extra: dict[str, Any], tmp_path: pathlib.Path) -> dict[str, Any]:
-    # Every path the macro touches, re-pointed through the very vars a
-    # caller sets — the hermeticity mechanism is the macro's own interface.
+def _repoint_paths(extra: dict, tmp_path: pathlib.Path) -> dict:
+    # Re-point the path ROOTS through the caller vars. The keyring and .asc
+    # paths are derived from deb822_repo_keyrings_dir in the role defaults,
+    # so this one override relocates both — every run proves that
+    # derivation as a side effect.
     keyrings = tmp_path / "keyrings"
     keyrings.mkdir()
-    extra = {
+    gpg = tmp_path / "gpg"
+    gpg.write_text("#!/bin/sh\n")  # the preflight stats existence
+    return {
         **extra,
         "deb822_repo_keyrings_dir": str(keyrings),
-        "deb822_repo_source": str(tmp_path / "test-repo.sources"),
-        "deb822_repo_keyring": str(keyrings / "test-repo.gpg"),
-        "deb822_repo_asc": str(keyrings / "test-repo.asc"),
         "deb822_repo_legacy_sources": [str(tmp_path / "test-repo.list")],
-        "deb822_repo_gpg_bin": str(tmp_path / "gpg"),
+        "deb822_repo_gpg_bin": str(gpg),
     }
-    (tmp_path / "gpg").write_text("#!/bin/sh\n")  # the preflight stats existence
-    return extra
+
+
+def _expected_paths(tmp_path: pathlib.Path) -> dict[str, pathlib.Path]:
+    keyrings = tmp_path / "keyrings"
+    return {
+        "keyring": keyrings / "test-repo.gpg",
+        "asc": keyrings / "test-repo.asc",
+        "legacy": tmp_path / "test-repo.list",
+    }
 
 
 def _add_half(tasks: list[dict]) -> list[dict]:
@@ -124,86 +140,165 @@ def _remove_half(tasks: list[dict]) -> list[dict]:
     return tasks[start:]
 
 
-def _swap(
-    tasks: list[dict],
-    match: str,
-    old: str,
-    new: str,
-    args: dict,
-) -> list[dict]:
-    # Task-targeted module replacement: unlike a module-name-keyed swap map,
-    # the matcher picks ONE task (git's suite needed ordered swap maps for
-    # exactly this — two command tasks cannot share one replacement).
-    out = []
-    for task in tasks:
-        if match in str(task.get("name", "")):
-            task = dict(task)
-            task.pop(old, None)
-            task[new] = args
-        out.append(task)
-    return out
-
-
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
-def test_add_direction_is_idempotent_end_to_end(tmp_path, deb822_runner):
+def test_add_direction_is_idempotent_end_to_end(tmp_path, deb822_runner, deb822_swap):
     # AC#1, executed: the macro fetches the armoured key (double), dearmours
     # it into the binary keyring (double for gpg; the mv runs for real),
     # enforces 0644, retires the legacy one-line source, and writes the
     # managed deb822 source (double). A second run is a clean no-op — the
-    # idempotence class.
+    # idempotence class — including the now-unconditional fetch: the copy
+    # double re-serves identical content, so the fetch reports ok, not
+    # changed.
     extra = _repoint_paths(dict(CALLER), tmp_path)
-    legacy = pathlib.Path(extra["deb822_repo_legacy_sources"][0])
-    legacy.write_text("deb https://example.com/old . /\n")  # a pre-managed host
+    paths = _expected_paths(tmp_path)
+    paths["legacy"].write_text("deb https://example.com/old . /\n")  # pre-managed
+    source = tmp_path / SOURCE_NAME
     tasks = _tasks(ROLE / "tasks" / "main.yaml")
-    region = _swap(
+    region = deb822_swap(
         _add_half(tasks),
         "download the armoured signing key",
         "ansible.builtin.get_url",
         "ansible.builtin.copy",
         {
             "content": "ARMORED-KEY-BODY",
-            "dest": "{{ deb822_repo_asc }}",
+            "dest": str(paths["asc"]),
             "mode": "0644",
         },
     )
-    region = _swap(
+    region = deb822_swap(
         region,
         "dearmour the signing key",
         "ansible.builtin.command",
         "ansible.builtin.command",
-        {"cmd": "cp {{ deb822_repo_asc }} {{ deb822_repo_keyring }}.tmp"},
+        {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
     )
-    region = _swap(
+    region = deb822_swap(
         region,
         "add the managed deb822 source",
         "ansible.builtin.deb822_repository",
         "ansible.builtin.copy",
-        {
-            "content": "repo-proof {{ deb822_repo_name }}",
-            "dest": "{{ deb822_repo_source }}",
-        },
+        {"content": "repo-proof {{ deb822_repo_name }}", "dest": str(source)},
     )
 
-    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra, with_defaults=False)
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
-    keyring = pathlib.Path(extra["deb822_repo_keyring"])
-    asc = pathlib.Path(extra["deb822_repo_asc"])
-    source = pathlib.Path(extra["deb822_repo_source"])
-    assert keyring.read_text() == "ARMORED-KEY-BODY", "the dearmour+mv ran"
-    assert keyring.stat().st_mode & 0o777 == 0o644, (
+    assert paths["keyring"].read_text() == "ARMORED-KEY-BODY", "the dearmour+mv ran"
+    assert paths["keyring"].stat().st_mode & 0o777 == 0o644, (
         "apt's unprivileged _apt reader needs 0644 on the keyring"
     )
-    assert not pathlib.Path(f"{keyring}.tmp").exists(), "the mv moved the temp away"
-    assert asc.read_text() == "ARMORED-KEY-BODY", "the download landed"
+    assert not pathlib.Path(f"{paths['keyring']}.tmp").exists(), (
+        "the mv moved the temp away"
+    )
+    assert paths["asc"].read_text() == "ARMORED-KEY-BODY", "the download landed"
     assert "repo-proof test-repo" in source.read_text(), "the source was written"
-    assert not legacy.exists(), "the legacy one-line source was retired"
+    assert not paths["legacy"].exists(), "the legacy one-line source was retired"
 
-    second = deb822_runner(ROLE, POP_FACTS, region, extra=extra, with_defaults=False)
+    second = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
     assert second.returncode == 0, second.stdout + second.stderr
     assert "changed=0" in second.stdout, second.stdout
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
+def test_a_rotated_key_redearmours_on_the_next_run(
+    tmp_path, deb822_runner, deb822_swap
+):
+    # The rotation contract (roborev finding 2165/1): the fetch runs every
+    # add-half pass precisely because a docker-shaped key URL is static —
+    # the served content is the only rotation signal. Run one provisions
+    # key A; a second run whose fetch serves key B must re-dearmour, so the
+    # keyring ends up holding B and the stale .gpg.tmp never survives.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    paths = _expected_paths(tmp_path)
+    source = tmp_path / SOURCE_NAME
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+
+    def build(content: str) -> list[dict]:
+        region = deb822_swap(
+            _add_half(tasks),
+            "download the armoured signing key",
+            "ansible.builtin.get_url",
+            "ansible.builtin.copy",
+            {"content": content, "dest": str(paths["asc"]), "mode": "0644"},
+        )
+        region = deb822_swap(
+            region,
+            "dearmour the signing key",
+            "ansible.builtin.command",
+            "ansible.builtin.command",
+            {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
+        )
+        return deb822_swap(
+            region,
+            "add the managed deb822 source",
+            "ansible.builtin.deb822_repository",
+            "ansible.builtin.copy",
+            {"content": "repo-proof", "dest": str(source)},
+        )
+
+    first = deb822_runner(ROLE, POP_FACTS, build("KEY-A"), extra=extra)
+    assert first.returncode == 0, first.stdout + first.stderr
+    assert paths["keyring"].read_text() == "KEY-A"
+
+    second = deb822_runner(ROLE, POP_FACTS, build("KEY-B"), extra=extra)
+    output = second.stdout + second.stderr
+    assert second.returncode == 0, output
+    assert paths["asc"].read_text() == "KEY-B", "the rotated download landed"
+    assert paths["keyring"].read_text() == "KEY-B", (
+        "the rotation must re-dearmour the keyring, not pin the first key"
+    )
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
+@pytest.mark.parametrize(
+    "seed_keyring",
+    [True, False],
+    ids=["outage-tolerated-with-a-local-key", "outage-fatal-with-no-local-key"],
+)
+def test_a_failed_fetch_is_tolerated_only_with_a_local_key(
+    tmp_path, seed_keyring, deb822_runner, deb822_swap
+):
+    # The outage contract (roborev job 1743, sharpened by finding 2165/1):
+    # a converged host keeps provisioning on its valid local keyring; a
+    # host with neither a keyring nor a cached .asc fails loud with the
+    # cause and the remedy named, before any package install can fail far
+    # from the cause.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    paths = _expected_paths(tmp_path)
+    if seed_keyring:
+        paths["keyring"].write_text("LOCAL-KEY")
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    # The region ends at the legacy retire: the deb822 task that follows is
+    # real (unswapped) and would write to the machine's sources.list.d —
+    # this test owns the fetch-and-guard behavior, not the repo write.
+    end = next(
+        i
+        for i, t in enumerate(tasks)
+        if "add the managed deb822 source" in str(t.get("name", ""))
+    )
+    region = deb822_swap(
+        tasks[:end],
+        "download the armoured signing key",
+        "ansible.builtin.get_url",
+        "ansible.builtin.command",
+        {"cmd": "exit 1"},  # the key server is down
+    )
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = result.stdout + result.stderr
+    if seed_keyring:
+        assert result.returncode == 0, output
+        assert paths["keyring"].read_text() == "LOCAL-KEY", (
+            "the outage must not disturb the working keyring"
+        )
+    else:
+        assert result.returncode != 0, output
+        assert "key server may be down" in output, output
 
 
 @pytest.mark.skipif(
@@ -244,13 +339,11 @@ def test_allow_list_guard_relents_and_declines(
         "ansible.builtin.fail": {"msg": "macro-repo-proof: the repo task opened"},
         "when": repo_task["when"],
     }
-    preflights = tasks[:2]
-    assert "fail with the fix if" in preflights[0]["name"]
-    assert "fail with the fix if" in preflights[1]["name"]
+    preflights = tasks[:4]
+    for preflight in preflights:
+        assert "fail with the fix if" in preflight["name"], preflight["name"]
     extra = {**CALLER, "deb822_repo_distributions": distributions}
-    result = deb822_runner(
-        ROLE, facts, [*preflights, marker], extra=extra, with_defaults=False
-    )
+    result = deb822_runner(ROLE, facts, [*preflights, marker], extra=extra)
     output = result.stdout + result.stderr
     if expect_open:
         assert result.returncode != 0, output
@@ -264,31 +357,39 @@ def test_allow_list_guard_relents_and_declines(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
 @pytest.mark.parametrize(
-    ("extra", "phrase"),
+    ("extra_overrides", "phrase"),
     [
-        ({**CALLER, "deb822_repo_distributions": []}, "positive"),
+        ({"deb822_repo_distributions": []}, "positive"),
+        ({"deb822_repo_state": _MISSING}, "'present' or 'absent'"),
+        ({"deb822_repo_name": ""}, "deb822_repo_name is required"),
         (
-            {k: v for k, v in CALLER.items() if k != "deb822_repo_state"},
-            "'present' or 'absent'",
+            {"deb822_repo_uris": None},
+            "deb822_repo_uris, deb822_repo_suites",
         ),
     ],
-    ids=["empty-allow-list-fails-loud", "missing-state-fails-loud"],
+    ids=[
+        "empty-allow-list-fails-loud",
+        "missing-state-fails-loud",
+        "missing-name-fails-loud",
+        "missing-uri-fails-loud",
+    ],
 )
-def test_caller_preflights_fail_loud(tmp_path, extra, phrase, deb822_runner):
+def test_caller_preflights_fail_loud(tmp_path, extra_overrides, phrase, deb822_runner):
     # The preflights are caller-contract checks: a wrong or missing state
-    # would skip every task silently, and an empty allow-list would decline
-    # everywhere while looking converged. Both fail with the fix named, on
-    # any host, before a guarded task can evaluate.
+    # would skip every task silently; an empty allow-list would decline
+    # everywhere while looking converged; a missing name or add-half var
+    # would strand a seeded legacy source (its removal runs before the
+    # deb822 task). All fail with the fix named, on any host, before a
+    # state-changing task can run.
     tasks = _tasks(ROLE / "tasks" / "main.yaml")
-    # Positional: the preflights ARE the first two tasks — the file's own
-    # ordering guarantees a caller-contract failure lands before any
-    # guarded task evaluates its when.
-    preflights = tasks[:2]
-    assert "fail with the fix if" in preflights[0]["name"], preflights[0]["name"]
-    assert "fail with the fix if" in preflights[1]["name"], preflights[1]["name"]
-    result = deb822_runner(
-        ROLE, POP_FACTS, preflights, extra=extra, with_defaults=False
-    )
+    preflights = tasks[:4]
+    # _MISSING deletes the key rather than setting it — {**CALLER, **overrides}
+    # would keep CALLER's value for any key the override omits, and the
+    # missing-state case exists to exercise the is-not-defined branch.
+    extra = {
+        k: v for k, v in {**CALLER, **extra_overrides}.items() if v is not _MISSING
+    }
+    result = deb822_runner(ROLE, POP_FACTS, preflights, extra=extra)
     output = result.stdout + result.stderr
     assert result.returncode != 0, output
     assert phrase in output, output
@@ -297,35 +398,86 @@ def test_caller_preflights_fail_loud(tmp_path, extra, phrase, deb822_runner):
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
-def test_removal_completes_both_halves_offline(tmp_path, deb822_runner):
+def test_an_underspecified_add_preserves_the_legacy_source(
+    tmp_path, deb822_runner, deb822_swap
+):
+    # The regression the add-half preflight exists for (roborev finding
+    # 2165/3): with a URI missing, the old shape sailed through key
+    # handling and retired the legacy one-line source before failing at the
+    # deb822 task — the host left with its legacy source removed and no
+    # managed replacement. The preflight fires first and the legacy file is
+    # untouched.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    del extra["deb822_repo_uris"]
+    paths = _expected_paths(tmp_path)
+    paths["legacy"].write_text("deb https://example.com/old . /\n")
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    region = _add_half(tasks)
+    # The fetch is doubled so the regression never touches the network: the
+    # preflight must fire before this task would run at all.
+    region = deb822_swap(
+        region,
+        "download the armoured signing key",
+        "ansible.builtin.get_url",
+        "ansible.builtin.copy",
+        {
+            "content": "ARMORED-KEY-BODY",
+            "dest": str(paths["asc"]),
+            "mode": "0644",
+        },
+    )
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert "deb822_repo_uris" in output, output
+    assert paths["legacy"].exists(), (
+        "the legacy source must be preserved when the caller under-specifies"
+    )
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
+def test_removal_completes_both_halves_offline(tmp_path, deb822_runner, deb822_swap):
     # AC#3, executed: the absent half removes the managed source, every
     # legacy one-line source, the keyring, the armoured download, and the
     # dearmour's .tmp residue — the residue the hand-written docker block
     # never swept. No deb822 module anywhere in the half (asserted
     # statically below), so a library-less or offline host can always tear
-    # its own repo down. A second run is a clean no-op.
+    # its own repo down. A second run is a clean no-op. The managed
+    # source's path is derived inside the task from the name, so this one
+    # literal is re-pointed for hermeticity (the expression is pinned
+    # statically in test_derived_paths_follow_the_callers_name).
     absent = {**CALLER, "deb822_repo_state": "absent"}
     extra = _repoint_paths(absent, tmp_path)
+    paths = _expected_paths(tmp_path)
+    source = tmp_path / SOURCE_NAME
     seeds = [
-        extra["deb822_repo_source"],
-        extra["deb822_repo_legacy_sources"][0],
-        extra["deb822_repo_keyring"],
-        extra["deb822_repo_asc"],
-        extra["deb822_repo_keyring"] + ".tmp",
+        str(source),
+        str(paths["legacy"]),
+        str(paths["keyring"]),
+        str(paths["asc"]),
+        str(paths["keyring"]) + ".tmp",
     ]
     for seed in seeds:
         pathlib.Path(seed).write_text("seeded\n")
-    region = _remove_half(_tasks(ROLE / "tasks" / "main.yaml"))
+    region = deb822_swap(
+        _remove_half(_tasks(ROLE / "tasks" / "main.yaml")),
+        "drop the managed source file",
+        "ansible.builtin.file",
+        "ansible.builtin.file",
+        {"path": str(source), "state": "absent"},
+    )
     assert not any("deb822_repository" in t for t in region), (
         "teardown must not need the deb822 module (offline removal)"
     )
 
-    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra, with_defaults=False)
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     for seed in seeds:
         assert not pathlib.Path(seed).exists(), f"{seed} must be removed"
-    second = deb822_runner(ROLE, POP_FACTS, region, extra=extra, with_defaults=False)
+    second = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
     assert second.returncode == 0, second.stdout + second.stderr
     assert "changed=0" in second.stdout, second.stdout
 
@@ -333,7 +485,7 @@ def test_removal_completes_both_halves_offline(tmp_path, deb822_runner):
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
-def test_no_dearmor_shape_runs_without_gpg(tmp_path, deb822_runner):
+def test_no_dearmor_shape_runs_without_gpg(tmp_path, deb822_runner, deb822_swap):
     # The mise shape: the keyring IS the armoured download (content and
     # extension consistent — apt 1.4+ reads armoured .asc keyrings), so
     # deb822_repo_dearmor: false skips every gpg task. The gpg binary is
@@ -341,42 +493,93 @@ def test_no_dearmor_shape_runs_without_gpg(tmp_path, deb822_runner):
     # gate relents in that direction too. The keyring ends up at the .asc
     # path and no .tmp is ever created.
     extra = _repoint_paths(dict(CALLER), tmp_path)
-    # In-place updates keep extra's declared dict[str, Any]: a dict literal
-    # rebinding would re-infer bool from the False and reject every path use
-    # below (pyrefly).
+    paths = _expected_paths(tmp_path)
     extra["deb822_repo_dearmor"] = False
-    extra["deb822_repo_keyring"] = extra["deb822_repo_asc"]
     pathlib.Path(extra["deb822_repo_gpg_bin"]).unlink()  # no gpg on this host
+    source = tmp_path / SOURCE_NAME
     tasks = _tasks(ROLE / "tasks" / "main.yaml")
-    region = _swap(
+    region = deb822_swap(
         _add_half(tasks),
         "download the armoured signing key",
         "ansible.builtin.get_url",
         "ansible.builtin.copy",
         {
             "content": "ARMORED-KEY-BODY",
-            "dest": "{{ deb822_repo_asc }}",
+            "dest": str(paths["asc"]),
             "mode": "0644",
         },
     )
-    region = _swap(
+    region = deb822_swap(
         region,
         "add the managed deb822 source",
         "ansible.builtin.deb822_repository",
         "ansible.builtin.copy",
-        {
-            "content": "repo-proof {{ deb822_repo_name }}",
-            "dest": "{{ deb822_repo_source }}",
-        },
+        {"content": "repo-proof {{ deb822_repo_name }}", "dest": str(source)},
     )
-    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra, with_defaults=False)
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
-    assert pathlib.Path(extra["deb822_repo_keyring"]).read_text() == "ARMORED-KEY-BODY"
-    assert (
-        "repo-proof test-repo" in pathlib.Path(extra["deb822_repo_source"]).read_text()
+    assert paths["asc"].read_text() == "ARMORED-KEY-BODY"
+    # Without dearmour the keyring IS the armoured download: the derived
+    # path resolves to the .asc (the defaults' content-extension invariant),
+    # so no binary .gpg and no .tmp may exist.
+    assert not paths["keyring"].exists(), (
+        "with dearmor false the binary .gpg must never be created"
     )
-    assert not pathlib.Path(extra["deb822_repo_keyring"] + ".tmp").exists()
+    assert "repo-proof test-repo" in source.read_text()
+    assert not pathlib.Path(str(paths["keyring"]) + ".tmp").exists()
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
+def test_overriding_the_keyrings_dir_relocates_the_key_artifacts(
+    tmp_path, deb822_runner, deb822_swap
+):
+    # The base-dir override must move the KEYS, not just create a directory
+    # elsewhere (roborev finding 2165/6): the derived keyring and .asc paths
+    # are built from deb822_repo_keyrings_dir, so overriding only that var
+    # lands both artifacts beneath it.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    paths = _expected_paths(tmp_path)
+    source = tmp_path / SOURCE_NAME
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    region = deb822_swap(
+        _add_half(tasks),
+        "download the armoured signing key",
+        "ansible.builtin.get_url",
+        "ansible.builtin.copy",
+        {
+            "content": "ARMORED-KEY-BODY",
+            "dest": str(paths["asc"]),
+            "mode": "0644",
+        },
+    )
+    region = deb822_swap(
+        region,
+        "dearmour the signing key",
+        "ansible.builtin.command",
+        "ansible.builtin.command",
+        {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
+    )
+    region = deb822_swap(
+        region,
+        "add the managed deb822 source",
+        "ansible.builtin.deb822_repository",
+        "ansible.builtin.copy",
+        {"content": "repo-proof", "dest": str(source)},
+    )
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    keyrings = pathlib.Path(extra["deb822_repo_keyrings_dir"])
+    assert (keyrings / "test-repo.gpg").exists(), (
+        "the keyring must be created beneath the overridden keyrings dir"
+    )
+    assert (keyrings / "test-repo.asc").exists(), (
+        "the armoured download must land beneath the overridden keyrings dir"
+    )
+    assert not pathlib.Path("/etc/apt/keyrings/test-repo.gpg").exists()
 
 
 def test_the_deb822_task_carries_the_settled_contract():
@@ -392,6 +595,7 @@ def test_the_deb822_task_carries_the_settled_contract():
     assert args["state"] == "present", deb["name"]
     assert args["signed_by"] == "{{ deb822_repo_keyring }}", deb["name"]
     assert args["types"] == ["deb"], deb["name"]
+    assert args["name"] == "{{ deb822_repo_name }}", deb["name"]
     text = (ROLE / "tasks" / "main.yaml").read_text()
     assert "check mode" in text.lower()
     readme = (ROLE / "README.md").read_text()
@@ -431,13 +635,21 @@ def test_loops_carry_dedicated_loop_vars():
 
 
 def test_derived_paths_follow_the_callers_name():
-    # The defaults derive every path from the caller's name, so a migration
-    # never renames files on hosts that already have them. The keyring
-    # extension follows the content: .gpg with dearmour, .asc without — the
-    # invariant the docker NO_PUBKEY lesson bought.
+    # The defaults derive the key artifacts from exactly two caller vars
+    # (the keyrings dir and the name), so a migration never renames files on
+    # hosts that already have them and one override relocates everything.
+    # The keyring extension follows the content: .gpg with dearmour, .asc
+    # without — the invariant the docker NO_PUBKEY lesson bought. The
+    # managed source has NO override: the module derives it from the name,
+    # and the remove task's inline expression must match.
     defaults = (ROLE / "defaults" / "main.yaml").read_text()
-    assert '"/etc/apt/sources.list.d/{{ deb822_repo_name }}.sources"' in defaults
-    assert "{{ deb822_repo_name }}.list" in defaults
-    # The keyring derivation is a folded block: the expression sits on the
-    # line after the key, so the assertion reads the whole file, not a line.
+    assert "deb822_repo_source" not in defaults, (
+        "a source-path override can only be honored by the teardown half — "
+        "the module has no filename parameter (roborev finding 2165/4)"
+    )
+    assert "{{ deb822_repo_keyrings_dir }}/{{ deb822_repo_name }}" in defaults
+    # The derivation is a folded scalar, so the expression lives on the
+    # line AFTER the key — search the whole text.
     assert "'.gpg' if (deb822_repo_dearmor | bool) else '.asc'" in defaults
+    tasks_text = (ROLE / "tasks" / "main.yaml").read_text()
+    assert '"/etc/apt/sources.list.d/{{ deb822_repo_name }}.sources"' in tasks_text

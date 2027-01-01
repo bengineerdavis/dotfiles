@@ -39,10 +39,16 @@
     deb822_repo_components: [stable]
     deb822_repo_architectures: "{{ docker_apt_arch }}"
     deb822_repo_key_url: "https://download.docker.com/linux/{{ docker_apt_distro }}/gpg"
-    deb822_repo_distributions: [Debian, Ubuntu, "Pop!_OS"]
+    deb822_repo_distributions: "{{ docker_apt_distributions }}"
     deb822_repo_state: present
 
 - name: "Install Docker engine + compose plugin via apt (Linux)"
+  # Gated on the same distribution allow-list the macro's repo guard
+  # consumes: on a host the repo is declined on (Linux Mint), the packages
+  # are declined with it — requesting docker-ce without the repository that
+  # supplies it would only fail farther from the cause (roborev finding
+  # 2165/2). Package REMOVAL keeps the broad Debian-family gate: teardown
+  # must be able to clean up what an older allow-list installed.
   ansible.builtin.apt:
     name:
       - docker-ce
@@ -55,4 +61,6 @@
     update_cache: true
     lock_timeout: "{{ docker_apt_lock_timeout }}"
   become: true
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in docker_apt_distributions

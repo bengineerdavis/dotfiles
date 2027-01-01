@@ -63,20 +63,27 @@ deb822_repo_keyrings_dir: /etc/apt/keyrings
 # not depend on the host that happens to run the suite.
 deb822_repo_gpg_bin: /usr/bin/gpg
 
-# ── Derived paths (override only for a shape the name cannot express) ────────
-
-# The managed deb822 source: the module writes
-# /etc/apt/sources.list.d/<name>.sources deterministically, so the teardown's
-# plain-file removal targets the same path without the module (offline,
-# dependency-free).
-deb822_repo_source: "/etc/apt/sources.list.d/{{ deb822_repo_name }}.sources"
+# ── Derived paths ────────────────────────────────────────────────────────────
+#
+# Every path derives from exactly two caller vars: the keyrings directory
+# and the repo name. There is deliberately no source-path override:
+# deb822_repository has no filename parameter — it writes
+# /etc/apt/sources.list.d/<name>.sources from the name, period — so an
+# overridable source path could only ever be honored by the teardown half
+# and would strand the managed source the add half actually wrote.
 
 # The keyring apt references via Signed-By. With dearmour it is the binary
-# .gpg; without, it IS the armoured download (one file, both roles).
+# .gpg; without, it IS the armoured download (one file, both roles). The
+# extension follows the content either way — binary keyring content under
+# .gpg, armoured content under .asc. That is the invariant the docker
+# NO_PUBKEY lesson bought (apt 2.4 loads a signed-by keyring as binary; a
+# .asc-named file holding binary content is the mismatch that produced it).
+# apt 1.4+ reads armoured .asc keyrings fine, so the no-dearmour shape is
+# content-and-extension consistent, not a latent bug.
 deb822_repo_keyring: >-
-  /etc/apt/keyrings/{{ deb822_repo_name }}{{ '.gpg' if (deb822_repo_dearmor | bool) else '.asc' }}
+  {{ deb822_repo_keyrings_dir }}/{{ deb822_repo_name }}{{ '.gpg' if (deb822_repo_dearmor | bool) else '.asc' }}
 
 # The armoured download's destination. With dearmour it is a separate file
 # the dearmour consumes; without, it IS the keyring (the two vars resolve to
 # the same path — see deb822_repo_keyring above).
-deb822_repo_asc: "/etc/apt/keyrings/{{ deb822_repo_name }}.asc"
+deb822_repo_asc: "{{ deb822_repo_keyrings_dir }}/{{ deb822_repo_name }}.asc"

@@ -42,6 +42,36 @@ def deb822_tasks() -> Callable[[pathlib.Path], list[dict]]:
 
 
 @pytest.fixture
+def deb822_swap() -> Callable[..., list[dict]]:
+    """Task-targeted module replacement for harness runs.
+
+    Replaces ONE task's module (matched by a name fragment) with another
+    module and args — the module-name-keyed swap map test_git_topic.py uses
+    cannot give two same-module tasks different replacements (its ordered
+    swap maps exist for exactly that reason). Returns the new list; the
+    input list is copied per task, never mutated in place.
+    """
+
+    def swap(
+        tasks: list[dict],
+        match: str,
+        old: str,
+        new: str,
+        args: dict,
+    ) -> list[dict]:
+        out = []
+        for task in tasks:
+            if match in str(task.get("name", "")):
+                task = dict(task)
+                task.pop(old, None)
+                task[new] = args
+            out.append(task)
+        return out
+
+    return swap
+
+
+@pytest.fixture
 def deb822_runner(tmp_path: pathlib.Path) -> Callable[..., subprocess.CompletedProcess]:
     """Run a task list in a harness playbook against localhost.
 
@@ -50,19 +80,19 @@ def deb822_runner(tmp_path: pathlib.Path) -> Callable[..., subprocess.CompletedP
     tasks_override is required and always materialized — an ignored
     override would run the whole real task file instead.
 
-    extra injects caller-level vars as harness play vars: they override the
-    role's defaults but lose to a caller's own `vars:` on an import_role —
-    which is exactly the precedence a test of a macro-calling role needs.
+    extra injects caller-level vars as harness play vars. The role's
+    defaults and vars files are read with yaml.safe_load and merged into
+    the same play-var space BENEATH extra — not passed as vars_files,
+    whose values ansible templates eagerly at play load, which would fix
+    the defaults' own references (e.g. the keyring path derived from
+    deb822_repo_keyrings_dir) before a caller override could influence
+    them. Merged raw, the templates stay lazy and resolve at task time
+    through the final var space — the caller-over-defaults precedence a
+    macro-calling role needs, with the derivation chaining through
+    overrides exactly as it does in production.
     roles_path, when given, is exported as ANSIBLE_ROLES_PATH so an
     import_role inside the override resolves (the macro suite proves the
-    docker caller this way). vars/main.yaml is loaded only when the role
-    has one — roles/deb822_repo carries defaults only.
-
-    with_defaults=False skips vars_files entirely, for tests that pass the
-    complete caller var set via extra: vars_files outrank play vars, so
-    loading the macro's own defaults through vars_files would defeat the
-    extra overrides of its derived paths (the caller-in-production shape —
-    caller vars over role defaults — is preserved instead).
+    docker caller this way).
     """
 
     def run(
@@ -71,20 +101,20 @@ def deb822_runner(tmp_path: pathlib.Path) -> Callable[..., subprocess.CompletedP
         tasks_override: list[dict],
         extra: dict | None = None,
         roles_path: pathlib.Path | None = None,
-        with_defaults: bool = True,
     ) -> subprocess.CompletedProcess:
         slug = role.name
         task_file = tmp_path / f"override-{slug}.yaml"
         task_file.write_text(yaml.safe_dump(tasks_override, sort_keys=False))
         harness = tmp_path / f"harness-{slug}.yaml"
         play_vars: dict = {"role_path": str(role), "ansible_facts": facts}
+        defaults_file = role / "defaults" / "main.yaml"
+        if defaults_file.exists():
+            play_vars.update(yaml.safe_load(defaults_file.read_text()) or {})
+        vars_file = role / "vars" / "main.yaml"
+        if vars_file.exists():
+            play_vars.update(yaml.safe_load(vars_file.read_text()) or {})
         if extra:
             play_vars.update(extra)
-        vars_files = []
-        if with_defaults:
-            vars_files.append(str(role / "defaults" / "main.yaml"))
-            if (role / "vars" / "main.yaml").exists():
-                vars_files.append(str(role / "vars" / "main.yaml"))
         harness.write_text(
             yaml.safe_dump(
                 [
@@ -93,7 +123,6 @@ def deb822_runner(tmp_path: pathlib.Path) -> Callable[..., subprocess.CompletedP
                         "connection": "local",
                         "gather_facts": False,
                         "vars": play_vars,
-                        "vars_files": vars_files,
                         "tasks": [{"ansible.builtin.import_tasks": str(task_file)}],
                     }
                 ],

@@ -35,5 +35,5 @@
     name: "roles/deb822_repo"
   vars:
     deb822_repo_name: docker
-    deb822_repo_distributions: [Debian, Ubuntu, "Pop!_OS"]
+    deb822_repo_distributions: "{{ docker_apt_distributions }}"
     deb822_repo_state: absent

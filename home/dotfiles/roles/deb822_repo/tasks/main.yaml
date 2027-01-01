@@ -16,10 +16,10 @@
 # it (DOT-509).
 
 # ── Caller preflight ──────────────────────────────────────────────────────────
-# Both preflights are caller-contract checks, not host checks: they fire on
-# every host the macro is imported on, because a caller that forgets these
-# vars is broken everywhere, not only where apt runs. They run first, so a
-# failure stops the play before any guarded task evaluates its `when`.
+# All four preflights are caller-contract checks, not host checks: they fire
+# on every host the macro is imported on, because a caller that forgets
+# these vars is broken everywhere, not only where apt runs. They run first,
+# so a failure stops the play before any guarded task evaluates its `when`.
 
 - name: "deb822_repo: fail with the fix if the state var is missing or invalid"
   # No default exists for deb822_repo_state (see defaults/main.yaml): a wrong
@@ -48,6 +48,33 @@
       allow-list, so the caller must name the distributions this repo
       applies on (e.g. [Debian, Ubuntu, Pop!_OS]).
   when: not (deb822_repo_distributions | default([]))
+
+- name: "deb822_repo: fail with the fix if the repo name is missing"
+  # Both halves need the name: the add passes it to deb822_repository and
+  # the teardown derives every path from it.
+  ansible.builtin.fail:
+    msg: >-
+      deb822_repo_name is required — it names the deb822 source and derives
+      every path the macro manages.
+  when: deb822_repo_name is not defined or not deb822_repo_name
+
+- name: "deb822_repo: fail with the fix if the add-half vars are missing"
+  # Checked BEFORE the first state-changing task: a caller that omits a URI
+  # or suite would otherwise sail through key handling, retire the legacy
+  # one-line source, and only then fail at the deb822 task — leaving the
+  # host with its legacy source removed and no managed replacement. The
+  # absent half must not require add-only variables.
+  ansible.builtin.fail:
+    msg: >-
+      The add half requires deb822_repo_uris, deb822_repo_suites,
+      deb822_repo_components, and deb822_repo_key_url on the import_role
+      call — one of them is missing or empty.
+  when:
+    - deb822_repo_state == 'present'
+    - not (deb822_repo_uris | default(''))
+      or (deb822_repo_suites | default([])) | length == 0
+      or (deb822_repo_components | default([])) | length == 0
+      or not (deb822_repo_key_url | default(''))
 
 # ── Add (deb822_repo_state: present) ──────────────────────────────────────────
 
@@ -87,15 +114,24 @@
   register: deb822_repo_key_present
 
 - name: "deb822_repo: download the armoured signing key"
-  # Gated on BOTH desired artifacts being absent: get_url with force=false
-  # still makes a conditional HTTP request when the destination exists
-  # (probed against the pinned module, roborev job 1743), so an
-  # unconditional task aborts a fully converged host's provisioning during a
-  # key-server outage even though its keyring is valid and the file is
-  # local. The keyring half matters for the dearmour shape: a teardown that
-  # keeps the keyring while sweeping the .asc (the retention case) leaves
-  # the next provisioning run a valid local keyring it must use, not
-  # re-fetch (roborev job 1754).
+  # Runs on EVERY add-half pass, not only when the artifacts are absent: the
+  # key URL is caller-owned and static (docker's has no fingerprint in it),
+  # so the only way a vendor signing-key ROTATION is ever seen is the fetch
+  # itself — get_url with force=false makes a conditional request (probed,
+  # roborev job 1743), reports changed when the served content differs from
+  # the cached .asc, and the dearmour guard below re-dearmours on that
+  # change. Skipping the fetch on a converged host (the shape this block
+  # shipped with) would pin the first key forever: once repository metadata
+  # is signed by the rotated key, apt update fails with NO_PUBKEY while
+  # provisioning keeps reusing the stale key.
+  #
+  # The fetch failure is soft (ignore_errors) so the guard below can decide:
+  # a key-server outage must not abort a converged host's provisioning
+  # (roborev job 1743) — but only while a usable local copy exists. With
+  # neither the keyring nor a cached .asc on disk, a failed fetch is fatal
+  # and fails loud below. ignore_errors — NOT failed_when: false, which
+  # ERASES register.failed even on a non-zero exit (probed on the installed
+  # core: rc=1, failed=False); the outage guard must read the failure.
   ansible.builtin.get_url:
     url: "{{ deb822_repo_key_url }}"
     dest: "{{ deb822_repo_asc }}"
@@ -105,9 +141,27 @@
     - ansible_facts['os_family'] == 'Debian'
     - ansible_facts['distribution'] in deb822_repo_distributions
     - deb822_repo_state == 'present'
+  ignore_errors: true
+  register: deb822_repo_key_download
+
+- name: "deb822_repo: fail with the fix if the key is unfetchable with no local copy"
+  # The outage contract: a failed fetch is tolerated while the host has a
+  # usable key (the keyring, or a cached .asc the dearmour path can still
+  # consume) and fatal when it has neither — a fresh host during an outage
+  # must fail with the cause named, not silently provision without the repo
+  # and break at the package install far from the cause.
+  ansible.builtin.fail:
+    msg: >-
+      The signing key could not be fetched from {{ deb822_repo_key_url }}
+      and no local copy exists under {{ deb822_repo_keyrings_dir }} — the
+      key server may be down. Re-run provisioning when it is reachable.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_key_download is failed
     - not deb822_repo_asc_present.stat.exists
     - not deb822_repo_key_present.stat.exists
-  register: deb822_repo_key_download
 
 - name: "deb822_repo: check gpg is available"
   # gpg comes from the apt topic's prerequisites (gnupg), which runs first in
@@ -308,10 +362,11 @@
 
 - name: "deb822_repo: drop the managed source file"
   # The module writes /etc/apt/sources.list.d/<name>.sources
-  # deterministically, so the removal targets the derived path without the
-  # module.
+  # deterministically from the name (it has no filename parameter), so the
+  # removal targets the same derived path without the module — plain file
+  # work, offline and dependency-free (roborev job 1740).
   ansible.builtin.file:
-    path: "{{ deb822_repo_source }}"
+    path: "/etc/apt/sources.list.d/{{ deb822_repo_name }}.sources"
     state: absent
   become: true
   when:

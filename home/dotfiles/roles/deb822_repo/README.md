@@ -57,18 +57,44 @@ fix when one is missing:
 
 Optional — defaults in `defaults/main.yaml`:
 
-| Var                          | Default                                                     | Notes                                                                              |
-| ---------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `deb822_repo_dearmor`        | `true`                                                      | `false` when the keyring IS the armoured download (mise)                           |
-| `deb822_repo_architectures`  | `null` (parameter omitted)                                  | docker and mise both set it                                                        |
-| `deb822_repo_legacy_sources` | `[/etc/apt/sources.list.d/<name>.list]`                     | add a differently named legacy file explicitly                                     |
-| `deb822_repo_source`         | `/etc/apt/sources.list.d/<name>.sources`                    | the module's deterministic path; override only for a shape the name cannot express |
-| `deb822_repo_keyring`        | `/etc/apt/keyrings/<name>.gpg` (or `.asc` without dearmour) | what `signed_by` references                                                        |
-| `deb822_repo_asc`            | `/etc/apt/keyrings/<name>.asc`                              | the armoured download's destination                                                |
+| Var                          | Default                              | Notes                                                        |
+| ---------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| `deb822_repo_dearmor`        | `true`                               | `false` when the keyring IS the armoured download (mise)      |
+| `deb822_repo_architectures`  | `null` (parameter omitted)           | docker and mise both set it                                   |
+| `deb822_repo_legacy_sources` | `[/etc/apt/sources.list.d/<name>.list]` | add a differently named legacy file explicitly             |
+| `deb822_repo_keyrings_dir`   | `/etc/apt/keyrings`                  | overriding it relocates the key artifacts with it             |
+| `deb822_repo_gpg_bin`        | `/usr/bin/gpg`                       | where the dearmour preflight stats gpg                        |
+| `deb822_repo_keyring`        | `<keyrings_dir>/<name>.gpg` (or `.asc` without dearmour) | what `signed_by` references |
+| `deb822_repo_asc`            | `<keyrings_dir>/<name>.asc`          | the armoured download's destination                           |
+
+There is deliberately **no source-path override**: `deb822_repository` has
+no filename parameter — it writes `/etc/apt/sources.list.d/<name>.sources`
+from the name, period — so an overridable source path could only ever be
+honored by the teardown half and would strand the managed source the add
+half actually wrote. Both halves derive it from the name.
 
 The derived paths keep a migrated topic's file names byte-identical to what
 its hand-written block wrote — migrating must not rename files on hosts that
 already have them.
+
+## The key fetch: rotation and outages
+
+The fetch runs on **every** add-half pass. A docker-shaped key URL is
+static — no fingerprint in it — so the served content is the only rotation
+signal there is: `get_url` makes a conditional request, reports changed
+when the served key differs from the cached `.asc`, and the dearmour guard
+re-dearmours on that change. Skipping the fetch on a converged host would
+pin the first key forever: once repository metadata is signed by the
+rotated key, `apt update` fails with NO_PUBKEY while provisioning keeps
+reusing the stale key.
+
+A failed fetch is **tolerated while a usable local copy exists** (the
+keyring, or a cached `.asc`) and **fatal when there is neither** — a fresh
+host during a key-server outage fails loud with the cause and the remedy,
+not silently without the repo. Callers whose key URL carries a fingerprint
+(git's shape) get rotation through path change instead; the fetch-every-run
+cost is one conditional HTTP request, which is what the hand-written
+docker block always did.
 
 ## The distribution allow-list
 
