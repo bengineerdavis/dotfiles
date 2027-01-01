@@ -1,0 +1,27 @@
+home/dotfiles/apps/docker/tasks/install.yaml
+  s_fb73bae0701e94::t_5d0db985f54b0a 131-142,151
+home/dotfiles/apps/docker/tasks/remove.yaml
+  s_fb73bae0701e94::t_5d0db985f54b0a 26-35
+home/dotfiles/apps/docker/CHANGELOG.md
+  s_fb73bae0701e94::t_d6d6e6e797aa89 21-27,52-56
+home/dotfiles/apps/docker/README.md
+  s_fb73bae0701e94::t_eec30f2f00fc43 1-35
+tests/topics/test_docker_topic.py
+  s_fb73bae0701e94::t_b18a165a0d1917 1-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4c51539a6b622ae01e84bb656850137ed4ea8167",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
