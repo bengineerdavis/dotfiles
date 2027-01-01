@@ -446,6 +446,11 @@ claim push-pending in the task file instead — the claim line names the
 machine and says the push awaits the author — so the next reader knows the
 claim exists only locally.
 
+**Coordinate before re-cutting a fix another session may have already
+landed.** PR #251 closed byte-identical to main after a parallel session
+shipped the same content through its stream — a whole lane spent on work
+main already had (2026-12-27, DOT-503's supersession record).
+
 **The changelog collector is a separate, narrower exception (author ruling
 2026-10-28).** After a PR merges, its default-branch workflow may push one
 `changelog: collect PR #N` commit to `main`. It writes only `CHANGELOG.md` and
@@ -548,6 +553,14 @@ override, so nothing is changed for the human running it by hand.
 `czd` also exits **1 when drift exists and 2 on error**, because `chezmoi diff`
 exits 0 either way. A drift check that cannot fail is indistinguishable from one
 that passed, so a caller can branch on `$?` rather than parse output.
+
+**Read `chezmoi status`'s second column as what apply will DO.** An `MM`
+target means the deployed file drifted since chezmoi last wrote it AND apply
+would overwrite that drift — inventory fold-or-discard per target before any
+apply (measured 2026-12-28: `.config/mise/config.toml`, `.gitconfig`).
+Target arguments resolve from the current directory like filesystem paths:
+from this checkout, bare `dotfiles` names the source dir and fails
+"not managed" — pass absolute targets (`chezmoi apply --exclude scripts ~/dotfiles`; measured 2026-12-31).
 
 The reason for the ordering is structural: there is one deployed tree and it
 cannot be branched. `~/dotfiles` is a single set of files no matter how many
@@ -707,6 +720,16 @@ positional argument is tried as a local Git object first, so `roborev job commen
 qualified per roborev 1900 against v0.79.0). A pre-push hook fails the push
 when a commit in the push range has an open failing review; a daemon that is
 down does not block the push, the same rule as the flush hook.
+
+**Handoff notes attribute commits to specific findings, never to shared
+"areas".** A route note saying commits "name both fixes" let review 1569's
+High look in-flight when the branch tip still refreshed the apt cache before
+retiring the legacy source (roborev 1826, confirmed against the cited tip,
+2026-12-28). `roborev job wait --job <id>` is the designed listener for
+pending reviews — no polling loop (measured waiting out 1825/1826,
+2026-12-28). The daemon watcher can miss a commit entirely; enqueue by hand
+with `roborev review <sha>` and keep the job id (measured on cec7ffbc and
+8ad29a89, 2026-12-28).
 
 ## Trust ladder
 
