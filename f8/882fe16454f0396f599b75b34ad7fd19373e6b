@@ -1,0 +1,21 @@
+tests/topics/test_dotagents_version_owner.py
+  s_ca345c2c4bf7f7::t_7ac1ec73dac730 109-111,116-119,124-132,144-163,181,192,225-227,234-243,249-261
+  s_ca345c2c4bf7f7::t_fda7850a65987f 210
+  s_ca345c2c4bf7f7::t_e7dc54b9041e75 248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f8882fe16454f0396f599b75b34ad7fd19373e6b",
+  "prompts": {},
+  "sessions": {
+    "s_ca345c2c4bf7f7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da4558aa7ffe4wQkud5wI8aXc6",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
