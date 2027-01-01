@@ -6,6 +6,11 @@ created_date: 2026-12-28 20:58
 assignee:
   - bdavis
 updated_date: 2026-12-30 07:01
+orchestration:
+  status_key: inprogress
+  version: 3
+  lease_owner: ses_d2d9f824affeZVSRTDOgBhqU7b@pop-os
+  lease_expires_at: '2027-01-01T19:24:25.667976Z'
 ---
 
 ## Description
@@ -82,3 +87,71 @@ Resolution committed on branch backlog-DOT-531 (54c9f555): .python-version = 3.1
 <!-- DOD:BEGIN -->
 
 <!-- DOD:END -->
+
+## Run History
+
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-d92bea6518dd47a5af6a8e5b7e5e9a79
+type: transition_task
+actor: ses_d2d9f824affeZVSRTDOgBhqU7b@pop-os
+timestamp: '2027-01-01T18:24:21.030317Z'
+result: succeeded
+task_id: DOT-531
+from_status: inprogress
+to_status: triage
+```
+
+Previous session's lease lapsed; new session re-entering the task to finish the PR push
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-5a421ea0ba2d4478a5ee509b71161bd8
+type: transition_task
+actor: ses_d2d9f824affeZVSRTDOgBhqU7b@pop-os
+timestamp: '2027-01-01T18:24:23.143554Z'
+result: succeeded
+task_id: DOT-531
+from_status: triage
+to_status: todo
+```
+
+Work is already resolved on branch backlog-DOT-531; re-queued only so the new session can take a lease and finish the PR push
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-f898e8015d5c41ffa2b98afd41bbc808
+type: claim_task
+actor: ses_d2d9f824affeZVSRTDOgBhqU7b@pop-os
+timestamp: '2027-01-01T18:24:25.668031Z'
+result: succeeded
+task_id: DOT-531
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+
+Claiming to finish the pending PR push: commit 54c9f5557 on backlog-DOT-531, PR body at .worktrees/backlog-DOT-531/pr-body.md, blocked on failing review 1930
+
+Claimed 2027-01-01 by session ses_d2d9f824affeZVSRTDOgBhqU7b on pop-os; this
+session owns worktree .worktrees/backlog-DOT-531 (branch backlog-DOT-531,
+commit 54c9f5557, pr-body.md untracked). Claim and branch are PUSH-PENDING:
+agents are denied git push at the permission layer, so the claim commit and
+the branch push await the author. The pre-push roborev gate also holds until
+failing review 1930 is answered — its finding is that
+tests/test_ansible_module_interpreter.py:45-53 stays green after the pin is
+removed on a healthy machine.
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- SECTION:RUN_HISTORY:END -->
