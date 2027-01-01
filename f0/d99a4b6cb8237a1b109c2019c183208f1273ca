@@ -29,6 +29,9 @@ home/dotfiles/apps/orca/tasks/refresh-desktop-db.yaml
   s_342f5fd21cf5d1::t_5c6577732b50f5 1-24
 tests/topics/conftest.py
   s_342f5fd21cf5d1::t_19b2e4eaff1879 2,19-23,25,27-28,108-134
+  s_3902f52d4c8aa3::t_ec2e005e510225 104
+  s_3902f52d4c8aa3::t_1c53d8937c9cb8 105
+  s_3902f52d4c8aa3::t_f80f896778d587 106-107
 tests/topics/test_orca_install_guard.py
   s_342f5fd21cf5d1::t_667e50a1781b92 43-45,52,93,102,104,110-111,117,121
 ---
