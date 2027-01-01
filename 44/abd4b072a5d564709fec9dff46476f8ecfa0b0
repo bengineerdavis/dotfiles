@@ -1,0 +1,19 @@
+"backlog/tasks/dot-428 - Gate-branch-reaping-on-open-backlog-tasks-refuse-or-escalate-when-a-reap-eligible-branch-carries-claimed-work.md"
+  s_fb73bae0701e94::t_3db3a1b1391e37 3,7-8,15,29,33,35,39,46-61,71,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "44abd4b072a5d564709fec9dff46476f8ecfa0b0",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
