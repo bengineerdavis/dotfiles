@@ -1,0 +1,19 @@
+"backlog/tasks/dot-540 - Update-tox.toml-to-the-specific-python-versions-this-repo-supports-for-its-use-case.md"
+  s_4719eb463ffac8::t_bdf80a4aebcfca 11-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "24a0f13d7edf8790ddd3efbc35c1b7a104332c36",
+  "prompts": {},
+  "sessions": {
+    "s_4719eb463ffac8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449ab5f2ffe3SHQLhynsgYvTQ",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
