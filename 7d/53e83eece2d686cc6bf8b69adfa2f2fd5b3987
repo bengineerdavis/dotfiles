@@ -1,0 +1,19 @@
+"backlog/tasks/dot-545 - Triage-Dependabot-alerts-and-break-them-up-by-topic.md"
+  s_004eb781168aa9::t_9cf1a322537369 16,34-37,45-117,124,126-130,132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7d53e83eece2d686cc6bf8b69adfa2f2fd5b3987",
+  "prompts": {},
+  "sessions": {
+    "s_004eb781168aa9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796adbffeQWZOvCS4nme0mi",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
