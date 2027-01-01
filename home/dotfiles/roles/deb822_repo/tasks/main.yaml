@@ -130,6 +130,20 @@
     - deb822_repo_state == 'present'
   register: deb822_repo_key_present
 
+- name: "deb822_repo: check whether a dearmour is already pending"
+  # A rotation fetched by an earlier run that died before dearmouring leaves
+  # this marker next to the .asc; its existence keeps the re-dearmour alive
+  # on the rerun (the fetch then reports unchanged, so only the marker
+  # remembers). Set by the touch below, cleared by the successful move.
+  ansible.builtin.stat:
+    path: "{{ deb822_repo_asc }}.pending-dearmour"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  register: deb822_repo_pending_marker
+
 - name: "deb822_repo: download the armoured signing key"
   # Runs on EVERY add-half pass, not only when the artifacts are absent: the
   # key URL is caller-owned and static (docker's has no fingerprint in it),
@@ -180,6 +194,42 @@
     - not deb822_repo_asc_present.stat.exists
     - not deb822_repo_key_present.stat.exists
 
+- name: "deb822_repo: mark a rotated key pending dearmour"
+  # A changed fetch (a rotation) must dearmour before the repo is usable,
+  # but a run can die between the fetch and the move — the gpg preflight
+  # below is exactly such a supported stop (install gpg, re-run). Without
+  # this marker the rerun's fetch reports unchanged and the stale keyring
+  # survives forever: apt fails with NO_PUBKEY against metadata signed by
+  # the rotated key while provisioning reports success (roborev finding
+  # 2187/1, reproduced in that review's harness probe). The marker persists
+  # until the successful move clears it.
+  ansible.builtin.file:
+    path: "{{ deb822_repo_asc }}.pending-dearmour"
+    state: touch
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_key_download is changed
+
+- name: "deb822_repo: settle whether the keyring must be dearmoured"
+  # One fact, three triggers: a rotation fetched this run, a pending marker
+  # left by an interrupted earlier run, or no keyring on disk yet. The
+  # string-boolean trap applies (set_fact renders "True"/"False") — every
+  # consumer reads it through `| bool`.
+  ansible.builtin.set_fact:
+    deb822_repo_dearmour_pending: >-
+      {{ (deb822_repo_key_download is changed)
+         or deb822_repo_pending_marker.stat.exists
+         or not deb822_repo_key_present.stat.exists }}
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+
 - name: "deb822_repo: check gpg is available"
   # gpg comes from the apt topic's prerequisites (gnupg), which runs first in
   # the pkg-manager tier. A scoped `run-role.sh <topic>` has no such
@@ -209,7 +259,7 @@
     - deb822_repo_state == 'present'
     - deb822_repo_dearmor | bool
     - not deb822_repo_gpg_bin_stat.stat.exists
-    - deb822_repo_key_download is changed or not deb822_repo_key_present.stat.exists
+    - deb822_repo_dearmour_pending | bool
 
 - name: "deb822_repo: dearmour the signing key to a binary keyring"
   # Dearmour into a temp file, then move it over the keyring only on success:
@@ -232,8 +282,8 @@
     - ansible_facts['distribution'] in deb822_repo_distributions
     - deb822_repo_state == 'present'
     - deb822_repo_dearmor | bool
-    - deb822_repo_key_download is changed or not deb822_repo_key_present.stat.exists
-  changed_when: deb822_repo_key_download is changed or not deb822_repo_key_present.stat.exists
+    - deb822_repo_dearmour_pending | bool
+  changed_when: deb822_repo_dearmour_pending | bool
   ignore_errors: true
   register: deb822_repo_dearmour
 
@@ -246,7 +296,24 @@
     - ansible_facts['distribution'] in deb822_repo_distributions
     - deb822_repo_state == 'present'
     - deb822_repo_dearmor | bool
-    - deb822_repo_key_download is changed or not deb822_repo_key_present.stat.exists
+    - deb822_repo_dearmour_pending | bool
+    - deb822_repo_dearmour is not failed
+
+- name: "deb822_repo: clear the pending-dearmour marker"
+  # The successful move installed the rotated key; the marker's job is done.
+  # Left in place it would keep every future run re-dearmouring (harmless
+  # but noisy); cleared here, only a genuinely pending state survives a
+  # failed run.
+  ansible.builtin.file:
+    path: "{{ deb822_repo_asc }}.pending-dearmour"
+    state: absent
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_dearmour_pending | bool
     - deb822_repo_dearmour is not failed
 
 - name: "deb822_repo: remove an undearmourable key download"
@@ -404,10 +471,11 @@
     - deb822_repo_state == 'absent'
 
 - name: "deb822_repo: remove the keyring files"
-  # The keyring, the armoured download, and the dearmour's temp output — a
+  # The keyring, the armoured download, the dearmour's temp output (a
   # failed dearmour or an interruption between dearmour and mv leaves the
-  # .tmp behind (roborev job 1733). Absent files are clean no-ops, so the
-  # loop is the same for both dearmour shapes.
+  # .tmp behind — roborev job 1733), and a pending-dearmour marker an
+  # interrupted rotation left. Absent files are clean no-ops, so the loop
+  # is the same for both dearmour shapes.
   ansible.builtin.file:
     path: "{{ deb822_repo_keyring_file }}"
     state: absent
@@ -416,6 +484,7 @@
     - "{{ deb822_repo_keyring }}"
     - "{{ deb822_repo_asc }}"
     - "{{ deb822_repo_keyring }}.tmp"
+    - "{{ deb822_repo_asc }}.pending-dearmour"
   loop_control:
     loop_var: deb822_repo_keyring_file
     label: "{{ deb822_repo_keyring_file }}"

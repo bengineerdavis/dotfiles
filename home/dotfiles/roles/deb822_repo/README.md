@@ -45,27 +45,27 @@ relative to the working directory.
 Required — no safe default exists, and the preflight fails loud naming the
 fix when one is missing:
 
-| Var                         | What it is                                             |
-| --------------------------- | ------------------------------------------------------ |
-| `deb822_repo_name`         | Source name; derives every path below. Must be a slug (`^[a-z0-9-]+$`): the module slug-transforms anything else, and add and teardown would then disagree |
-| `deb822_repo_uris`          | The repo's base URI(s)                                 |
-| `deb822_repo_suites`        | e.g. `["{{ ansible_facts['distribution_release'] }}"]` |
-| `deb822_repo_components`    | e.g. `[main]`                                          |
-| `deb822_repo_key_url`       | Where the armoured signing key downloads from          |
-| `deb822_repo_distributions` | The positive distribution allow-list (next section)    |
-| `deb822_repo_state`         | `present` in install.yaml, `absent` in remove.yaml     |
+| Var                         | What it is                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deb822_repo_name`          | Source name; derives every path below. Must be a slug matched absolutely (`^[a-z0-9-]+\\Z` — lowercase letters, digits, hyphens; a trailing newline is invalid): the module slug-transforms anything else, and add and teardown would then disagree |
+| `deb822_repo_uris`          | The repo's base URI(s)                                                                                                                                     |
+| `deb822_repo_suites`        | e.g. `["{{ ansible_facts['distribution_release'] }}"]`                                                                                                     |
+| `deb822_repo_components`    | e.g. `[main]`                                                                                                                                              |
+| `deb822_repo_key_url`       | Where the armoured signing key downloads from                                                                                                              |
+| `deb822_repo_distributions` | The positive distribution allow-list (next section)                                                                                                        |
+| `deb822_repo_state`         | `present` in install.yaml, `absent` in remove.yaml                                                                                                         |
 
 Optional — defaults in `defaults/main.yaml`:
 
-| Var                          | Default                              | Notes                                                        |
-| ---------------------------- | ------------------------------------ | ------------------------------------------------------------ |
-| `deb822_repo_dearmor`        | `true`                               | `false` when the keyring IS the armoured download (mise)      |
-| `deb822_repo_architectures`  | `null` (parameter omitted)           | docker and mise both set it                                   |
-| `deb822_repo_legacy_sources` | `[/etc/apt/sources.list.d/<name>.list]` | add a differently named legacy file explicitly             |
-| `deb822_repo_keyrings_dir`   | `/etc/apt/keyrings`                  | overriding it relocates the key artifacts with it             |
-| `deb822_repo_gpg_bin`        | `/usr/bin/gpg`                       | where the dearmour preflight stats gpg                        |
-| `deb822_repo_keyring`        | `<keyrings_dir>/<name>.gpg` (or `.asc` without dearmour) | what `signed_by` references |
-| `deb822_repo_asc`            | `<keyrings_dir>/<name>.asc`          | the armoured download's destination                           |
+| Var                          | Default                                                  | Notes                                                    |
+| ---------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
+| `deb822_repo_dearmor`        | `true`                                                   | `false` when the keyring IS the armoured download (mise) |
+| `deb822_repo_architectures`  | `null` (parameter omitted)                               | docker and mise both set it                              |
+| `deb822_repo_legacy_sources` | `[/etc/apt/sources.list.d/<name>.list]`                  | add a differently named legacy file explicitly           |
+| `deb822_repo_keyrings_dir`   | `/etc/apt/keyrings`                                      | overriding it relocates the key artifacts with it        |
+| `deb822_repo_gpg_bin`        | `/usr/bin/gpg`                                           | where the dearmour preflight stats gpg                   |
+| `deb822_repo_keyring`        | `<keyrings_dir>/<name>.gpg` (or `.asc` without dearmour) | what `signed_by` references                              |
+| `deb822_repo_asc`            | `<keyrings_dir>/<name>.asc`                              | the armoured download's destination                      |
 
 There is deliberately **no source-path override**: `deb822_repository` has
 no filename parameter — it writes `/etc/apt/sources.list.d/<name>.sources`
@@ -95,6 +95,15 @@ not silently without the repo. Callers whose key URL carries a fingerprint
 (git's shape) get rotation through path change instead; the fetch-every-run
 cost is one conditional HTTP request, which is what the hand-written
 docker block always did.
+
+A rotation whose run dies **between the fetch and the dearmour** (the gpg
+preflight is exactly such a supported stop) leaves a
+`<name>.asc.pending-dearmour` marker beside the cached download. The
+marker keeps the re-dearmour pending across runs — on the rerun the fetch
+reports unchanged, so only the marker remembers — and the successful move
+clears it. Without it, the rerun would skip dearmouring and the stale
+keyring would survive forever while apt failed with NO_PUBKEY against
+metadata signed by the rotated key.
 
 ## The distribution allow-list
 

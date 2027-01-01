@@ -458,12 +458,85 @@ def test_an_underspecified_add_preserves_the_legacy_source(
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
+def test_an_interrupted_rotation_dearmours_on_the_rerun(
+    tmp_path, deb822_runner, deb822_swap
+):
+    # The interrupted-rotation regression (roborev finding 2187/1,
+    # reproduced by that review's harness probe): run 1 fetches rotated key
+    # B but dies at the supported gpg-missing stop with keyring A installed.
+    # On the rerun the fetch reports UNCHANGED (B is already cached), so
+    # without the pending marker the dearmour guard would skip and the
+    # stale keyring A would survive forever. The marker keeps it pending;
+    # the second run must install B and clear the marker.
+    extra = _repoint_paths(dict(CALLER), tmp_path)
+    paths = _expected_paths(tmp_path)
+    paths["keyring"].write_text("KEY-A")  # the converged pre-rotation keyring
+    pathlib.Path(extra["deb822_repo_gpg_bin"]).unlink()  # gpg missing on run 1
+    source = tmp_path / SOURCE_NAME
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    end = next(
+        i
+        for i, t in enumerate(tasks)
+        if "add the managed deb822 source" in str(t.get("name", ""))
+    )
+
+    def fetch_double(content: str) -> list[dict]:
+        region = deb822_swap(
+            tasks[:end],
+            "download the armoured signing key",
+            "ansible.builtin.get_url",
+            "ansible.builtin.copy",
+            {"content": content, "dest": str(paths["asc"]), "mode": "0644"},
+        )
+        return deb822_swap(
+            region,
+            "dearmour the signing key",
+            "ansible.builtin.command",
+            "ansible.builtin.command",
+            {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
+        )
+
+    first = deb822_runner(ROLE, POP_FACTS, fetch_double("KEY-B"), extra=extra)
+    output = first.stdout + first.stderr
+    assert first.returncode != 0, output
+    assert "needs gpg" in output, output
+    assert paths["keyring"].read_text() == "KEY-A", (
+        "the failed run must not have touched the working keyring"
+    )
+    marker = pathlib.Path(str(paths["asc"]) + ".pending-dearmour")
+    assert marker.exists(), "the rotated fetch must leave the pending marker"
+
+    # Run 2: gpg is installed and the fetch is unchanged — the swapped fetch
+    # reports changed=false the way get_url does for identical content.
+    pathlib.Path(extra["deb822_repo_gpg_bin"]).write_text("#!/bin/sh\n")
+    region = fetch_double("KEY-B")
+    download = next(
+        t
+        for t in region
+        if "download the armoured signing key" in str(t.get("name", ""))
+    )
+    download.pop("ansible.builtin.copy", None)
+    download["ansible.builtin.command"] = {"cmd": "true"}
+    download["changed_when"] = False
+    second = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = second.stdout + second.stderr
+    assert second.returncode == 0, output
+    assert paths["keyring"].read_text() == "KEY-B", (
+        "the rerun must install the rotated key, not keep the stale one"
+    )
+    assert not marker.exists(), "the successful move must clear the marker"
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
 def test_a_trailing_newline_name_is_rejected(tmp_path, deb822_runner):
-    # Python's regex $ also matches immediately before a final newline, so
-    # a YAML block scalar ("deb822_repo_name: |") would smuggle "docker\n"
-    # past a $-anchored guard — the module's legacy-slug branch could then
-    # select a file the teardown does not derive (roborev finding 2181/1).
-    # The \Z anchor rejects it; ordinary names still pass (the slug tests
+    # The preflight's contract is the absolute-match ^[a-z0-9-]+\\Z: Python's
+    # regex $ also matches immediately before a final newline, so a YAML
+    # block scalar ("deb822_repo_name: |") would smuggle "docker\n" past a
+    # $-anchored guard — the module's legacy-slug branch could then select
+    # a file the teardown does not derive (roborev finding 2181/1). The
+    # \\Z anchor rejects it; ordinary names still pass (the slug tests
     # cover that direction).
     extra = _repoint_paths({**CALLER, "deb822_repo_name": "docker\n"}, tmp_path)
     paths = _expected_paths(tmp_path)
