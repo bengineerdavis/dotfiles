@@ -1,0 +1,19 @@
+"backlog/tasks/dot-543 - Sweep-the-session-worktrees-close-each-with-retro-and-cleanup.md"
+  s_bf8ca303d89eda::t_71294ac461c1b7 1-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e5ec24fa7071fd62cd21d8fde2671b6fe6fd5c40",
+  "prompts": {},
+  "sessions": {
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
