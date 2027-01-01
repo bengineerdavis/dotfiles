@@ -1,0 +1,19 @@
+"backlog/tasks/dot-547 - Serialize-the-pre-push-test-matrix-and-make-junit-evidence-per-run.md"
+  s_fb73bae0701e94::t_3faaf195e5716c 11,19,28,32,34,38,54,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a370982272643be6dc4d72584ec5ad52817dcfbc",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
