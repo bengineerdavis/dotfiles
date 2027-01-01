@@ -17,7 +17,7 @@ Fix: for a range ref (contains '..'), resolve the reviewed commit set via git re
 Ship:
 
 - range-aware matching in the gate with the resolution fallback
-- tests in tests/hooks/test_check_roborev_open.py covering: all-unpushed range → green; range containing a pushed commit → still red; base-pushed-tip-unpushed → green (the pruned-tip pin, test_pruned_tip_range_with_unknown_base_stays_green)
+- tests in tests/hooks/test_check_roborev_open.py covering: all-unpushed range → green; range containing a pushed commit → still red; base-pushed-tip-unpushed → green (test_range_review_base_pushed_tip_unpushed_does_not_block); and the separate unresolvable-range case — unknown base with a gc-pruned tip → green (test_pruned_tip_range_with_unknown_base_stays_green). These are distinct shipped behaviors and distinct tests
 - red-first evidence required for the regression case that behaved incorrectly (the range review blocking main via its pushed base endpoint); the already-green control cases pass before and after, with the fix reverted making the regression case fail
 
 Constraints:
@@ -33,7 +33,7 @@ Constraints:
 <!-- AC:BEGIN -->
 
 - [x] #1 A range review ref whose covered commit set (git rev-list base..tip) intersects the pushed set blocks the push; a set entirely outside the pushed set goes green.
-- [x] #2 An unresolvable range (rev-list fails, e.g. a pruned tip) falls back to prefix matching — fail-closed for data problems — with the pruned-tip green pin asserted by test_pruned_tip_range_with_unknown_base_stays_green. The fail-closed-on-unresolvable alternative stays flagged for the author in the Final Summary.
+- [x] #2 An unresolvable range (rev-list fails, e.g. a pruned tip) falls back to prefix matching — fail-closed for data problems — with the unknown-base pruned-tip green pin asserted by test_pruned_tip_range_with_unknown_base_stays_green, and the distinct base-pushed/tip-unpushed green case pinned by test_range_review_base_pushed_tip_unpushed_does_not_block. The fail-closed-on-unresolvable alternative stays flagged for the author in the Final Summary.
 - [x] #3 Red-first evidence for the regression case that behaved incorrectly (the range review blocking main via its pushed base endpoint), with the fix reverted making it fail again; the green control cases stay green before and after.
 - [x] #4 Non-range (token) refs behave unchanged, and daemon-down remains fail-open per the roborev-flush constraint.
 
