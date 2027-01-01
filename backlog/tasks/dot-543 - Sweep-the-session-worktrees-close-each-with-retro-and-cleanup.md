@@ -38,15 +38,11 @@ This session's chain (DOT410-SEMANTIC-CLOSEOUT-RETRO pickup, bdavis@pop-os):
 
 Other sessions — owner named where known; unowned stays untouched:
 
-- backlog-DOT-532 — owner: the 2026-12-31 writer session (active). Retro:
-  its task in flight. An open failing range review (1983) blocks its push —
-  owner's loop.
-- backlog-DOT-529 (claim 99870d344, push-pending), backlog-DOT-531,
-  backlog-DOT-317, backlog-DOT-431, backlog-completed-moves — owner: the
-  writer lineage; tied to open tasks; stay.
-- topic-orca — owner: the orca landing session; DOT-535 To Do. Its
-  checkpoint now enumerates four open branch reviews (see the task's notes);
-  stays until merged.
+- backlog-DOT-529 — owner: the writer lineage (its claim 99870d344 is
+  committed on main, marked push-pending; the DOT-529 task is In Progress
+  on the deb822 implementation). Retro: pending — DOT-529 claimed, work on
+  its branch. Cleanup: stays until the task lands; the claim publishes with
+  the next main push.
 - dot-516-steering-lines — owner: the DOT-516 steering session (bdavis@pop-os,
   opencode; merged the branch locally as 4473a7dcc, then recorded the task
   done). Retro: DOT-516 Done, landed. Cleanup: worktree deletable by that
