@@ -1,0 +1,28 @@
+home/dotfiles/roles/deb822_repo/tasks/main.yaml
+  s_fb73bae0701e94::t_a822db81c5d120 310-319
+  s_fb73bae0701e94::t_501df3fe059494 486-488,497
+  s_fb73bae0701e94::t_7c4bf430bee01d 133-141,143,148
+  s_fb73bae0701e94::t_f7092275277203 200-206,212,215-228,231-234,239
+tests/topics/test_deb822_repo_role.py
+  s_fb73bae0701e94::t_60f62aa7f48360 586
+  s_fb73bae0701e94::t_0503c9fe830ec1 675
+  s_fb73bae0701e94::t_4931608d1247b7 461,464-469,472-524,557,577-579
+home/dotfiles/roles/deb822_repo/README.md
+  s_fb73bae0701e94::t_60f62aa7f48360 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0c508265824b019a6b4ad199a326da0703f420eb",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
