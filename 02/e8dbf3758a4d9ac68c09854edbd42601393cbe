@@ -1,0 +1,22 @@
+home/dotfiles/roles/deb822_repo/README.md
+  s_fb73bae0701e94::t_c6635f39b9dd27 48-49,51-56,99-109
+tests/topics/test_deb822_repo_role.py
+  s_fb73bae0701e94::t_0d8af224e0c410 461-510
+  s_fb73bae0701e94::t_2e03e25b30b22f 458-460
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "02e8dbf3758a4d9ac68c09854edbd42601393cbe",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
