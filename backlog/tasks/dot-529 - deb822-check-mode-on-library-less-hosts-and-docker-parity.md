@@ -109,6 +109,7 @@ Own the deb822 chain handoff: DOT-529 implementation (docker/mise deb822 parity)
 <!-- RUN_HISTORY_ENTRY:END -->
 
 <!-- RUN_HISTORY_ENTRY:BEGIN -->
+
 ```yaml
 event_id: run-f6d2387076b64c48b63d238f8e9f0d2f
 type: release_task
@@ -119,9 +120,13 @@ task_id: DOT-529
 from_status: inprogress
 to_status: todo
 ```
+
 lease lapsed 2026-12-30 during the worktree-reap incident; re-claiming to finish the branch push and PR
+
 <!-- RUN_HISTORY_ENTRY:END -->
+
 <!-- RUN_HISTORY_ENTRY:BEGIN -->
+
 ```yaml
 event_id: run-42a53b5c135044118615b392da039fb4
 type: claim_task
@@ -134,6 +139,9 @@ to_status: inprogress
 metadata:
   lease_ttl_seconds: '7200'
 ```
-re-claim: implementation complete on branch backlog-DOT-529; finishing push + PR
+
+re-claim: implementation complete on branch backlog-DOT-529; finishing push + PR — claim push-pending on bdavis@pop-os: this v3 (two-hour) lease is committed locally and awaits the author's push, distinct from the original 2026-12-30 one-hour v1 claim it re-claims; other machines cannot see it until then and must treat DOT-529 as taken by this note
+
 <!-- RUN_HISTORY_ENTRY:END -->
+
 <!-- SECTION:RUN_HISTORY:END -->
