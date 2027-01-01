@@ -1,0 +1,19 @@
+"backlog/tasks/dot-529 - deb822-check-mode-on-library-less-hosts-and-docker-parity.md"
+  s_bf8ca303d89eda::t_893a0acef86fa0 112,123,125,127,129,142-144,146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cfb966b92ecdc8d355c5efe3e7c142d33a7fba6e",
+  "prompts": {},
+  "sessions": {
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
