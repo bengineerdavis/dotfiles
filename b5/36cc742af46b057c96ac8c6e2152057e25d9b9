@@ -1,0 +1,19 @@
+"backlog/tasks/dot-549 - Upgrade-wcmatch-to-12.0.5-in-the-test-vm-group-2-Dependabot-alerts-uv.lock.md"
+  s_004eb781168aa9::t_c2069549ee1be3 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b536cc742af46b057c96ac8c6e2152057e25d9b9",
+  "prompts": {},
+  "sessions": {
+    "s_004eb781168aa9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796adbffeQWZOvCS4nme0mi",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
