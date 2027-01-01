@@ -20,8 +20,10 @@
 # docker-ce-rootless-extras is only a Recommends of docker-ce — named
 # explicitly so rootless mode is present even with Install-Recommends off.
 - name: "Docker (Debian): manage Docker's official apt repository via the shared macro"
-  # roles/deb822_repo owns the keyring fetch (gated on both desired artifacts
-  # absent), the dearmour into the binary docker.gpg (temp-file pattern, gpg
+  # roles/deb822_repo owns the keyring fetch (every add-half pass, so a
+  # vendor key rotation is detected and re-dearmoured; a failed fetch is
+  # tolerated only while a usable local keyring or cached .asc exists),
+  # the dearmour into the binary docker.gpg (temp-file pattern, gpg
   # preflighted with the fix named), the 0644 enforcement for apt's
   # unprivileged reader, the legacy docker.list retirement, and the managed
   # deb822 source with install_python_debian — the block this file hand-wrote

@@ -438,6 +438,54 @@ def test_an_underspecified_add_preserves_the_legacy_source(
 @pytest.mark.skipif(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
+def test_a_non_slug_name_is_rejected_before_any_state_change(
+    tmp_path, deb822_runner, deb822_swap
+):
+    # The slug contract (roborev finding 2175/1, module source probed): the
+    # pinned deb822_repository writes <name.replace(' ', '-')>.sources when
+    # no legacy file exists and reuses a legacy-normalized slug when one
+    # does — a spaced name would make the add and the teardown disagree
+    # (removal deleting the keyring while the module's source file lives
+    # on). The name preflight rejects anything outside ^[a-z0-9-]+$ BEFORE
+    # any state change, so the seeded legacy source survives.
+    extra = _repoint_paths({**CALLER, "deb822_repo_name": "Test Repo"}, tmp_path)
+    paths = _expected_paths(tmp_path)
+    paths["legacy"].write_text("deb https://example.com/old . /\n")
+    tasks = _tasks(ROLE / "tasks" / "main.yaml")
+    region = _add_half(tasks)
+    region = deb822_swap(
+        region,
+        "download the armoured signing key",
+        "ansible.builtin.get_url",
+        "ansible.builtin.copy",
+        {
+            "content": "ARMORED-KEY-BODY",
+            "dest": str(paths["asc"]),
+            "mode": "0644",
+        },
+    )
+    region = deb822_swap(
+        region,
+        "add the managed deb822 source",
+        "ansible.builtin.deb822_repository",
+        "ansible.builtin.copy",
+        {"content": "repo-proof", "dest": str(tmp_path / SOURCE_NAME)},
+    )
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert "must be a slug" in output, output
+    assert paths["legacy"].exists(), (
+        "the rejection must land before the legacy source is touched"
+    )
+    assert not (tmp_path / SOURCE_NAME).exists(), (
+        "the managed source must not be written for a rejected name"
+    )
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
 def test_removal_completes_both_halves_offline(tmp_path, deb822_runner, deb822_swap):
     # AC#3, executed: the absent half removes the managed source, every
     # legacy one-line source, the keyring, the armoured download, and the
@@ -651,5 +699,9 @@ def test_derived_paths_follow_the_callers_name():
     # The derivation is a folded scalar, so the expression lives on the
     # line AFTER the key — search the whole text.
     assert "'.gpg' if (deb822_repo_dearmor | bool) else '.asc'" in defaults
+    # The derivation holds only for slug names — the module slug-transforms
+    # anything else (roborev finding 2175/1) — so the preflight's regex is
+    # part of the path contract.
     tasks_text = (ROLE / "tasks" / "main.yaml").read_text()
+    assert "a-z0-9" in tasks_text
     assert '"/etc/apt/sources.list.d/{{ deb822_repo_name }}.sources"' in tasks_text

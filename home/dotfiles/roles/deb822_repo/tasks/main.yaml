@@ -49,14 +49,26 @@
       applies on (e.g. [Debian, Ubuntu, Pop!_OS]).
   when: not (deb822_repo_distributions | default([]))
 
-- name: "deb822_repo: fail with the fix if the repo name is missing"
+- name: "deb822_repo: fail with the fix if the repo name is missing or not a slug"
   # Both halves need the name: the add passes it to deb822_repository and
-  # the teardown derives every path from it.
+  # the teardown derives every path from it. The name must also BE a slug
+  # (lowercase letters, digits, hyphens): the pinned module writes
+  # sources.list.d/<name.replace(' ', '-')>.sources when no legacy file
+  # exists and reuses a legacy-normalized slug when one does
+  # (deb822_repository.py: legacy_slug = lower name, [_\s]+ -> '-'), so a
+  # spaced or mixed-case name would make the add and the teardown disagree
+  # — removal would delete the keyring while leaving the module's source
+  # file behind (roborev finding 2175/1, module source probed 2027-01-01).
+  # A slug name passes both branches identically, so the derivation holds.
   ansible.builtin.fail:
     msg: >-
-      deb822_repo_name is required — it names the deb822 source and derives
-      every path the macro manages.
-  when: deb822_repo_name is not defined or not deb822_repo_name
+      deb822_repo_name is required and must be a slug (lowercase letters,
+      digits, hyphens — e.g. docker, test-repo): the deb822 module names
+      the source file from it, and the teardown derives the same path — a
+      spaced or mixed-case name would make add and removal disagree.
+  when: deb822_repo_name is not defined
+        or not deb822_repo_name
+        or deb822_repo_name is not match('^[a-z0-9-]+$')
 
 - name: "deb822_repo: fail with the fix if the add-half vars are missing"
   # Checked BEFORE the first state-changing task: a caller that omits a URI
