@@ -1,0 +1,19 @@
+"backlog/tasks/dot-536 - Retro-capture-findings-from-the-2026-12-28-review-sweep-and-closeout-session.md"
+  s_3046598a78c83e::t_a5df7b275efd1a 4,6,55-60,67-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c26ecefac444865d145468e52432fe7f21fe7b59",
+  "prompts": {},
+  "sessions": {
+    "s_3046598a78c83e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d68f32276ffe4Xb4zrAA7P5Bss",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}

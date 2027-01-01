@@ -1,0 +1,72 @@
+"backlog/tasks/dot-540 - Update-tox.toml-to-the-specific-python-versions-this-repo-supports-for-its-use-case.md"
+  s_c8626b94edf108::t_a031cd97863d08 1-2,4-6,9,13-17,19-34,36-38,40,42,44,46-60,62,64
+  s_4719eb463ffac8::t_bdf80a4aebcfca 10,12
+  s_c8626b94edf108::t_8356b27252f253 3,7-8,11,18,35,39,41,43,45,61,63
+"backlog/tasks/dot-331 - Pin-the-ansible-python-interpreter-to-stop-discovery-warning.md"
+  s_c8626b94edf108::t_49078392419719 63
+  s_c8626b94edf108::t_b3ebc8dbe1e647 4,11,64-69
+"backlog/tasks/dot-538 - Settle-the-unpinned-mise-python-3.15.3-install-breaking-ansible-s-module-discovery.md"
+  s_c8626b94edf108::t_3dbbffc8ae8864 48
+  s_c8626b94edf108::t_e915eee0ec4482 7-8,16-17,32,36,38,41,47,49,59,61
+  s_c8626b94edf108::t_d9fc51fe76796a 10
+"backlog/tasks/dot-531 - venv-ansible-core-test-vm-group-breaks-under-Python-3.15-and-shadows-the-working-mise-ansible.md"
+  s_c8626b94edf108::t_8454044a60fe9b 3,7,68,70-71,73
+"backlog/tasks/dot-486 - Make-the-dotagents-version-owner-guard-cover-every-caller-and-npm-spelling.md"
+  s_c8626b94edf108::t_750cc55f04c09f 15,29,33,35,40,46,52,64,71-72,76,78,82,84,86,99,101,103,105,116,118
+"backlog/tasks/dot-539 - Pin-interpreter-python-in-the-fleet-ansible.cfg-so-module-discovery-stops-auto-selecting.md"
+  s_c8626b94edf108::t_139db8f6ceecb9 41
+  s_c8626b94edf108::t_bb3d573df3b0ca 7-8,15,30-31,35,37,42,58,60
+"backlog/tasks/dot-541 - prek-cross-session-save-restore-lost-five-unstaged-worktree-edits-identify-the-mechanism-harden.md"
+  s_c8626b94edf108::t_1f3078a608edee 1-52
+"backlog/tasks/dot-542 - Add-a-debian-lima-molecule-scenario-for-apps-orca-class-9-VM-e2e.md"
+  s_3902f52d4c8aa3::t_bfa8b86a9bb44b 58-62
+  s_3902f52d4c8aa3::t_c90d8984a93d0e 14-51,55,57,78,80
+  s_3902f52d4c8aa3::t_835abb39e197e3 1-5,8-13,52-54,56,63-77,79,81
+"backlog/decisions/decision-12 - One-task-one-branch-one-worktree-sessions-drive-worktrees-through-worktrunk.md"
+  s_3902f52d4c8aa3::t_0fa26335ad5549 10-12,14-31,34-35,38,80,85,96-97
+  s_3902f52d4c8aa3::t_00e36d5830c7f5 1-9,13,36-37,78-79
+"backlog/tasks/dot-535 - Land-the-apps-orca-topic-from-the-topic-orca-branch.md"
+  s_3902f52d4c8aa3::t_dbcd9f7c1217af 38-54,78,82-86
+AGENTS.md
+  s_3046598a78c83e::t_968f1d70ed5870 704-709
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fd69a5777717ed3a5c94965a45b99f576a01868e",
+  "prompts": {},
+  "sessions": {
+    "s_3046598a78c83e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d68f32276ffe4Xb4zrAA7P5Bss",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_3902f52d4c8aa3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449c85d3ffea5iBehZLiiI3Fo",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_4719eb463ffac8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449ab5f2ffe3SHQLhynsgYvTQ",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_c8626b94edf108": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d41081311ffewE32T7fsbgvvf4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
