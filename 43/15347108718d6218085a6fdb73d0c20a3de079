@@ -1,0 +1,21 @@
+"backlog/tasks/dot-551 - Retro-orchestrator-land-DOT-428-DOT-429-DOT-430-DOT-470-DOT-473-DOT-526-one-branch-worktree-each-worktree-cleanup-after-each-merge.md"
+  s_6c9391805a4ae3::t_53e4e4f829094d 1-33
+backlog/docs/handoffs/retro-orchestrator.md
+  s_6c9391805a4ae3::t_32aeb99b6ae686 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4315347108718d6218085a6fdb73d0c20a3de079",
+  "prompts": {},
+  "sessions": {
+    "s_6c9391805a4ae3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d85a6548effe10rl68hC6WEVHR",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
