@@ -1,0 +1,19 @@
+"backlog/tasks/dot-548 - Upgrade-pillow-to-13.0.0-in-the-test-group-44-Dependabot-alerts-uv.lock.md"
+  s_004eb781168aa9::t_e5f198f762d675 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a379f90f4547cf0e1620a9f10bc4bf18bff48f39",
+  "prompts": {},
+  "sessions": {
+    "s_004eb781168aa9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796adbffeQWZOvCS4nme0mi",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
