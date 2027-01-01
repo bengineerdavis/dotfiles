@@ -4,14 +4,20 @@ title: 'Triage apps/apt cache-update failure: audiobookshelf PPA release-info ch
 status: To Do
 created_date: 2027-01-01 16:56
 labels:
-- ready-for-agent
+  - ready-for-agent
 references:
-- home/dotfiles/apps/apt/tasks/upgrade.yaml
+  - home/dotfiles/apps/apt/tasks/upgrade.yaml
+orchestration:
+  status_key: inprogress
+  lease_owner: opencode-ses_d2dd25b57ffeS1aBZ6aMzWDI3R-pop-os
+  lease_expires_at: '2027-01-01T20:59:17.499038Z'
+  version: 1
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 Why: The apt topic's cache-update task (home/dotfiles/apps/apt/tasks/upgrade.yaml:49, ansible.builtin.apt update_cache: true) failed after 5 retries on the run the maintainer reported 2027-01-01. apt blocked the refresh because the audiobookshelf PPA changed its release info — apt-secure(8) requires explicit acceptance — alongside non-fatal i386-skip warnings for deb.gierens.de and Azul Zulu.
 
 apt's lines from the failed run:
@@ -38,18 +44,28 @@ Constraints:
 - One task, one branch, one worktree through worktrunk (decision-12): the claiming session's first act is wt switch --create <branch>; after merge, wt remove
 - Verify-then-claim: every claim about apt, the apt module, or apt_source_audit.py cites its probe — the man page, the module docs for the installed ansible-core, the script source, or a measured run
 - Read spec.md and docs/TOPICS.md before proposing changes to the topic
+
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [ ] #1 Implementation Notes classifies every E:/W: line from the failed run as fatal or non-fatal and names the single blocking cause, citing apt-secure(8) or the apt docs
 - [ ] #2 The recommendation states the exact change (file:line and args), its blast radius, and whether the source audit should catch release-info changes, with a probe citation for each apt/module behavior claim
 - [ ] #3 backlog-py task list --plain shows the follow-up fix task(s) created from this triage, each with its own done condition
+
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+
+Claimed 2027-01-01 12:00Z by opencode session ses_d2dd25b57ffeS1aBZ6aMzWDI3R
+(actor opencode-ses_d2dd25b57ffeS1aBZ6aMzWDI3R-pop-os) on pop-os. Agents cannot
+push main, so this claim commit is PUSH-PENDING: it exists only on pop-os local
+main until the author pushes. Work runs through worktrunk per decision-12;
+machine budget raised to 3 writers by the author for this session.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
@@ -60,5 +76,32 @@ Constraints:
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
+
+## Run History
+
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-d8d50b3cfaf64318986974f088bb6353
+type: claim_task
+actor: opencode-ses_d2dd25b57ffeS1aBZ6aMzWDI3R-pop-os
+timestamp: '2027-01-01T19:59:17.499113Z'
+result: succeeded
+task_id: DOT-544
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+
+Author-directed apt PPA release-info triage; budget bumped to 3 for this session
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- SECTION:RUN_HISTORY:END -->
