@@ -701,10 +701,12 @@ belongs in the report it already wrote.
 Every commit gets a roborev review. An open review with a failing verdict is a
 finding nobody answered: read it (`roborev job show <id>`), fix it or record
 why it is invalid (`roborev job comment --job <id> -m "..."`), then close it
-(`roborev job close <id>`). The numeric positional form (`roborev job comment <id> "..."`) fails with "commit not found"; the `--job <id> -m` form works
-(measured 2026-12-27). A pre-push hook fails the push when a commit in
-the push range has an open failing review; a daemon that is down does not
-block the push, the same rule as the flush hook.
+(`roborev job close <id>`). `--job` is the unambiguous form: a numeric
+positional argument is tried as a local Git object first, so `roborev job comment 1547 "msg"` can answer the commit 1547's review — or fail with
+"commit not found" — instead of commenting on job 1547 (measured 2026-12-27;
+qualified per roborev 1900 against v0.79.0). A pre-push hook fails the push
+when a commit in the push range has an open failing review; a daemon that is
+down does not block the push, the same rule as the flush hook.
 
 ## Trust ladder
 
