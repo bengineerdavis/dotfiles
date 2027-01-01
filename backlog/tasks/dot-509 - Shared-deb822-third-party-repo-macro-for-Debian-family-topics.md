@@ -3,13 +3,14 @@ id: DOT-509
 title: Shared deb822 third-party-repo macro for Debian-family topics
 status: To Do
 dependencies:
-- DOT-529
+  - DOT-529
 created_date: 2026-12-27 16:13
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 Third-party apt repos are hand-written per topic today — docker and mise each
 carry their own deb822 block (keyring fetch, dearmor, 0644 mode, source add,
 and teardown of source + keyring + legacy files), and the git PPA block
@@ -23,7 +24,7 @@ Ship:
   down a third-party apt repo on Debian-family targets
 - a caller-configurable positive distribution allow-list covering both
   scopes — the whole Debian family, and the Ubuntu-family-only form the PPA
-  guard needs (caller-set lists such as {Ubuntu, Pop!_OS}, the
+  guard needs (caller-set lists such as {Ubuntu, Pop!\_OS}, the
   docker_ubuntu_family values), declining Debian for PPA-style repos and
   non-Ubuntu derivatives like Linux Mint whose release codename no PPA
   suite serves; suite codename resolves from
@@ -35,7 +36,7 @@ Ship:
 
 Constraints:
 
-- Works for Debian, Ubuntu and flavors (Pop!_OS 22.04 jammy verified by
+- Works for Debian, Ubuntu and flavors (Pop!\_OS 22.04 jammy verified by
   docker's vars comment). No machine-specific literals.
 - Scaffold-side adoption (topical's template_dir) is out of scope here: it
   lives in another repository and needs maintainer direction (AGENTS.md §
@@ -47,19 +48,38 @@ Constraints:
 
 Filed at the author's request 2026-12-27; macro-first — the git PPA block
 (DOT-508) is a candidate consumer after it merges.
+
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [ ] #1 the macro adds a caller-configured third-party apt repo (deb822 source + topic-owned keyring) idempotently on a Debian-family harness
-- [ ] #2 the guard is a caller-configured positive distribution allow-list, proven by behavioral tests: an allowed distribution (Ubuntu, Pop!_OS) accepts a PPA-style repo while Debian and Linux Mint are declined for one — and a caller needing the whole Debian family widens the allow-list explicitly, preserving that separate scope
+- [ ] #2 the guard is a caller-configured positive distribution allow-list, proven by behavioral tests: an allowed distribution (Ubuntu, Pop!\_OS) accepts a PPA-style repo while Debian and Linux Mint are declined for one — and a caller needing the whole Debian family widens the allow-list explicitly, preserving that separate scope
 - [ ] #3 teardown removes the source, the keyring, and any legacy one-line source, meeting managers.yaml's repo+keyring rule
 - [ ] #4 one existing topic (docker or mise) is migrated onto the macro as the proof consumer; the full suite passes
+
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
+
+From the DOT-529 implementation and its PR #259 review (recorded 2027-01-01):
+
+- mise's install block passes the armoured `.asc` directly as `signed_by`
+  (no dearmour step); the docker NO_PUBKEY lesson (apt loads signed-by
+  keyrings as binary) suggests a latent mismatch — settle the keyring
+  handling during the macro migration.
+- apps/git (the reference) documents the dependency handling beside the
+  task but carries no check-mode documentation anywhere; after DOT-529
+  the documented-beside-task + README pattern exists only in docker and
+  mise. The macro migration should carry the documentation with the
+  pattern, or git becomes the divergent consumer.
+- `home/dotfiles/managers.yaml`'s apt_repository used_by count still
+  reads "2 # mise, docker" — git's PR #256 consumer is missing from the
+  count (pre-existing staleness; fix alongside the migration).
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
@@ -70,5 +90,7 @@ Filed at the author's request 2026-12-27; macro-first — the git PPA block
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
