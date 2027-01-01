@@ -51,8 +51,10 @@ Constraints:
 - Evidence: the changed test seen failing against a deliberately broken copy,
   with Mutation: and Failing-test: trailers.
 
-Filed at the author's request 2026-12-27; macro-first — the git PPA block
-(DOT-508) is a candidate consumer after it merges.
+Filed at the author's request 2026-12-27; macro-first. (Filing-time note,
+kept for the record: the git PPA block was named a candidate consumer
+once DOT-508 merged — it has since merged, and git remains a possible
+future macro consumer.)
 
 <!-- SECTION:DESCRIPTION:END -->
 

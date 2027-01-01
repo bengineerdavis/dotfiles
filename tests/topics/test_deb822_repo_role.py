@@ -257,26 +257,32 @@ def test_a_rotated_key_redearmours_on_the_next_run(
     shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
 )
 @pytest.mark.parametrize(
-    "seed_keyring",
-    [True, False],
-    ids=["outage-tolerated-with-a-local-key", "outage-fatal-with-no-local-key"],
+    "seed",
+    ["keyring", "asc", "none"],
+    ids=[
+        "outage-tolerated-with-a-local-keyring",
+        "outage-recovers-from-a-cached-asc",
+        "outage-fatal-with-no-local-key",
+    ],
 )
 def test_a_failed_fetch_is_tolerated_only_with_a_local_key(
-    tmp_path, seed_keyring, deb822_runner, deb822_swap
+    tmp_path, seed, deb822_runner, deb822_swap
 ):
     # The outage contract (roborev job 1743, sharpened by finding 2165/1):
     # a converged host keeps provisioning on its valid local keyring; a
-    # host with neither a keyring nor a cached .asc fails loud with the
-    # cause and the remedy named, before any package install can fail far
-    # from the cause.
+    # host with a cached .asc but no keyring still provisions — the fetch
+    # fails, the dearmour guard fires on the absent keyring, and the cached
+    # key dearmours (the branch a regression dropping deb822_repo_asc_present
+    # from the outage guard would silently break, roborev finding 2181/4);
+    # a host with neither fails loud with the cause and the remedy named,
+    # before any package install can fail far from the cause.
     extra = _repoint_paths(dict(CALLER), tmp_path)
     paths = _expected_paths(tmp_path)
-    if seed_keyring:
+    if seed == "keyring":
         paths["keyring"].write_text("LOCAL-KEY")
+    elif seed == "asc":
+        paths["asc"].write_text("CACHED-KEY")
     tasks = _tasks(ROLE / "tasks" / "main.yaml")
-    # The region ends at the legacy retire: the deb822 task that follows is
-    # real (unswapped) and would write to the machine's sources.list.d —
-    # this test owns the fetch-and-guard behavior, not the repo write.
     end = next(
         i
         for i, t in enumerate(tasks)
@@ -289,16 +295,30 @@ def test_a_failed_fetch_is_tolerated_only_with_a_local_key(
         "ansible.builtin.command",
         {"cmd": "exit 1"},  # the key server is down
     )
+    # The dearmour runs for real in the cached-asc case; doubled so the
+    # fake key material dearmours (the other two cases never reach it).
+    region = deb822_swap(
+        region,
+        "dearmour the signing key",
+        "ansible.builtin.command",
+        "ansible.builtin.command",
+        {"cmd": f"cp {paths['asc']} {paths['keyring']}.tmp"},
+    )
     result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
     output = result.stdout + result.stderr
-    if seed_keyring:
-        assert result.returncode == 0, output
-        assert paths["keyring"].read_text() == "LOCAL-KEY", (
-            "the outage must not disturb the working keyring"
-        )
-    else:
+    if seed == "none":
         assert result.returncode != 0, output
         assert "key server may be down" in output, output
+    else:
+        assert result.returncode == 0, output
+        if seed == "keyring":
+            assert paths["keyring"].read_text() == "LOCAL-KEY", (
+                "the outage must not disturb the working keyring"
+            )
+        else:
+            assert paths["keyring"].read_text() == "CACHED-KEY", (
+                "the cached armoured key must dearmour during the outage"
+            )
 
 
 @pytest.mark.skipif(
@@ -433,6 +453,27 @@ def test_an_underspecified_add_preserves_the_legacy_source(
     assert paths["legacy"].exists(), (
         "the legacy source must be preserved when the caller under-specifies"
     )
+
+
+@pytest.mark.skipif(
+    shutil.which("ansible-playbook") is None, reason="ansible-playbook not on PATH"
+)
+def test_a_trailing_newline_name_is_rejected(tmp_path, deb822_runner):
+    # Python's regex $ also matches immediately before a final newline, so
+    # a YAML block scalar ("deb822_repo_name: |") would smuggle "docker\n"
+    # past a $-anchored guard — the module's legacy-slug branch could then
+    # select a file the teardown does not derive (roborev finding 2181/1).
+    # The \Z anchor rejects it; ordinary names still pass (the slug tests
+    # cover that direction).
+    extra = _repoint_paths({**CALLER, "deb822_repo_name": "docker\n"}, tmp_path)
+    paths = _expected_paths(tmp_path)
+    paths["legacy"].write_text("deb https://example.com/old . /\n")
+    region = _tasks(ROLE / "tasks" / "main.yaml")[:4]
+    result = deb822_runner(ROLE, POP_FACTS, region, extra=extra)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert "must be a slug" in output, output
+    assert paths["legacy"].exists(), "the rejection must land before any state change"
 
 
 @pytest.mark.skipif(

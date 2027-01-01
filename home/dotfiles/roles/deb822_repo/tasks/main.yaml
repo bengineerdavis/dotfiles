@@ -60,6 +60,11 @@
   # — removal would delete the keyring while leaving the module's source
   # file behind (roborev finding 2175/1, module source probed 2027-01-01).
   # A slug name passes both branches identically, so the derivation holds.
+  # The anchor is \Z, not $: Python's $ also matches immediately before a
+  # final newline, so a YAML block scalar ("deb822_repo_name: |") would
+  # smuggle "docker\n" past a $-anchored guard and the module's legacy-slug
+  # branch could then select a different file than the teardown derives
+  # (roborev finding 2181/1).
   ansible.builtin.fail:
     msg: >-
       deb822_repo_name is required and must be a slug (lowercase letters,
@@ -68,7 +73,7 @@
       spaced or mixed-case name would make add and removal disagree.
   when: deb822_repo_name is not defined
         or not deb822_repo_name
-        or deb822_repo_name is not match('^[a-z0-9-]+$')
+        or deb822_repo_name is not match('^[a-z0-9-]+\Z')
 
 - name: "deb822_repo: fail with the fix if the add-half vars are missing"
   # Checked BEFORE the first state-changing task: a caller that omits a URI
