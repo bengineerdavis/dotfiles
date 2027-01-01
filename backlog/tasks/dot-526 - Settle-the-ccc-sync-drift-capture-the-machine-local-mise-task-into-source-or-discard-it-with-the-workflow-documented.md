@@ -8,6 +8,11 @@ labels:
 - mise
 - chezmoi
 priority: medium
+orchestration:
+  status_key: inprogress
+  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
+  lease_expires_at: '2027-01-01T18:47:29.481823Z'
+  version: 1
 ---
 
 ## Description
@@ -52,3 +57,22 @@ Surfaced 2026-12-18 during the whisperx lifecycle apply verification; author dir
 ## Definition of Done
 <!-- DOD:BEGIN -->
 <!-- DOD:END -->
+
+## Run History
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-9bac9cdf340d478eaacb1319a06c0cbb
+type: claim_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2027-01-01T17:47:29.481891Z'
+result: succeeded
+task_id: DOT-526
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+Drift settle: capture the machine-local mise ccc-sync task into source (templated) or discard with the workflow documented. Claimed by the closeout session as the next lane; its worktree is prepared so the targeted apply's held surface (the drift itself) resolves here. 2027-01-01.
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- SECTION:RUN_HISTORY:END -->
