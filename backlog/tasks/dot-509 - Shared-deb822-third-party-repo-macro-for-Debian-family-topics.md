@@ -61,6 +61,25 @@ Filed at the author's request 2026-12-27; macro-first — the git PPA block
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
+From the DOT-529 implementation and its PR #259 review (recorded 2027-01-01):
+
+- mise's install block passes the armoured `.asc` directly as `signed_by`
+  (no dearmour step). A suspected latent mismatch from the docker
+  NO_PUBKEY lesson does not hold: APT 1.4 and later — including Ubuntu
+  jammy's APT 2.4 — support ASCII-armored keys in `.asc` files; the
+  incompatible case is a content/extension mismatch (binary keyring
+  content stored under `.asc`). Mise's armored `/etc/apt/keyrings/mise.asc`
+  is content-and-extension consistent, so the macro migration preserves
+  the file as-is rather than adding a GPG/dearmouring step.
+- apps/git (the reference) documents the dependency handling beside the
+  task but carries no check-mode documentation anywhere; after DOT-529
+  the documented-beside-task + README pattern exists only in docker and
+  mise. The macro migration should carry the documentation with the
+  pattern, or git becomes the divergent consumer.
+- `home/dotfiles/managers.yaml`'s apt_repository used_by count still
+  reads "2 # mise, docker" — git's PR #256 consumer is missing from the
+  count (pre-existing staleness; fix alongside the migration).
+
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
