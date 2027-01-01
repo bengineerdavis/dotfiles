@@ -9,10 +9,8 @@ labels:
 - chezmoi
 priority: medium
 orchestration:
-  status_key: inprogress
-  lease_owner: ses_d68f32276ffe4Xb4zrAA7P5Bss
-  lease_expires_at: '2027-01-01T18:47:29.481823Z'
-  version: 1
+  status_key: todo
+  version: 2
 updated_date: 2027-01-01 20:02
 ---
 
@@ -105,5 +103,17 @@ Claim committed locally on main as c51568ff3 and PUSH-PENDING: this lease
 exists only on bdavis@pop-os until the other session's next push wave
 publishes it — re-verify the claim from the queue before acting from any
 other machine. (roborev 2044)
+<!-- RUN_HISTORY_ENTRY:END -->
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+```yaml
+event_id: run-475dc9d975b2489da5d684322b1c01e4
+type: release_task
+actor: ses_d68f32276ffe4Xb4zrAA7P5Bss
+timestamp: '2027-01-01T20:03:38.917647Z'
+result: succeeded
+task_id: DOT-526
+from_status: inprogress
+to_status: todo
+```
 <!-- RUN_HISTORY_ENTRY:END -->
 <!-- SECTION:RUN_HISTORY:END -->
