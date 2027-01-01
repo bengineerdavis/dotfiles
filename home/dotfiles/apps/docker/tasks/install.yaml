@@ -128,6 +128,21 @@
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: "Docker (Debian): add Docker's official apt repository"
+  # The module's parser needs the Python `debian` library, absent on a
+  # minimal supported host; the pinned module installs it on demand with
+  # install_python_debian (probe-verified via ansible-doc 2026-12-31 on
+  # the pinned 2.21.5; module source re-verified 2027-01-01 on 2.22.1:
+  # default false, and the on-demand install is two apt operations —
+  # `apt update`, then `apt install python3-debian`) — without the flag
+  # the task fails
+  # before the source exists (the gap apps/git measured, roborev job 1679).
+  #
+  # Check mode is the module's fail-loud contract, documented here rather
+  # than worked around (DOT-529): install_python_debian is consulted only
+  # on the non-check-mode path, so on a library-less host a --check run
+  # fails immediately at this task and the module's own message names the
+  # fix (python3-debian, or a real run). No would-be-operation reporting
+  # is attempted; the limitation is also named in this topic's README.
   ansible.builtin.deb822_repository:
     name: docker
     types: [deb]
@@ -136,6 +151,7 @@
     components: [stable]
     architectures: "{{ docker_apt_arch }}"
     signed_by: /etc/apt/keyrings/docker.gpg
+    install_python_debian: true
     state: present
   become: true
   when: ansible_facts['os_family'] == 'Debian'
