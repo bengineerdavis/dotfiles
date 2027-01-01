@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "sys_platform == 'darwin'",
@@ -280,11 +280,13 @@ dev = [
     { name = "backlog-md-py" },
     { name = "hypothesis" },
     { name = "jinja2" },
+    { name = "json5" },
     { name = "pillow" },
     { name = "pytest" },
     { name = "pyyaml" },
     { name = "questionary" },
     { name = "ruff" },
+    { name = "shfmt-py" },
     { name = "ty" },
     { name = "typer" },
 ]
@@ -295,10 +297,12 @@ lint = [
 test = [
     { name = "hypothesis" },
     { name = "jinja2" },
+    { name = "json5" },
     { name = "pillow" },
     { name = "pytest" },
     { name = "pyyaml" },
     { name = "questionary" },
+    { name = "shfmt-py" },
     { name = "typer" },
 ]
 test-llm = [
@@ -323,11 +327,13 @@ dev = [
     { name = "backlog-md-py", specifier = ">=2.2.0" },
     { name = "hypothesis" },
     { name = "jinja2" },
+    { name = "json5", specifier = ">=0.17.3" },
     { name = "pillow" },
     { name = "pytest", specifier = ">=9" },
     { name = "pyyaml" },
     { name = "questionary" },
     { name = "ruff" },
+    { name = "shfmt-py", specifier = ">=4.3.0" },
     { name = "ty" },
     { name = "typer" },
 ]
@@ -338,10 +344,12 @@ lint = [
 test = [
     { name = "hypothesis" },
     { name = "jinja2" },
+    { name = "json5", specifier = ">=0.17.3" },
     { name = "pillow" },
     { name = "pytest", specifier = ">=9" },
     { name = "pyyaml" },
     { name = "questionary" },
+    { name = "shfmt-py", specifier = ">=4.3.0" },
     { name = "typer" },
 ]
 test-llm = [
@@ -618,6 +626,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/28/30/879570ecf82574eaea77c5eb10309f4b630dece5f2a556e9814a90ba3f2d/jiter-0.17.0-graalpy312-graalpy250_312_native-macosx_11_0_arm64.whl", hash = "sha256:40d2c240f8f80b5b0f201b29f0ae129c81448c60c772227a41747b5e0026f6a2", size = 279113, upload-time = "2026-09-12T15:14:10.117Z" },
     { url = "https://files.pythonhosted.org/packages/77/7a/1f0b8a35fbd079a4f1752c31a15dc99cf277f863747c459be0af39e900e5/jiter-0.17.0-graalpy312-graalpy250_312_native-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:3e05f5adbf68c4bd11e1610f394034d984152988e84be6f8314235ce6f2139e5", size = 303708, upload-time = "2026-09-12T15:14:11.445Z" },
     { url = "https://files.pythonhosted.org/packages/e1/8b/d76219ebdbcf3d4209d9d21a0810db4c8d0a6f88e3ee87d30bdea4e90d30/jiter-0.17.0-graalpy312-graalpy250_312_native-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:d2c0bf24c72fd0491405dce5d40194f2070e9021ce648c1a1d46234b93d848ff", size = 307147, upload-time = "2026-09-12T15:14:12.897Z" },
+]
+
+[[package]]
+name = "json5"
+version = "0.17.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/16/1f/58a4d7ee466f81bc3c7337036380fc6d49de3afb7855d74f8121b1e89b32/json5-0.17.3.tar.gz", hash = "sha256:8d0278ad34ebaa9c3af76d9519274811830224a2d1cd5af156dbd067f461b8a4", size = 54234, upload-time = "2026-10-09T21:19:28.335Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ae/39/e689b616c4279a821d5842a8a85c1874540f8d58e35028df93f2182120c2/json5-0.17.3-py3-none-any.whl", hash = "sha256:2c8b22a893c35cd6a3c5ccbf1dd1c7d02c25dc1b5897fea658f9bf08c2e05f9a", size = 34809, upload-time = "2026-10-09T21:19:27.357Z" },
 ]
 
 [[package]]
@@ -1301,6 +1318,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/58/15/8b3609fd3830ef7b27b655beb4b4e9c62313a4e8da8c676e142cc210d58e/shellingham-1.5.4.tar.gz", hash = "sha256:8dbca0739d487e5bd35ab3ca4b36e11c4078f3a234bfce294b0a0291363404de", size = 10310, upload-time = "2023-10-24T04:13:40.426Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl", hash = "sha256:7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686", size = 9755, upload-time = "2023-10-24T04:13:38.866Z" },
+]
+
+[[package]]
+name = "shfmt-py"
+version = "4.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/5e/3121a3f4232a7d1177a844395d28b3ad63a2f96261141da37ed17b2e4f8e/shfmt_py-4.3.0.tar.gz", hash = "sha256:a4b8d7f7deed0e20d06307662152a870334233fbcbe34c7886cc8ec99e98964d", size = 32498, upload-time = "2026-12-08T11:23:04.949Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1e/37/6dff07812b64d9b7e4dea498bda0e5db34e40fb345fbcee4c3bf4129389e/shfmt_py-4.3.0-py2.py3-none-macosx_10_9_x86_64.whl", hash = "sha256:7766b7e9dae52e535430d3a2fdd8ed2dbf396a780b3d7b180dbdbf9c9e83bbf8", size = 1605035, upload-time = "2026-12-08T11:22:57.877Z" },
+    { url = "https://files.pythonhosted.org/packages/05/d4/3bb1165de812360d1a428a7cc21379c89433c2287a103d496f02ea71163d/shfmt_py-4.3.0-py2.py3-none-macosx_11_0_arm64.whl", hash = "sha256:eb113259137200951451be2cb09fb1d637f9c8dbfcb4465f685a608eefbab805", size = 1470130, upload-time = "2026-12-08T11:22:59.313Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/c6/76cba5a77f6179fdfc9ff4e98737e0ef5442a08d19b9a809601f88e78847/shfmt_py-4.3.0-py2.py3-none-manylinux2014_aarch64.whl", hash = "sha256:bba8946c770183492c994a5264d4f514e02b1d37b0d2e80fceb53341ac0e0813", size = 1444145, upload-time = "2026-12-08T11:23:00.616Z" },
+    { url = "https://files.pythonhosted.org/packages/71/b6/8ecf663425172f937011719209fa91416e9d7a3c3fa05698e8e39a83f42b/shfmt_py-4.3.0-py2.py3-none-manylinux2014_x86_64.whl", hash = "sha256:030c3cb46b7ed3a03245b926d39b1bd481ae47e88596619c60708c0cf4fdcda8", size = 1609769, upload-time = "2026-12-08T11:23:01.857Z" },
 ]
 
 [[package]]

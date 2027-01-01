@@ -3,6 +3,11 @@ id: DOT-529
 title: deb822 check-mode on library-less hosts, and docker parity
 status: To Do
 created_date: 2026-12-28 10:57
+orchestration:
+  status_key: inprogress
+  version: 3
+  lease_owner: opencode-ses_d3a51d9a-pop-os
+  lease_expires_at: '2027-01-01T08:27:42.915171Z'
 ---
 
 ## Description
@@ -56,6 +61,16 @@ Constraints:
 
 <!-- SECTION:IMPLEMENTATION_NOTES:BEGIN -->
 
+Claimed 2026-12-30 06:42Z by opencode session ses_d3a51d9a (actor
+opencode-ses_d3a51d9a-pop-os) on pop-os: owns the implementation in worktree
+`.worktrees/backlog-DOT-529` on branch `backlog-DOT-529` (adopted clean — the
+record PR's worktree, no unique commits). Lease TTL is 1h and agents cannot
+push main, so this claim commit is PUSH-PENDING: it exists only on pop-os
+local main until the author pushes. Router/handoff:
+`/home/bdavis/.cache/tmp/opencode/HANDOFF-deb822-chain-2026-12-30.md`.
+DOT-509 (the shared macro) stays blocked until this task is Done — the
+chain handoff's "DOT-509 eligible" line was stale on this point.
+
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
@@ -69,3 +84,64 @@ Constraints:
 <!-- DOD:BEGIN -->
 
 <!-- DOD:END -->
+
+## Run History
+
+<!-- SECTION:RUN_HISTORY:BEGIN -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-d7e04b53b6784eb9bd6402c3aeb91f17
+type: claim_task
+actor: opencode-ses_d3a51d9a-pop-os
+timestamp: '2026-12-30T06:42:42.680953Z'
+result: succeeded
+task_id: DOT-529
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '3600'
+```
+
+Own the deb822 chain handoff: DOT-529 implementation (docker/mise deb822 parity) in worktree .worktrees/backlog-DOT-529 on branch backlog-DOT-529; DOT-509 stays blocked until this closes
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-f6d2387076b64c48b63d238f8e9f0d2f
+type: release_task
+actor: opencode-ses_d3a51d9a-pop-os
+timestamp: '2027-01-01T06:27:42.221978Z'
+result: succeeded
+task_id: DOT-529
+from_status: inprogress
+to_status: todo
+```
+
+lease lapsed 2026-12-30 during the worktree-reap incident; re-claiming to finish the branch push and PR
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- RUN_HISTORY_ENTRY:BEGIN -->
+
+```yaml
+event_id: run-42a53b5c135044118615b392da039fb4
+type: claim_task
+actor: opencode-ses_d3a51d9a-pop-os
+timestamp: '2027-01-01T06:27:42.915227Z'
+result: succeeded
+task_id: DOT-529
+from_status: todo
+to_status: inprogress
+metadata:
+  lease_ttl_seconds: '7200'
+```
+
+re-claim: implementation complete on branch backlog-DOT-529; finishing push + PR — claim push-pending on bdavis@pop-os: this v3 (two-hour) lease is committed locally and awaits the author's push, distinct from the original 2026-12-30 one-hour v1 claim it re-claims; other machines cannot see it until then and must treat DOT-529 as taken by this note
+
+<!-- RUN_HISTORY_ENTRY:END -->
+
+<!-- SECTION:RUN_HISTORY:END -->
