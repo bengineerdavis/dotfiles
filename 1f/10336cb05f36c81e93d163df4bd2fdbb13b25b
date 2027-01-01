@@ -1,0 +1,25 @@
+home/dotfiles/apps/mise/tasks/install.yaml
+  s_fb73bae0701e94::t_6a625caccc9a83 31-42,51
+home/dotfiles/apps/mise/README.md
+  s_fb73bae0701e94::t_6a625caccc9a83 54-64
+home/dotfiles/apps/mise/CHANGELOG.md
+  s_fb73bae0701e94::t_6b469900d6426b 1-25
+tests/topics/test_mise_topic.py
+  s_fb73bae0701e94::t_d2aa5422f02b75 1-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1f10336cb05f36c81e93d163df4bd2fdbb13b25b",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
