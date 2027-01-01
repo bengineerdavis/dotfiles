@@ -60,13 +60,20 @@ this work):
   `--check` still runs `get_url` and fails; the icon cleanup remains
   ineffective and recorded-data-home teardown coverage is missing; the
   branch review (job 1806, verdict F) additionally reports an unquoted `Exec`
-  line, its queue-prose findings owned by their tasks. Resolution order for
-  this task: (1) 1931's code fix — stat `orca_install_path | dirname` and
+  line — the concrete launcher failure is a space-containing install path,
+  where the desktop entry parses only the first path segment as the
+  executable; its queue-prose findings are owned by their tasks. Resolution
+  order for this task, and NO step advances while any enumerated review
+  lacks a recorded disposition: (1) 1931's code fix — stat
+  `orca_install_path | dirname` and
   use that result for both the guard and the debug output, preserving normal
   installs and existing-parent checks, plus a split-directory regression
-  case; (2) the icon-cleanup and data-home teardown findings — fix or record
-  named follow-ups; (3) close 1793/1796 with comments naming the fixing
-  commits or invalidating the findings; (4) only then sync main, rebase the
+  case; (2) 1806's desktop-entry fix —
+  quote/escape the Exec line for space-containing paths with a regression
+  case, plus the icon-cleanup and data-home teardown findings — fix or record
+  named blocking follow-ups; (3) close 1793, 1796, 1806, and 1931
+  each with comments naming their fixing commits or invalidating the
+  findings; (4) only then sync main, rebase the
   branch, push, open the PR (body at
   ~/.cache/tmp/opencode/orca-pr-body.md), review, merge. Agents are
   push-denied; the push is author-tier. scripts/check_roborev_open.py
