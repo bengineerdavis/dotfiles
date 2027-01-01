@@ -1,0 +1,19 @@
+"backlog/tasks/dot-438 - Remove-the-stale-unmanaged-dotfiles-files-that-shadow-16-topics-role-entries.md"
+  s_42e85e1244790e::t_cdbfce1650b8c2 4,46-49,55-84,91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f1dc2f11bbca9c7c911626bed5e826e70d568d9f",
+  "prompts": {},
+  "sessions": {
+    "s_42e85e1244790e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e3f0e8033ffeVSMDwgEjmG4RHv",
+        "model": "~deepseek/deepseek-flash-latest"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
