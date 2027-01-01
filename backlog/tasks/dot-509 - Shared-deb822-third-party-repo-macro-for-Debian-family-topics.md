@@ -12,9 +12,10 @@ created_date: 2026-12-27 16:13
 <!-- SECTION:DESCRIPTION:BEGIN -->
 
 Third-party apt repos are hand-written per topic today — docker and mise each
-carry their own deb822 block (keyring fetch, dearmor, 0644 mode, source add,
-and teardown of source + keyring + legacy files), and the git PPA block
-(DOT-508) will be a third copy. The author wants one reusable macro that new
+carry their own deb822 block (keyring fetch, dearmor, 0644 mode, source add);
+docker tears its source down with plain file (DOT-529), mise has no repo
+teardown yet (DOT-529 deferred it here), and the git PPA block (DOT-508) is
+the reference implementation. The author wants one reusable macro that new
 and existing topics share, working across Debian, Ubuntu, and their flavors.
 
 Ship:
