@@ -1,0 +1,20 @@
+"backlog/tasks/dot-544 - Triage-apps-apt-cache-update-failure-audiobookshelf-PPA-release-info-change.md"
+  s_e44b23b991bf9a::t_4a8944cb452456 7,9,20,47,51,53,57,64-69,79,81,85,87,89,102,104,106
+  s_e44b23b991bf9a::t_deba0c661d1858 10-14,83-84,86,88,90-101,103,105,107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b834d9157955a75d598e612691d79664ae0f25fe",
+  "prompts": {},
+  "sessions": {
+    "s_e44b23b991bf9a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2dd25b57ffeS1aBZ6aMzWDI3R",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
