@@ -1,0 +1,19 @@
+"backlog/decisions/decision-12 - One-task-one-branch-one-worktree-sessions-drive-worktrees-through-worktrunk.md"
+  s_bf8ca303d89eda::t_d4bdc1b3ed3ec5 41-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a032fcf1fe00e977af2fc17ca35b034838054ded",
+  "prompts": {},
+  "sessions": {
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
