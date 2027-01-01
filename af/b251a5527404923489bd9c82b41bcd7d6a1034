@@ -1,0 +1,14 @@
+"backlog/tasks/dot-544 - Triage-apps-apt-cache-update-failure-audiobookshelf-PPA-release-info-change.md"
+  h_3789f648fd203c 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "afb251a5527404923489bd9c82b41bcd7d6a1034",
+  "prompts": {},
+  "humans": {
+    "h_3789f648fd203c": {
+      "author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
