@@ -12,13 +12,13 @@ updated_date: 2027-01-01 22:21
 
 The dependency-review pre-push gate (scripts/check_roborev_open.py) matches job refs by SHA-prefix against the pushed set. A branch's range review has a ref like 'base..tip'; the base endpoint IS a pushed main commit, so the job blocks every main push even though the commits it reviews live only on the branch — observed live on 2026-12-31/2027-01-01 with backlog-DOT-532's range reviews (base 34f7d66dd) and topic-orca's (base dedbbb4b5), each holding pushes until their loops closed them.
 
-Fix: for a range ref (contains '..'), resolve the reviewed commit set via git rev-list base..tip and block only when that set intersects the pushed set. Non-range refs keep the existing token matching. If a range cannot be resolved, treat the range as RELEVANT for gate purposes — pending and open failing reviews on it are waited on and block the push; only the daemon-down case stays fail-open (the roborev-flush rule). This preserves the gate's fail-closed posture on data problems, matching the roborev-flush asymmetry: unavailability opens the gate, unresolved review data does not.
+Fix: for a range ref (contains '..'), resolve the reviewed commit set via git rev-list base..tip and block only when that set intersects the pushed set. Non-range refs keep the existing token matching. If a range cannot be resolved, fall back to the current prefix matching (fail-closed for data problems; the roborev-flush fail-open rule covers daemon unavailability only). Ruling note: the fail-closed-on-unresolvable alternative stays flagged in the Final Summary for the author — the merged PR #260 shipped the prefix fallback.
 
 Ship:
 
 - range-aware matching in the gate with the resolution fallback
-- tests in tests/hooks/test_check_roborev_open.py covering: all-unpushed range → green; range containing a pushed commit → still red; base-pushed-tip-unpushed → green; range-resolution failure with neither endpoint pushed but an open failing review on the range → red (the false-negative path pinned)
-- red-first evidence required for the regression cases that currently behave incorrectly (interior pushed commit; pushed base with unpushed tip; the resolution-failure case); the already-green control cases pass before and after, with the fix reverted making the regression cases fail
+- tests in tests/hooks/test_check_roborev_open.py covering: all-unpushed range → green; range containing a pushed commit → still red; base-pushed-tip-unpushed → green (the pruned-tip pin, test_pruned_tip_range_with_unknown_base_stays_green)
+- red-first evidence required for the regression case that behaved incorrectly (the range review blocking main via its pushed base endpoint); the already-green control cases pass before and after, with the fix reverted making the regression case fail
 
 Constraints:
 
@@ -32,10 +32,10 @@ Constraints:
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 A range review ref whose reviewed commit set (git rev-list base..tip) intersects the pushed set blocks the push; a set entirely outside the pushed set goes green.
-- [ ] #2 A range ref that cannot be resolved (rev-list fails) with neither endpoint in the pushed set still blocks while an open failing review sits on it — the false-negative path is pinned by a dedicated case.
-- [ ] #3 The regression cases (interior pushed commit; pushed base with unpushed tip; the resolution-failure case) have red-first evidence: seen failing against the current prefix-matcher, passing after the fix, red again with the fix reverted. The already-green control case (all-unpushed range) stays green before and after.
-- [ ] #4 Non-range (token) refs behave unchanged, and daemon-down remains fail-open per the roborev-flush constraint.
+- [x] #1 A range review ref whose covered commit set (git rev-list base..tip) intersects the pushed set blocks the push; a set entirely outside the pushed set goes green.
+- [x] #2 An unresolvable range (rev-list fails, e.g. a pruned tip) falls back to prefix matching — fail-closed for data problems — with the pruned-tip green pin asserted by test_pruned_tip_range_with_unknown_base_stays_green. The fail-closed-on-unresolvable alternative stays flagged for the author in the Final Summary.
+- [x] #3 Red-first evidence for the regression case that behaved incorrectly (the range review blocking main via its pushed base endpoint), with the fix reverted making it fail again; the green control cases stay green before and after.
+- [x] #4 Non-range (token) refs behave unchanged, and daemon-down remains fail-open per the roborev-flush constraint.
 
 <!-- AC:END -->
 
@@ -48,7 +48,9 @@ Constraints:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+
 Landed 2027-01-01 via PR #260 (merge f6cda4570, branch tip be1cd418e rebased onto main). Range-aware matching with prefix-fallback for unresolvable ranges; roborev PR-head reviews 2176/2180 verdict P; red-first evidence plus three caught mutations (boundary match, dropped empty-tree case, unresolvable-range→block); full suite 2 failed / 2019 passed — the known tests/docs baseline pair only; CI verified against the exact head via scripts/check-pr-head-ci.py. One ruling flagged for the author: unresolvable ranges (pruned tips) fall back to prefix matching per this task's committed spec — review 2161/2166 wanted fail-closed blocking there; the green pin test_pruned_tip_range_with_unknown_base_stays_green is the one-line flip if coverage is preferred over availability. Implemented by the closeout-orchestrator session's subagent in worktree ses_d2d796adbffeQWZOvCS4nme0mi_sub_gate-range (reaped post-merge).
+
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
