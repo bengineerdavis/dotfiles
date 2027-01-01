@@ -3,6 +3,8 @@ id: DOT-542
 title: Add a debian-lima molecule scenario for apps/orca (class 9 VM e2e)
 status: To Do
 created_date: 2027-01-01 05:34
+dependencies:
+  - DOT-535
 ---
 
 ## Description
