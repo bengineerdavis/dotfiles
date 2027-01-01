@@ -57,8 +57,12 @@ Shipped:
 - No chezmoi source change needed: the source config already lacks the
   block, which IS the discard decision's source state.
 
-Pending: AC #3 — author applies (the apply that deletes the live-only block
-is the intended outcome, not loss), then czd on the target exits 0.
+COMPLETED (supersedes the earlier pending note — roborev 2112/2113): the
+author-approved apply ran 2027-01-01, deleting the live-only block (the
+intended outcome, not loss) and landing DOT-410's shim-form dotagents
+tasks; czd on the target exits 0. AC #2's discard branch (block gone from
+the live config AND workflow documented) was fully satisfied only after
+that apply — the checklist above records the final state.
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
 ## Final Summary
