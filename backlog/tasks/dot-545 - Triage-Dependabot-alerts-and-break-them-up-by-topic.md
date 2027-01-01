@@ -1,8 +1,9 @@
 ---
 id: DOT-545
 title: Triage Dependabot alerts and break them up by topic
-status: To Do
+status: Done
 created_date: 2027-01-01 17:25
+updated_date: 2027-01-01
 ---
 
 ## Description
@@ -44,7 +45,7 @@ Directed by the author 2027-01-01: this task evaluates and breaks down by topic;
 
 ## Triage evidence — 2027-01-01
 
-Live count measured with the AC's own command: `gh api "repos/bengineerdavis/dotfiles/dependabot/dependabot alerts?state=open" --paginate --jq 'length'` → **47** (re-verified mid-triage while composing the table: 47 again). Severity rollup: 5 critical, 24 high, 17 moderate, 1 low — matching the banner DOT-529 reported. Entry path for every alert is `uv.lock` → **Python tooling** (no payload or CI-workflow manifests carry vulnerable pins; the repo's GitHub workflows contain no dependency installs of these packages).
+Live count measured with the AC's own command: `gh api "repos/bengineerdavis/dotfiles/dependabot/alerts?state=open" --paginate --jq 'length'` → **47** (re-verified mid-triage while composing the table: 47 again). Severity rollup: 5 critical, 24 high, 17 moderate, 1 low — matching the banner DOT-529 reported. Entry path for every alert is `uv.lock` → **Python tooling** (no payload or CI-workflow manifests carry vulnerable pins; the repo's GitHub workflows contain no dependency installs of these packages).
 
 ## Alert-by-alert triage (47 rows = 47 live alerts)
 
@@ -127,7 +128,7 @@ DOT-548, DOT-549, DOT-550 (each committed separately per queue carve-out), plus 
 
 **Done 2027-01-01.** Triage record for all Dependabot alerts, closed in one session.
 
-- **Verified alert count: 47 open** — `gh api "repos/bengineerdavis/dotfiles/dependabot/dependabot/alerts?state=open" --paginate --jq 'length'` returned 47 at triage start and again at table composition (AC #2's evidence, live API, not the push banner).
+- **Verified alert count: 47 open** — `gh api "repos/bengineerdavis/dotfiles/dependabot/alerts?state=open" --paginate --jq 'length'` returned 47 at triage start and again at table composition (AC #2's evidence, live API, not the push banner).
 - The table above carries **one row per alert (47 rows), each naming dependency, severity (5 critical / 24 high / 17 moderate / 1 low), GHSA+CVE advisory, vulnerable range → first patched version, entry path (all Python tooling via `uv.lock`; zero payload or CI-workflow entries), reachability in this repo's use, and owning topic**.
 - **Topic mapping (AC #3): zero unassigned.** All 47 alerts sit in `uv.lock`; every flagged dependency maps to exactly one owning topic, `uv` (Python toolchain, `home/dotfiles/apps/uv/`), the topic whose registered concern covers pyproject.toml/uv.lock per its topic.yml and docs/PYTHON.md. No other topic claims any of them.
 - **Dispositions (AC #4):** 46 fix-now → queued tasks **DOT-548** (pillow →13.0.0, 43 alerts), **DOT-549** (wcmatch →≥13.0.0, alerts #46/#48), **DOT-550** (setuptools →≥84.1.0, alert #40); 1 upgrade-wait → **decision-13** (alert #47, GHSA-rr9w-vmjp-9cg9: `first_patched_version` null, no Pillow release clears it). No wontfix dispositions were taken, so no wontfix decision exists.

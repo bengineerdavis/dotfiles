@@ -25,12 +25,14 @@ explained open alert. When a Pillow release above 13.0.0 lands, DOT-548's
 follow-up (or the next triage pass) closes #47 by re-locking — no separate
 work item is queued for it, because the action is "wait for upstream."
 
-Reachability context for the record: the vulnerable path is exercised in
-this repo only by dev tooling — `tests/ollama_evals` imports PIL at module
-level and the deployed eval renderer `home/dotfiles/apps/ollama/files/executable_ollama-evals`
-uses `Image`/`ImageDraw`/`ImageFont` on locally generated images. No
-untrusted image input reaches the flagged code, so the residual risk while
-waiting is negligible.
+Reachability context for the record: the vulnerable path is NOT exercised in
+this repo. The advisory's affected API is `PIL.ImageMath`, which has zero uses
+across `home/dotfiles`, `home/bin`, `tests`, and `tools` (grep-verified) — the
+renderer `home/dotfiles/apps/ollama/files/executable_ollama-evals` imports
+`Image`/`ImageDraw`/`ImageFont` and works on locally generated images, but
+generic Pillow imports do not establish reachability of an ImageMath advisory.
+The residual risk while waiting is negligible, and the upgrade remains
+verification-only rather than exposure-driven.
 
 ## Consequences
 
