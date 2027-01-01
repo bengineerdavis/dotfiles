@@ -8,6 +8,7 @@ created_date: 2027-01-01 17:25
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 GitHub reported 47 Dependabot vulnerabilities on the default branch (5 critical, 24 high, 17 moderate, 1 low) when branch backlog-DOT-529 pushed 2027-01-01; no record shows the alerts triaged, and the flagged dependencies span several owners.
 
 Ship:
@@ -23,14 +24,18 @@ Constraints:
 - counts come from the live alerts API at triage time, not from the 2027-01-01 push banner
 
 Directed by the author 2027-01-01: this task evaluates and breaks down by topic; fixes land as follow-up tasks.
+
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [ ] #1 Every open Dependabot alert has a triage row naming the dependency, severity, entry path, and reachability.
 - [ ] #2 The triage row count equals the live open-alert count: gh api 'repos/bengineerdavis/dotfiles/dependabot/alerts?state=open' --paginate --jq 'length'.
 - [ ] #3 Every flagged dependency maps to exactly one owning topic per docs/TOPICS.md, and the breakdown lists zero unassigned dependencies.
-- [ ] #4 Every alert carries a disposition, and every fix-now disposition has either a queued backlog task or a recorded decision in backlog/decisions/.
+- [ ] #4 Every alert carries a disposition; every fix-now disposition has a queued backlog task (not merely a recorded decision), and every wontfix disposition has its recorded decision in backlog/decisions/.
+
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -46,5 +51,7 @@ Directed by the author 2027-01-01: this task evaluates and breaks down by topic;
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
+
 <!-- DOD:BEGIN -->
+
 <!-- DOD:END -->
