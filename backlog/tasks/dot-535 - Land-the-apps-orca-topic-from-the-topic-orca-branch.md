@@ -52,15 +52,26 @@ this work):
   byte-identical to fresh extraction, desktop-file-validate PASS, idempotent
   re-run changed=0, teardown reversal (artifacts gone, ~/.config/orca user
   data preserved and reported), reinstall on a newer upstream release.
-- Every per-commit roborev review (1782–1803) is answered and closed; the
-  branch review (job 1806, verdict F) findings on queue prose are owned by
-  their tasks; the one topic-code finding (check-mode fresh dir) is fixed by
-  284b0f50a with a mutation-proven regression suite.
-- Remaining for this task: sync main (origin/main moved; local main was 33
-  commits ahead on 2026-12-31 — pull --rebase first), rebase/merge the branch
-  onto updated main, push, open the PR (body at
+- Per-commit roborev review status, re-measured 2026-12-31: the per-commit
+  range reviews 1793 and 1796 are still OPEN and failing; job 1931 (against
+  tip 284b0f50a) reports the check-mode fix incomplete — install.yaml stats
+  `orca_appdir` while `get_url` writes `orca_install_path`, so with an
+  existing appdir and an overridden install path under a missing parent,
+  `--check` still runs `get_url` and fails; the icon cleanup remains
+  ineffective and recorded-data-home teardown coverage is missing; the
+  branch review (job 1806, verdict F) additionally reports an unquoted `Exec`
+  line, its queue-prose findings owned by their tasks. Resolution order for
+  this task: (1) 1931's code fix — stat `orca_install_path | dirname` and
+  use that result for both the guard and the debug output, preserving normal
+  installs and existing-parent checks, plus a split-directory regression
+  case; (2) the icon-cleanup and data-home teardown findings — fix or record
+  named follow-ups; (3) close 1793/1796 with comments naming the fixing
+  commits or invalidating the findings; (4) only then sync main, rebase the
+  branch, push, open the PR (body at
   ~/.cache/tmp/opencode/orca-pr-body.md), review, merge. Agents are
-  push-denied; the push is author-tier.
+  push-denied; the push is author-tier. scripts/check_roborev_open.py
+  rejects the push while these jobs are open, and fails open when the
+  daemon is down — the review gate is not a substitute for reading them.
 - After merge: worktree cleanup per decision-12 (wtk once installed; by hand
   until then: `git worktree remove .worktrees/topic-orca` after the merge).
   Followups already queued: DOT-528 (macOS cask), DOT-542 (debian-lima
