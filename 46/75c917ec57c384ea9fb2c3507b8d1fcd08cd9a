@@ -1,0 +1,19 @@
+"backlog/tasks/dot-550 - Upgrade-setuptools-to-84.1.0-in-the-test-llm-group-1-Dependabot-alert-uv.lock.md"
+  s_004eb781168aa9::t_ef46f89606d116 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4675c917ec57c384ea9fb2c3507b8d1fcd08cd9a",
+  "prompts": {},
+  "sessions": {
+    "s_004eb781168aa9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796adbffeQWZOvCS4nme0mi",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
