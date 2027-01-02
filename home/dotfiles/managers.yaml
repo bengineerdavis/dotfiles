@@ -87,7 +87,7 @@ managers:
 
   apt_repository:
     module: ansible.builtin.deb822_repository
-    used_by: 2           # mise, docker
+    used_by: 3           # git, mise, roles/deb822_repo (docker via the macro)
     playbook_vars: []
     become: true
     upgraded_by: system_role
@@ -98,7 +98,10 @@ managers:
       nothing installs from. Prefer the vendor's official repo over a
       distro-archive fork when the two diverge (apps/docker: docker-ce from
       download.docker.com, not Ubuntu's docker.io) — the vendor build is the
-      portable one across the Debian family.
+      portable one across the Debian family. The shared macro
+      roles/deb822_repo (DOT-509) owns the pattern for topics that need only
+      the common core; apps/git's migration-specific hardening (rollback,
+      retention-aware teardown) stays in that topic until it migrates.
 
   release_artifact:
     module: ansible.builtin.get_url   # + unarchive / file

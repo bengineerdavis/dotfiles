@@ -13,6 +13,13 @@
 docker_ubuntu_family: [Ubuntu, "Pop!_OS"]
 docker_apt_distro: "{{ 'ubuntu' if ansible_facts['distribution'] in docker_ubuntu_family else 'debian' }}"
 
+# The distributions this topic serves, as a positive allow-list: the same
+# list the deb822_repo macro's guard consumes and the package-install task
+# gates on, so a host the repo is declined on never reaches an apt request
+# for packages that repo alone supplies. Linux Mint reports Mint codenames
+# and is out of scope (see the docker_apt_distro comment).
+docker_apt_distributions: [Debian, Ubuntu, "Pop!_OS"]
+
 # ansible reports the kernel arch (x86_64 / aarch64); apt repo tags are
 # amd64 / arm64.
 docker_apt_arch: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"

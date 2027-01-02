@@ -28,6 +28,16 @@ edge cases". Section names follow antsibull-changelog.
 
 ### minor_changes
 
+- 2027-01-01: the apt repository block (key fetch, dearmour, source add,
+  and the whole teardown) migrated onto the shared `roles/deb822_repo`
+  macro (DOT-509). The paths are unchanged — `docker.sources`,
+  `docker.list`, `docker.gpg`, `docker.asc` — and the behaviour matches the
+  hand-written block it replaced, with one deliberate tightening: the
+  distribution guard is now the positive allow-list the macro requires
+  (`Debian`, `Ubuntu`, `Pop!_OS`), so Linux Mint — which the vars comment
+  always declared out of scope, but which the old `os_family` gate let
+  through — is now declined explicitly. Teardown additionally sweeps the
+  dearmour's `.gpg.tmp` residue, which the hand-written block never did.
 - 2026-11-02: the topic owns its whole apt story — repo (deb822
   `/etc/apt/sources.list.d/docker.sources`), signing key
   (`/etc/apt/keyrings/docker.asc`), and packages — instead of assuming the
@@ -57,8 +67,8 @@ edge cases". Section names follow antsibull-changelog.
 
 ### known_issues
 
-- Pop!_OS reports the Ubuntu codename as `ansible_distribution_release`
+- Pop!\_OS reports the Ubuntu codename as `ansible_distribution_release`
   (`jammy` on 22.04) and this topic relies on that: Docker publishes no pop
   repo, so the Ubuntu suite is used directly — matching Docker's own install
-  docs for Pop!_OS. Linux Mint would report a Mint codename and is out of
+  docs for Pop!\_OS. Linux Mint would report a Mint codename and is out of
   scope.

@@ -1,0 +1,89 @@
+# roles/deb822_repo/defaults/main.yaml
+#
+# Defaults for the shared deb822 third-party-repo macro. A caller overrides
+# them with `vars:` on the import — see README.md for the full contract.
+#
+# Everything here is derived from the caller's repo name, so the paths the
+# macro writes are the paths a topic's own hand-written block wrote before
+# migration: migrating a topic must not rename files on hosts that already
+# have them (a renamed source or keyring orphans the old one and breaks the
+# next apt update).
+
+# ── Required from the caller (no safe default exists) ────────────────────────
+#
+# deb822_repo_name            — the source name; derives every path below
+# deb822_repo_uris            — the repo's base URI(s)
+# deb822_repo_suites          — e.g. ["{{ ansible_facts['distribution_release'] }}"]
+# deb822_repo_components      — e.g. [main]
+# deb822_repo_key_url         — where the armoured signing key downloads from
+# deb822_repo_distributions   — the positive distribution allow-list (README §
+#                               The distribution allow-list). Empty is a caller
+#                               mistake and fails loud, rather than a silent
+#                               decline-everything default.
+#
+# deb822_repo_state has NO default on purpose: an unset state fails the
+# preflight with the fix named. A default would silently invert one half —
+# `present` would let a teardown-path caller who forgot the var ADD the repo
+# during removal, and `absent` would let an install-path caller tear it down.
+
+# ── Caller-tunable ───────────────────────────────────────────────────────────
+
+# Whether the downloaded key is ASCII-armoured and must be dearmoured into a
+# binary keyring before apt can use it as Signed-By (docker: yes). A caller
+# whose keyring IS the armoured download (mise: /etc/apt/keyrings/mise.asc,
+# signed_by the .asc directly) sets this to false and the macro skips every
+# gpg task.
+#
+# The extension follows the content either way — binary keyring content
+# under .gpg, armoured content under .asc. That is the invariant the docker
+# NO_PUBKEY lesson bought (apt 2.4 loads a signed-by keyring as binary; a
+# .asc-named file holding binary content is the mismatch that produced it).
+# apt 1.4+ reads armoured .asc keyrings fine, so the no-dearmour shape is
+# content-and-extension consistent, not a latent bug.
+deb822_repo_dearmor: true
+
+# Architectures passed to deb822_repository. null omits the parameter
+# entirely (the module then writes no Architectures field — apt accepts for
+# all). docker and mise both set it; a caller whose repo serves all arches
+# leaves it null.
+deb822_repo_architectures: null
+
+# Legacy one-line sources the macro retires. Derived from the name by
+# default (<name>.list — the add-apt-repository era's naming); a caller with
+# a differently named legacy file lists it explicitly.
+deb822_repo_legacy_sources:
+  - "/etc/apt/sources.list.d/{{ deb822_repo_name }}.list"
+
+# The system keyrings dir apt's signed-by convention uses. A var rather than
+# a literal so the suite can run the whole add half hermetically — every
+# path the macro touches resolves through one and the same override point.
+deb822_repo_keyrings_dir: /etc/apt/keyrings
+
+# Where gpg is expected, for the same reason: the gpg preflight's stat must
+# not depend on the host that happens to run the suite.
+deb822_repo_gpg_bin: /usr/bin/gpg
+
+# ── Derived paths ────────────────────────────────────────────────────────────
+#
+# Every path derives from exactly two caller vars: the keyrings directory
+# and the repo name. There is deliberately no source-path override:
+# deb822_repository has no filename parameter — it writes
+# /etc/apt/sources.list.d/<name>.sources from the name, period — so an
+# overridable source path could only ever be honored by the teardown half
+# and would strand the managed source the add half actually wrote.
+
+# The keyring apt references via Signed-By. With dearmour it is the binary
+# .gpg; without, it IS the armoured download (one file, both roles). The
+# extension follows the content either way — binary keyring content under
+# .gpg, armoured content under .asc. That is the invariant the docker
+# NO_PUBKEY lesson bought (apt 2.4 loads a signed-by keyring as binary; a
+# .asc-named file holding binary content is the mismatch that produced it).
+# apt 1.4+ reads armoured .asc keyrings fine, so the no-dearmour shape is
+# content-and-extension consistent, not a latent bug.
+deb822_repo_keyring: >-
+  {{ deb822_repo_keyrings_dir }}/{{ deb822_repo_name }}{{ '.gpg' if (deb822_repo_dearmor | bool) else '.asc' }}
+
+# The armoured download's destination. With dearmour it is a separate file
+# the dearmour consumes; without, it IS the keyring (the two vars resolve to
+# the same path — see deb822_repo_keyring above).
+deb822_repo_asc: "{{ deb822_repo_keyrings_dir }}/{{ deb822_repo_name }}.asc"
