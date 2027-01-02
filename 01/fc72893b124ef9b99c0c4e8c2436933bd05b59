@@ -1,0 +1,41 @@
+home/dotfiles/apps/docker/CHANGELOG.md
+  s_fb73bae0701e94::t_c51b1b3346b0c9 31-40,70,73
+home/dotfiles/apps/docker/README.md
+  s_fb73bae0701e94::t_b57f4fd79e0c7d 8-13,21-27,29-34,38-40
+home/dotfiles/apps/docker/tasks/install.yaml
+  s_fb73bae0701e94::t_a6f80990e5c2a1 22-45,48-53,66-68
+home/dotfiles/apps/docker/tasks/remove.yaml
+  s_fb73bae0701e94::t_f23f96a493fa70 25-39
+home/dotfiles/apps/docker/vars/main.yaml
+  s_fb73bae0701e94::t_021a18fe817ec8 16-22
+home/dotfiles/managers.yaml
+  s_fb73bae0701e94::t_28faba02195bfb 90,101-104
+home/dotfiles/roles/deb822_repo/README.md
+  s_fb73bae0701e94::t_f168a4656ec5d2 1-160
+home/dotfiles/roles/deb822_repo/defaults/main.yaml
+  s_fb73bae0701e94::t_a817a5dedf8ff9 1-89
+home/dotfiles/roles/deb822_repo/tasks/main.yaml
+  s_fb73bae0701e94::t_d8c3fd145e4c59 1-504
+tests/topics/conftest.py
+  s_fb73bae0701e94::t_639ca92e4ac582 1,7-9,44-73,82-95,102-103,109-117,125,138-139
+tests/topics/test_deb822_repo_role.py
+  s_fb73bae0701e94::t_27723b7311cd3c 1-927
+tests/topics/test_docker_topic.py
+  s_fb73bae0701e94::t_ae258a62b3730c 1-18,33-34,39-48,51-52,55-106,110-113,115,119-122,125-126,128-142,148-158,161,167-168,170-190,192-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "01fc72893b124ef9b99c0c4e8c2436933bd05b59",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
