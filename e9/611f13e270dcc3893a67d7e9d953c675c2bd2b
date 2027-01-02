@@ -1,0 +1,28 @@
+"backlog/tasks/dot-555 - Extend-apt-source-audit-to-report-release-info-changes-without-counting-them-as-failures.md"
+  s_e44b23b991bf9a::t_06a066535f6b04 3,7-8,15-47,51,53,57,73,75
+  s_bf8ca303d89eda::t_879f4673ae0989 1-2,4-6,9-14,48-50,52,54-56,58-72,74,76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e9611f13e270dcc3893a67d7e9d953c675c2bd2b",
+  "prompts": {},
+  "sessions": {
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e44b23b991bf9a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2dd25b57ffeS1aBZ6aMzWDI3R",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
