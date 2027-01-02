@@ -1,0 +1,19 @@
+"backlog/completed/dot-509 - Shared-deb822-third-party-repo-macro-for-Debian-family-topics.md"
+  s_bf8ca303d89eda::t_5aa81ad27b3509 144-146,162-164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "15ba609495754dd0e4e03cce2aca23d545f87db6",
+  "prompts": {},
+  "sessions": {
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
