@@ -525,6 +525,45 @@ def test_root_inclusive_range_review_blocks_interior_push(tmp_path):
     assert "#23" in result.stderr
 
 
+def test_root_inclusive_range_review_blocks_interior_push_abbreviated_base(
+    tmp_path,
+):
+    """The abbreviated empty-tree base resolves like the full form.
+
+    Roborev emits abbreviated refs; a base spelled `4b825dc64...` must
+    still be recognized as the empty tree (the full SHA starts with the
+    abbreviation). Under prefix-fallback semantics, the exact-match
+    comparison misclassified the abbreviated form as unresolvable and
+    the tip token alone missed an interior-commit push — the reviewed
+    interior commit escaped review. Red against the exact-match
+    comparison; green with the prefix recognition.
+    """
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-b", "main")
+    for content, message in (("a\n", "c1"), ("a2\n", "c2"), ("a3\n", "c3")):
+        (repo / "a.txt").write_text(content)
+        _git(repo, "add", "a.txt")
+        _git(repo, "commit", "-m", message)
+    c1 = _git(repo, "rev-parse", "main~2")
+    c2 = _git(repo, "rev-parse", "main~")
+    c3 = _git(repo, "rev-parse", "main")
+    empty_tree = _git(repo, "hash-object", "-t", "tree", "--stdin")
+    abbreviated = empty_tree[:9]
+    # The job reviewed the abbreviated empty tree..c3 range; the push
+    # sends the interior commit c2 — in rev-list c3, missed by the tip
+    # token alone when the empty-tree case is lost.
+    result = _run(
+        tmp_path,
+        repo,
+        [_fail_job(28, f"{abbreviated}...{c3}")],
+        input_text=_push_line("main", c2, c1),
+    )
+
+    assert result.returncode == 1
+    assert "#28" in result.stderr
+
+
 def _prune_tip(repo: pathlib.Path) -> str:
     """Create a commit on main, abandon it, and gc it out of the ODB."""
     _git(repo, "commit", "--allow-empty", "-m", "to be pruned")

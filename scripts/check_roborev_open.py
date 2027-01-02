@@ -160,7 +160,7 @@ def _range_commit_set(git_ref: str) -> set[str] | None:
         return None
     base = _resolve_commit(tokens[0])
     tip = _resolve_commit(tokens[-1])
-    if base is None and tokens[0].lower() == _EMPTY_TREE_SHA:
+    if base is None and _EMPTY_TREE_SHA.startswith(tokens[0].lower()):
         if tip is None:
             return None
         revs = _git("rev-list", tip)
