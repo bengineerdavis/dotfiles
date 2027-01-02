@@ -1,0 +1,21 @@
+"backlog/tasks/dot-553 - Retro-capture-findings-from-the-DOT-509-macro-and-six-round-review-session.md"
+  s_fb73bae0701e94::t_e2ba4d8110a5a0 1-52
+"backlog/tasks/dot-552 - Make-the-pre-push-branch-review-incremental-delta-since-the-last-pass.md"
+  s_fb73bae0701e94::t_fcffdc1cf66768 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6795ebf4c66369df24557aebce270dd6ca475bc5",
+  "prompts": {},
+  "sessions": {
+    "s_fb73bae0701e94": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d3a51d9a4ffeUo3TPTDkSa7fVD",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
