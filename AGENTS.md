@@ -468,10 +468,16 @@ bought by DOT-509's four-way record conflict (2027-01-02):
   surfaces the same conflict while it is one region and one decision.
 - **A claimed task's record is edited by the claimant's stream.** Review
   responses from other sessions land in the roborev job — the durable,
-  cross-machine channel — and the claimant folds them into the record,
-  where the claim's version check guards the edit. Origin's stream
-  edited DOT-509's record directly while pop-os held the claim; the two
-  streams met only at the merge.
+  cross-machine channel — and the claimant folds them into the record.
+  The guard is the single-writer ownership rule and the active claim
+  itself, not an edit-time version check: `backlog-py`'s
+  `--expected-version` fires on claim acquisition, and `task` edit has
+  no equivalent flag (probed via `task --help` 2027-01-02), so an
+  out-of-claim record edit is guarded by review and discipline only.
+  Origin's stream edited DOT-509's record directly while pop-os held
+  the claim; the two streams met only at the merge. If edit-time
+  optimistic concurrency is wanted, that is tool support to ask for
+  upstream (the same surface DOT-553's open design question names).
 
 And when a conflict does resolve inside a merge commit, remember the
 resolution is not cherry-pickable: **a merge commit's conflict
