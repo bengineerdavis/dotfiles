@@ -22,38 +22,18 @@
   become: true
   when: ansible_facts['os_family'] == 'Debian'
 
-- name: "Docker (Debian): drop Docker's official apt repository"
-  # A plain file removal, not the deb822 module: teardown must not need the
-  # Python `debian` library installed on demand (an apt operation that can
-  # fail) — a broken or unreachable repository is a normal reason to tear it
-  # down, and the removal must be offline-capable and dependency-free (the
-  # git topic's teardown doctrine, roborev job 1740). The managed source's
-  # path is deterministic: the module writes
-  # /etc/apt/sources.list.d/<name>.sources and this topic's name is docker
-  # (the path this topic's changelog has recorded since 2026-11-02).
-  ansible.builtin.file:
-    path: /etc/apt/sources.list.d/docker.sources
-    state: absent
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-
-- name: "Docker (Debian): drop legacy one-line source if present"
-  ansible.builtin.file:
-    path: /etc/apt/sources.list.d/docker.list
-    state: absent
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-
-- name: "Docker (Debian): remove Docker's official signing key"
-  ansible.builtin.file:
-    path: /etc/apt/keyrings/docker.gpg
-    state: absent
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-
-- name: "Docker (Debian): remove the armoured key download if present"
-  ansible.builtin.file:
-    path: /etc/apt/keyrings/docker.asc
-    state: absent
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
+- name: "Docker (Debian): tear down Docker's official apt repository via the shared macro"
+  # roles/deb822_repo's absent half drops the managed docker.sources, the
+  # legacy docker.list, and the keyring files (docker.gpg, the armoured
+  # docker.asc download, and the dearmour's .gpg.tmp residue — that last one
+  # the hand-written block below never swept). Plain file removal throughout:
+  # offline and dependency-free, so a broken or unreachable repository never
+  # blocks its own removal (roborev job 1740). The allow-list gates the add
+  # half only — teardown runs on every Debian-family host so it can clean up
+  # what an older allow-list or the pre-migration block left behind.
+  ansible.builtin.import_role:
+    name: "roles/deb822_repo"
+  vars:
+    deb822_repo_name: docker
+    deb822_repo_distributions: "{{ docker_apt_distributions }}"
+    deb822_repo_state: absent

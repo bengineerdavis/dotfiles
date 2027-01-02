@@ -19,144 +19,38 @@
 # requires (>= 2.32.2). docker-buildx-plugin ships only from this repo.
 # docker-ce-rootless-extras is only a Recommends of docker-ce — named
 # explicitly so rootless mode is present even with Install-Recommends off.
-- name: "Docker (Debian): ensure apt keyrings dir"
-  ansible.builtin.file:
-    path: /etc/apt/keyrings
-    state: directory
-    mode: "0755"
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-
-- name: "Docker (Debian): add Docker's official signing key"
-  # Docker serves an ASCII-armoured key at .../gpg. apt 2.4 loads a
-  # `signed-by` keyring as BINARY, and a `.asc`-named file holding armoured
-  # (or, after the keyring-repair helper runs, binary) content is the exact
-  # mismatch that made apt report NO_PUBKEY while gpgv verified the same
-  # InRelease fine — measured 2026-11-08. Download the armoured key to a
-  # temp name, then dearmour it into a `.gpg` file so the extension matches
-  # the binary content.
-  ansible.builtin.get_url:
-    url: "https://download.docker.com/linux/{{ docker_apt_distro }}/gpg"
-    dest: /etc/apt/keyrings/docker.asc
-    mode: "0644"
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-  register: docker_key_download
-
-- name: "Docker (Debian): check whether the binary key already exists"
-  ansible.builtin.stat:
-    path: /etc/apt/keyrings/docker.gpg
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-  register: docker_gpg_present
-
-- name: "Docker (Debian): check gpg is available"
-  # gpg is provided by the apt topic's prerequisites (gnupg), which runs
-  # first in the pkg-manager tier. A scoped `run-role.sh docker` has no such
-  # guarantee, so preflight it and fail before the dearmour command with the
-  # fix named — a bare command on a missing gpg fails with a generic
-  # "Error executing command" and never reaches the explanatory task.
-  ansible.builtin.stat:
-    path: /usr/bin/gpg
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-  register: docker_gpg_bin
-
-- name: "Docker (Debian): fail with the fix if gpg is missing"
-  # Only fail when the dearmour command would actually run: a converged host
-  # with docker.gpg present and an unchanged download skips dearmour, so a
-  # missing gpg there is not a problem and must not fail the role.
-  ansible.builtin.fail:
-    msg: >-
-      Docker's key dearmour needs gpg, which the apt topic installs
-      (gnupg). Run the apt topic first, or `sudo apt-get install -y gnupg`.
-  when:
-    - ansible_facts['os_family'] == 'Debian'
-    - not docker_gpg_bin.stat.exists
-    - docker_key_download is changed or not docker_gpg_present.stat.exists
-
-- name: "Docker (Debian): dearmour the signing key to a binary .gpg"
-  # Dearmour into a temp file, then move it over docker.gpg only on success:
-  # gpg truncates its --output before parsing, so a bad armoured input (e.g. an
-  # HTML error served with HTTP 200) would zero an existing good key. The temp
-  # file keeps the live key intact on failure.
-  ansible.builtin.command:
-    cmd: "gpg --dearmor --yes --output /etc/apt/keyrings/docker.gpg.tmp /etc/apt/keyrings/docker.asc"
-  become: true
-  when:
-    - ansible_facts['os_family'] == 'Debian'
-    - docker_key_download is changed or not docker_gpg_present.stat.exists
-  changed_when: docker_key_download is changed or not docker_gpg_present.stat.exists
-
-- name: "Docker (Debian): move the dearmoured key into place"
-  ansible.builtin.command:
-    cmd: "mv /etc/apt/keyrings/docker.gpg.tmp /etc/apt/keyrings/docker.gpg"
-  become: true
-  when:
-    - ansible_facts['os_family'] == 'Debian'
-    - docker_key_download is changed or not docker_gpg_present.stat.exists
-
-- name: "Docker (Debian): re-check the binary key exists"
-  # gpg may create docker.gpg with a restrictive become umask (0600), which
-  # apt's unprivileged _apt reader cannot open — NO_PUBKEY persists despite a
-  # successful dearmour. Re-stat after dearmour so a freshly created key (not
-  # present in the pre-run snapshot) still gets the mode. Match the 0644 the
-  # Python helper and the armoured download both write.
-  ansible.builtin.stat:
-    path: /etc/apt/keyrings/docker.gpg
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-  register: docker_gpg_after
-
-- name: "Docker (Debian): enforce 0644 on the binary key"
-  ansible.builtin.file:
-    path: /etc/apt/keyrings/docker.gpg
-    mode: "0644"
-  become: true
-  when:
-    - ansible_facts['os_family'] == 'Debian'
-    - docker_gpg_after.stat.exists
-
-- name: "Docker (Debian): retire legacy one-line source"
-  # Pre-managed hosts have the repo as a hand-made docker.list. The deb822
-  # source below is the same repo; if both files exist apt warns it is
-  # "configured multiple times". Absent on fresh machines, so a no-op there.
-  ansible.builtin.file:
-    path: /etc/apt/sources.list.d/docker.list
-    state: absent
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
-
-- name: "Docker (Debian): add Docker's official apt repository"
-  # The module's parser needs the Python `debian` library, absent on a
-  # minimal supported host; the pinned module installs it on demand with
-  # install_python_debian (probe-verified via ansible-doc 2026-12-31 on
-  # the pinned 2.21.5; module source re-verified 2027-01-01 on 2.22.1:
-  # default false, and the on-demand install is two apt operations —
-  # `apt update`, then `apt install python3-debian`) — without the flag
-  # the task fails
-  # before the source exists (the gap apps/git measured, roborev job 1679).
-  #
-  # Check mode is the module's fail-loud contract, documented here rather
-  # than worked around (DOT-529): install_python_debian is consulted only
-  # on the non-check-mode path, so on a library-less host a --check run
-  # fails immediately at this task and the module's own message names the
-  # fix (python3-debian, or a real run). No would-be-operation reporting
-  # is attempted; the limitation is also named in this topic's README.
-  ansible.builtin.deb822_repository:
-    name: docker
-    types: [deb]
-    uris: "https://download.docker.com/linux/{{ docker_apt_distro }}"
-    suites: ["{{ ansible_facts['distribution_release'] }}"]
-    components: [stable]
-    architectures: "{{ docker_apt_arch }}"
-    signed_by: /etc/apt/keyrings/docker.gpg
-    install_python_debian: true
-    state: present
-  become: true
-  when: ansible_facts['os_family'] == 'Debian'
+- name: "Docker (Debian): manage Docker's official apt repository via the shared macro"
+  # roles/deb822_repo owns the keyring fetch (every add-half pass, so a
+  # vendor key rotation is detected and re-dearmoured; a failed fetch is
+  # tolerated only while a usable local keyring or cached .asc exists),
+  # the dearmour into the binary docker.gpg (temp-file pattern, gpg
+  # preflighted with the fix named), the 0644 enforcement for apt's
+  # unprivileged reader, the legacy docker.list retirement, and the managed
+  # deb822 source with install_python_debian — the block this file hand-wrote
+  # until the shared macro absorbed it (DOT-509). The allow-list is docker's
+  # full family: the repo serves Debian and the Ubuntu family alike
+  # (docker_apt_distro picks the URI segment per distribution). Linux Mint
+  # stays declined, per the vars comment — its codenames match no suite this
+  # repo indexes.
+  ansible.builtin.import_role:
+    name: "roles/deb822_repo"
+  vars:
+    deb822_repo_name: docker
+    deb822_repo_uris: "https://download.docker.com/linux/{{ docker_apt_distro }}"
+    deb822_repo_suites: ["{{ ansible_facts['distribution_release'] }}"]
+    deb822_repo_components: [stable]
+    deb822_repo_architectures: "{{ docker_apt_arch }}"
+    deb822_repo_key_url: "https://download.docker.com/linux/{{ docker_apt_distro }}/gpg"
+    deb822_repo_distributions: "{{ docker_apt_distributions }}"
+    deb822_repo_state: present
 
 - name: "Install Docker engine + compose plugin via apt (Linux)"
+  # Gated on the same distribution allow-list the macro's repo guard
+  # consumes: on a host the repo is declined on (Linux Mint), the packages
+  # are declined with it — requesting docker-ce without the repository that
+  # supplies it would only fail farther from the cause (roborev finding
+  # 2165/2). Package REMOVAL keeps the broad Debian-family gate: teardown
+  # must be able to clean up what an older allow-list installed.
   ansible.builtin.apt:
     name:
       - docker-ce
@@ -169,4 +63,6 @@
     update_cache: true
     lock_timeout: "{{ docker_apt_lock_timeout }}"
   become: true
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in docker_apt_distributions

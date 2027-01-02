@@ -1,0 +1,504 @@
+# roles/deb822_repo/tasks/main.yaml
+#
+# The shared deb822 third-party-repo macro. A topic imports this file once per
+# lifecycle half and the `deb822_repo_state` var picks the half:
+#
+#   install.yaml:  import_role with deb822_repo_state: present
+#   remove.yaml:   import_role with deb822_repo_state: absent
+#
+# See README.md for the full var contract. The pattern this macro unifies is
+# apps/git's reference implementation (PR #256) at the level docker and mise
+# actually shared: keyring fetch, optional dearmour, the managed deb822
+# source, and the offline teardown of source + keyring + legacy one-line
+# files. git's migration-specific hardening (set-aside/restore around apt's
+# Signed-By conflict, retention-aware teardown, the adoption probe) stays in
+# apps/git until git itself migrates — the macro deliberately does not absorb
+# it (DOT-509).
+
+# ── Caller preflight ──────────────────────────────────────────────────────────
+# All four preflights are caller-contract checks, not host checks: they fire
+# on every host the macro is imported on, because a caller that forgets
+# these vars is broken everywhere, not only where apt runs. They run first,
+# so a failure stops the play before any guarded task evaluates its `when`.
+
+- name: "deb822_repo: fail with the fix if the state var is missing or invalid"
+  # No default exists for deb822_repo_state (see defaults/main.yaml): a wrong
+  # or missing state would otherwise skip every task silently — a teardown
+  # that adds nothing and an install that removes nothing look identical to
+  # success in the run output.
+  ansible.builtin.fail:
+    msg: >-
+      deb822_repo_state must be 'present' or 'absent' — set it on the
+      import_role call: present in the topic's install.yaml, absent in its
+      remove.yaml.
+  when: deb822_repo_state is not defined
+        or deb822_repo_state not in ['present', 'absent']
+
+- name: "deb822_repo: fail with the fix if the distribution allow-list is empty"
+  # The allow-list is positive and caller-set: the macro declines every
+  # distribution the caller does not name. An empty list would decline
+  # everywhere — every task skipped, no repo ever added, no error — which is
+  # the silent failure the preflight exists to prevent. Name the distributions
+  # this repo serves: [Debian, Ubuntu, Pop!_OS] for a whole-family vendor
+  # repo, [Ubuntu, Pop!_OS] for a PPA-style repo (whose suite codenames no
+  # Debian release and no Linux Mint release serves).
+  ansible.builtin.fail:
+    msg: >-
+      deb822_repo_distributions is empty — the macro's guard is a positive
+      allow-list, so the caller must name the distributions this repo
+      applies on (e.g. [Debian, Ubuntu, Pop!_OS]).
+  when: not (deb822_repo_distributions | default([]))
+
+- name: "deb822_repo: fail with the fix if the repo name is missing or not a slug"
+  # Both halves need the name: the add passes it to deb822_repository and
+  # the teardown derives every path from it. The name must also BE a slug
+  # (lowercase letters, digits, hyphens): the pinned module writes
+  # sources.list.d/<name.replace(' ', '-')>.sources when no legacy file
+  # exists and reuses a legacy-normalized slug when one does
+  # (deb822_repository.py: legacy_slug = lower name, [_\s]+ -> '-'), so a
+  # spaced or mixed-case name would make the add and the teardown disagree
+  # — removal would delete the keyring while leaving the module's source
+  # file behind (roborev finding 2175/1, module source probed 2027-01-01).
+  # A slug name passes both branches identically, so the derivation holds.
+  # The anchor is \Z, not $: Python's $ also matches immediately before a
+  # final newline, so a YAML block scalar ("deb822_repo_name: |") would
+  # smuggle "docker\n" past a $-anchored guard and the module's legacy-slug
+  # branch could then select a different file than the teardown derives
+  # (roborev finding 2181/1).
+  ansible.builtin.fail:
+    msg: >-
+      deb822_repo_name is required and must be a slug (lowercase letters,
+      digits, hyphens — e.g. docker, test-repo): the deb822 module names
+      the source file from it, and the teardown derives the same path — a
+      spaced or mixed-case name would make add and removal disagree.
+  when: deb822_repo_name is not defined
+        or not deb822_repo_name
+        or deb822_repo_name is not match('^[a-z0-9-]+\Z')
+
+- name: "deb822_repo: fail with the fix if the add-half vars are missing"
+  # Checked BEFORE the first state-changing task: a caller that omits a URI
+  # or suite would otherwise sail through key handling, retire the legacy
+  # one-line source, and only then fail at the deb822 task — leaving the
+  # host with its legacy source removed and no managed replacement. The
+  # absent half must not require add-only variables.
+  ansible.builtin.fail:
+    msg: >-
+      The add half requires deb822_repo_uris, deb822_repo_suites,
+      deb822_repo_components, and deb822_repo_key_url on the import_role
+      call — one of them is missing or empty.
+  when:
+    - deb822_repo_state == 'present'
+    - not (deb822_repo_uris | default(''))
+      or (deb822_repo_suites | default([])) | length == 0
+      or (deb822_repo_components | default([])) | length == 0
+      or not (deb822_repo_key_url | default(''))
+
+# ── Add (deb822_repo_state: present) ──────────────────────────────────────────
+
+- name: "deb822_repo: ensure the apt keyrings dir"
+  ansible.builtin.file:
+    path: "{{ deb822_repo_keyrings_dir }}"
+    state: directory
+    mode: "0755"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+
+- name: "deb822_repo: check whether the armoured key is downloaded"
+  ansible.builtin.stat:
+    path: "{{ deb822_repo_asc }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  register: deb822_repo_asc_present
+
+- name: "deb822_repo: check whether the keyring already exists"
+  # Both stats run on both dearmour shapes. With dearmour they are different
+  # files; without, they stat the same path twice — harmless, and it keeps
+  # the download gate below uniform instead of branching on a register that
+  # only one shape defines.
+  ansible.builtin.stat:
+    path: "{{ deb822_repo_keyring }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  register: deb822_repo_key_present
+
+- name: "deb822_repo: read the installed keyring's source checksum"
+  # The provenance file records the .asc checksum that produced the current
+  # keyring; a mismatch against the cached .asc is the durable rotation
+  # signal. Soft-failed: an absent file (a pre-migration hand-written
+  # keyring, or a first install) simply has no provenance, and
+  # failed_when: false would erase the failure state we do not need — the
+  # pending expression reads the content through | default('') instead.
+  ansible.builtin.slurp:
+    src: "{{ deb822_repo_keyring }}.src-checksum"
+  become: true
+  failed_when: false
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  register: deb822_repo_provenance
+
+- name: "deb822_repo: download the armoured signing key"
+  # Runs on EVERY add-half pass, not only when the artifacts are absent: the
+  # key URL is caller-owned and static (docker's has no fingerprint in it),
+  # so the only way a vendor signing-key ROTATION is ever seen is the fetch
+  # itself — get_url with force=false makes a conditional request (probed,
+  # roborev job 1743), reports changed when the served content differs from
+  # the cached .asc, and the dearmour guard below re-dearmours on that
+  # change. Skipping the fetch on a converged host (the shape this block
+  # shipped with) would pin the first key forever: once repository metadata
+  # is signed by the rotated key, apt update fails with NO_PUBKEY while
+  # provisioning keeps reusing the stale key.
+  #
+  # The fetch failure is soft (ignore_errors) so the guard below can decide:
+  # a key-server outage must not abort a converged host's provisioning
+  # (roborev job 1743) — but only while a usable local copy exists. With
+  # neither the keyring nor a cached .asc on disk, a failed fetch is fatal
+  # and fails loud below. ignore_errors — NOT failed_when: false, which
+  # ERASES register.failed even on a non-zero exit (probed on the installed
+  # core: rc=1, failed=False); the outage guard must read the failure.
+  ansible.builtin.get_url:
+    url: "{{ deb822_repo_key_url }}"
+    dest: "{{ deb822_repo_asc }}"
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  ignore_errors: true
+  register: deb822_repo_key_download
+
+- name: "deb822_repo: fail with the fix if the key is unfetchable with no local copy"
+  # The outage contract: a failed fetch is tolerated while the host has a
+  # usable key (the keyring, or a cached .asc the dearmour path can still
+  # consume) and fatal when it has neither — a fresh host during an outage
+  # must fail with the cause named, not silently provision without the repo
+  # and break at the package install far from the cause.
+  ansible.builtin.fail:
+    msg: >-
+      The signing key could not be fetched from {{ deb822_repo_key_url }}
+      and no local copy exists under {{ deb822_repo_keyrings_dir }} — the
+      key server may be down. Re-run provisioning when it is reachable.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_key_download is failed
+    - not deb822_repo_asc_present.stat.exists
+    - not deb822_repo_key_present.stat.exists
+
+- name: "deb822_repo: re-check the armoured key and read its checksum"
+  # Post-fetch: the download may have just replaced the .asc (a rotation),
+  # so both the existence and the checksum must be read after it — the
+  # pre-fetch stat's checksum would describe the replaced file.
+  ansible.builtin.stat:
+    path: "{{ deb822_repo_asc }}"
+    checksum_algorithm: sha1
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  register: deb822_repo_asc_after
+
+- name: "deb822_repo: settle whether the keyring must be dearmoured"
+  # The durable rotation signal is content, not a marker a later task has
+  # to write: the keyring must be (re)dearmoured whenever the cached .asc's
+  # checksum differs from the source checksum recorded for the installed
+  # keyring. This survives an interruption anywhere after the fetch — the
+  # rotated bytes are already on disk, so the rerun needs no fetch change
+  # to see the rotation (roborev finding 2188/1). A keyring with no
+  # recorded provenance (a pre-migration hand-written keyring, a first
+  # install) re-dearmours once to establish it. No .asc on disk means
+  # nothing to dearmour: the outage guard above already handled the
+  # nothing-local case, and a keyring-with-no-.asc host (a cleaned bad
+  # download during an outage) keeps its working keyring — the failed
+  # fetch is tolerated (roborev finding 2188/2). The string-boolean trap
+  # applies (set_fact renders "True"/"False") — every consumer reads it
+  # through `| bool`.
+  ansible.builtin.set_fact:
+    deb822_repo_dearmour_pending: >-
+      {{ deb822_repo_asc_after.stat.exists
+         and ((not deb822_repo_key_present.stat.exists)
+              or ((deb822_repo_provenance.content | default('')) | b64decode | trim)
+                  != deb822_repo_asc_after.stat.checksum) }}
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+
+- name: "deb822_repo: check gpg is available"
+  # gpg comes from the apt topic's prerequisites (gnupg), which runs first in
+  # the pkg-manager tier. A scoped `run-role.sh <topic>` has no such
+  # guarantee, so preflight it and fail with the fix named (apps/docker
+  # pattern).
+  ansible.builtin.stat:
+    path: "{{ deb822_repo_gpg_bin }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+  register: deb822_repo_gpg_bin_stat
+
+- name: "deb822_repo: fail with the fix if gpg is missing"
+  # Only fail when the dearmour command would actually run: a converged host
+  # with the keyring present and an unchanged download skips dearmour, so a
+  # missing gpg there is not a problem and must not fail the role.
+  ansible.builtin.fail:
+    msg: >-
+      The signing key's dearmour needs gpg, which the apt topic installs
+      (gnupg). Run the apt topic first, or `sudo apt-get install -y gnupg`.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - not deb822_repo_gpg_bin_stat.stat.exists
+    - deb822_repo_dearmour_pending | bool
+
+- name: "deb822_repo: dearmour the signing key to a binary keyring"
+  # Dearmour into a temp file, then move it over the keyring only on success:
+  # gpg truncates its --output before parsing, so a bad armoured input (e.g.
+  # an HTML error served with HTTP 200) would zero an existing good key. The
+  # temp file keeps the live key intact on failure (apps/docker pattern).
+  # The failure itself is soft (ignore_errors: true) so the recovery below
+  # can run: get_url caches the key server's response, and a bad body would
+  # otherwise sit in the .asc forever — the download skips (dest exists) and
+  # every later run re-attempts dearmouring the same bad bytes (roborev job
+  # 1708). ignore_errors — NOT failed_when: false, which ERASES
+  # register.failed even on a non-zero exit (probed on the installed core:
+  # rc=1, failed=False), so the recovery guards would never fire;
+  # ignore_errors preserves failed=True and continues the play.
+  ansible.builtin.command:
+    cmd: "gpg --dearmor --yes --output {{ deb822_repo_keyring }}.tmp {{ deb822_repo_asc }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_dearmour_pending | bool
+  changed_when: deb822_repo_dearmour_pending | bool
+  ignore_errors: true
+  register: deb822_repo_dearmour
+
+- name: "deb822_repo: move the dearmoured key into place"
+  ansible.builtin.command:
+    cmd: "mv {{ deb822_repo_keyring }}.tmp {{ deb822_repo_keyring }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_dearmour_pending | bool
+    - deb822_repo_dearmour is not failed
+
+- name: "deb822_repo: record the installed keyring's source checksum"
+  # The provenance write is what makes the next rotation detectable: from
+  # here on, any .asc whose checksum differs from this record re-dearmours,
+  # regardless of when the fetch happened. A run interrupted between the
+  # move and this write self-heals (the stale record re-triggers one
+  # idempotent re-dearmour).
+  ansible.builtin.copy:
+    content: "{{ deb822_repo_asc_after.stat.checksum }}\n"
+    dest: "{{ deb822_repo_keyring }}.src-checksum"
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_dearmour_pending | bool
+    - deb822_repo_dearmour is not failed
+
+- name: "deb822_repo: remove an undearmourable key download"
+  # A key-server error page served with HTTP 200 is cached by get_url as the
+  # .asc; deleting it here lets the next run fetch fresh — recovery needs no
+  # manual file deletion (roborev job 1708).
+  ansible.builtin.file:
+    path: "{{ deb822_repo_asc }}"
+    state: absent
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_dearmour is failed
+
+- name: "deb822_repo: fail with the recovery named if the dearmour failed"
+  ansible.builtin.fail:
+    msg: >-
+      The downloaded signing key could not be dearmoured — the key server may
+      have served an error page with HTTP 200, which get_url cached. The
+      invalid download was removed; re-run provisioning to fetch it fresh.
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_dearmor | bool
+    - deb822_repo_dearmour is failed
+
+- name: "deb822_repo: re-check the keyring exists"
+  # The dearmour-and-move pair may have just created the keyring; the
+  # pre-run snapshot did not see it.
+  ansible.builtin.stat:
+    path: "{{ deb822_repo_keyring }}"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+  register: deb822_repo_key_after
+
+- name: "deb822_repo: enforce 0644 on the keyring"
+  # gpg may create the keyring with a restrictive become umask (0600), which
+  # apt's unprivileged _apt reader cannot open — NO_PUBKEY persists despite a
+  # successful dearmour (apps/docker, measured 2026-11-08).
+  ansible.builtin.file:
+    path: "{{ deb822_repo_keyring }}"
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+    - deb822_repo_key_after.stat.exists
+
+- name: "deb822_repo: retire the legacy one-line source files"
+  # Pre-managed hosts carry the repo as a hand-made one-line .list. The
+  # deb822 source below is the same repo; if both files exist apt warns it
+  # is "configured multiple times", and with differing Signed-By values it
+  # fails hard ("Conflicting values set for option Signed-By", measured
+  # 2026-12-28 — roborev job 1722). Retired before the managed source is
+  # added, on the add path and the teardown path alike (apps/docker's
+  # level: plain removal, no set-aside — the migration rollback around
+  # apt's hard conflict stays in apps/git until git migrates).
+  ansible.builtin.file:
+    path: "{{ deb822_repo_legacy_source }}"
+    state: absent
+  become: true
+  loop: "{{ deb822_repo_legacy_sources }}"
+  loop_control:
+    loop_var: deb822_repo_legacy_source
+    label: "{{ deb822_repo_legacy_source }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+
+- name: "deb822_repo: add the managed deb822 source"
+  # The module's parser needs the Python `debian` library, absent on a
+  # minimal supported host; the pinned module installs it on demand with
+  # install_python_debian (probe-verified via ansible-doc 2026-12-31 on the
+  # pinned 2.21.5; module source re-verified 2027-01-01 on 2.22.1: default
+  # false, and the on-demand install is two apt operations — `apt update`,
+  # then `apt install python3-debian`) — without the flag the task fails
+  # before the source exists (the gap apps/git measured, roborev job 1679).
+  #
+  # Check mode is the module's fail-loud contract, documented here rather
+  # than worked around (DOT-529): install_python_debian is consulted only on
+  # the non-check-mode path, so on a library-less host a --check run fails
+  # immediately at this task and the module's own message names the fix
+  # (python3-debian, or a real run). No would-be-operation reporting is
+  # attempted; the limitation is named in this role's README and each
+  # consumer topic's README.
+  #
+  # The macro does NOT refresh the apt cache: the caller's package-install
+  # task carries update_cache: true, which is where docker and mise do it
+  # today. Adding a refresh here would double the apt runs on every
+  # provisioning pass.
+  ansible.builtin.deb822_repository:
+    name: "{{ deb822_repo_name }}"
+    types: [deb]
+    uris: "{{ deb822_repo_uris }}"
+    suites: "{{ deb822_repo_suites }}"
+    components: "{{ deb822_repo_components }}"
+    architectures: "{{ omit if deb822_repo_architectures is none else deb822_repo_architectures }}"
+    signed_by: "{{ deb822_repo_keyring }}"
+    install_python_debian: true
+    state: present
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - ansible_facts['distribution'] in deb822_repo_distributions
+    - deb822_repo_state == 'present'
+
+# ── Remove (deb822_repo_state: absent) ────────────────────────────────────────
+# Teardown is plain file removal: it must not need the Python `debian`
+# library installed on demand (an apt operation that can fail) — a broken or
+# unreachable repository is a normal reason to tear it down, and the removal
+# must be offline-capable and dependency-free (roborev job 1740).
+#
+# The allow-list gates the ADD half only. Teardown runs on every
+# Debian-family host: it removes files, adds nothing, and must stay able to
+# clean up what an older allow-list (or a pre-migration hand-written block)
+# left behind. A narrower teardown guard would strand exactly the residue
+# teardown exists to remove.
+#
+# The caller keeps its package removal in its own remove.yaml — the macro
+# owns the repo state only, and runs after the packages are gone.
+
+- name: "deb822_repo: drop the managed source file"
+  # The module writes /etc/apt/sources.list.d/<name>.sources
+  # deterministically from the name (it has no filename parameter), so the
+  # removal targets the same derived path without the module — plain file
+  # work, offline and dependency-free (roborev job 1740).
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ deb822_repo_name }}.sources"
+    state: absent
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - deb822_repo_state == 'absent'
+
+- name: "deb822_repo: drop the legacy one-line source files"
+  ansible.builtin.file:
+    path: "{{ deb822_repo_legacy_source }}"
+    state: absent
+  become: true
+  loop: "{{ deb822_repo_legacy_sources }}"
+  loop_control:
+    loop_var: deb822_repo_legacy_source
+    label: "{{ deb822_repo_legacy_source }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - deb822_repo_state == 'absent'
+
+- name: "deb822_repo: remove the keyring files"
+  # The keyring, the armoured download, the dearmour's temp output (a
+  # failed dearmour or an interruption between dearmour and mv leaves the
+  # .tmp behind — roborev job 1733), and the source-checksum provenance
+  # that pairs the keyring with the .asc it came from. Absent files are
+  # clean no-ops, so the loop is the same for both dearmour shapes.
+  ansible.builtin.file:
+    path: "{{ deb822_repo_keyring_file }}"
+    state: absent
+  become: true
+  loop:
+    - "{{ deb822_repo_keyring }}"
+    - "{{ deb822_repo_asc }}"
+    - "{{ deb822_repo_keyring }}.tmp"
+    - "{{ deb822_repo_keyring }}.src-checksum"
+    - "{{ deb822_repo_asc }}.pending-dearmour"
+  loop_control:
+    loop_var: deb822_repo_keyring_file
+    label: "{{ deb822_repo_keyring_file }}"
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - deb822_repo_state == 'absent'
