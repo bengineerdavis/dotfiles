@@ -1,0 +1,42 @@
+scripts/check_roborev_open.py
+  s_bf8ca303d89eda::t_52c0f3427f21a4 135-146,192-196,200-201
+  s_4360d992e4ee61::t_a5af1509f99767 180
+  s_4360d992e4ee61::t_b8f769f8766e83 154,156,183,187
+  s_4360d992e4ee61::t_20724ed23f6a2f 163-171
+"backlog/tasks/dot-546 - Gate-a-branch-s-range-review-must-not-block-main-via-its-base-commit.md"
+  s_bf8ca303d89eda::t_cd78b6cbb48660 4,6,12,15,20-21,28,32,34-39,51
+  s_bf8ca303d89eda::t_dd792bb8177c1b 55,57
+tests/hooks/test_check_roborev_open.py
+  s_bf8ca303d89eda::t_6c746fc900be7d 645
+  s_4360d992e4ee61::t_eb68c815843d59 472,483-484
+  s_4360d992e4ee61::t_a02ef20b312792 473
+  s_4360d992e4ee61::t_dc4ba3327150ea 476-478
+  s_4360d992e4ee61::t_82a05a06179f73 501-503
+  s_bf8ca303d89eda::t_01339babc91ac7 529-590
+  s_4360d992e4ee61::t_9bf29035848778 602,604-608,623-624,626-632,644
+  s_4360d992e4ee61::t_aeb741299d30e6 504
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2b1e17100cbf8a5a5b96398f69f958c6a72faa43",
+  "prompts": {},
+  "sessions": {
+    "s_4360d992e4ee61": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2d796ae0ffey15wOZ2GOMyuWC",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": null
+    }
+  }
+}
