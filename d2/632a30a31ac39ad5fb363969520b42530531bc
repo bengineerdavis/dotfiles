@@ -1,0 +1,21 @@
+scripts/check_roborev_open.py
+  s_bf8ca303d89eda::t_29cb8adf00dbfe 163
+tests/hooks/test_check_roborev_open.py
+  s_bf8ca303d89eda::t_0f58057c94bb95 528-566
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d2632a30a31ac39ad5fb363969520b42530531bc",
+  "prompts": {},
+  "sessions": {
+    "s_bf8ca303d89eda": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d49c5fd53ffespvZ5dasEbMU9l",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
