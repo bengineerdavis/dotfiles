@@ -1,0 +1,29 @@
+"backlog/tasks/dot-554 - Accept-the-audiobookshelf-PPA-release-info-change-on-pop-os.md"
+  s_e44b23b991bf9a::t_d534ff9ab32b9b 1-6,9-13,22,44-46,48,50-51,53-67,69,71
+  s_e44b23b991bf9a::t_905b152c9d6a16 7-8,14,26-43,47,49,52,68,70
+  s_3902f52d4c8aa3::t_c78c896496c206 15-21,23-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8ca33ac920c34f158215ba9f74b3a2feac4cc81f",
+  "prompts": {},
+  "sessions": {
+    "s_3902f52d4c8aa3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d449c85d3ffea5iBehZLiiI3Fo",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    },
+    "s_e44b23b991bf9a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d2dd25b57ffeS1aBZ6aMzWDI3R",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Ben Davis <bengineerdavis@gmail.com>"
+    }
+  }
+}
