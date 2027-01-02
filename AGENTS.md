@@ -173,7 +173,11 @@ zsh: `for id in $ids` iterates once over the whole string, and a variable
 holding two flags passes to a command as one argument. Two loops failed
 silently this way on 2026-12-18 (an id list polled as one id; a flag pair
 rejected as an unknown flag). Write loops over explicit lists, split with
-`${=var}` when zsh is intended, or inline the arguments.
+`${=var}` when zsh is intended, or inline the arguments. Multiline
+command output captured into a variable fails the same way — measured
+again 2027-01-02, when a newline-joined path list reached `git commit -o`
+as one argument and the pathspec failed twice in a row. Never build a
+pathspec from a variable; inline the paths or loop over them explicitly.
 
 **Check the tool surface before asserting what a tool does.** A named tool in
 working memory can be stale three ways: retired (`.pre-commit-config.yaml` →
@@ -449,7 +453,45 @@ claim exists only locally.
 **Coordinate before re-cutting a fix another session may have already
 landed.** PR #251 closed byte-identical to main after a parallel session
 shipped the same content through its stream — a whole lane spent on work
-main already had (2026-12-27, DOT-503's supersession record).
+main already had (2026-12-27, DOT-503's supersession record). Measured
+again 2027-01-02: origin's queue stream and this machine's branch landed
+the same DOT-509 Description fix independently; the merge met it as a
+conflict instead of a no-op.
+
+**Prevent the record collision, then survive it.** Two practices, both
+bought by DOT-509's four-way record conflict (2027-01-02):
+
+- **Rebase onto origin/main before every push attempt once a branch has
+  survived more than one review round.** DOT-509's branch went through
+  six push rounds without rebasing; the record divergence accumulated
+  until the end-merge hit four conflicts at once. A per-round rebase
+  surfaces the same conflict while it is one region and one decision.
+- **A claimed task's record is edited by the claimant's stream.** Review
+  responses from other sessions land in the roborev job — the durable,
+  cross-machine channel — and the claimant folds them into the record.
+  The guard is the single-writer ownership rule and the active claim
+  itself, not an edit-time version check: `backlog-py`'s
+  `--expected-version` fires on claim acquisition, and `task` edit has
+  no equivalent flag (probed via `task --help` 2027-01-02), so an
+  out-of-claim record edit is guarded by review and discipline only.
+  Origin's stream edited DOT-509's record directly while pop-os held
+  the claim; the two streams met only at the merge. If edit-time
+  optimistic concurrency is wanted, that is tool support to ask for
+  upstream (the same surface DOT-553's open design question names).
+
+And when a conflict does resolve inside a merge commit, remember the
+resolution is not cherry-pickable: **a merge commit's conflict
+resolutions exist nowhere else**, so a later cherry-pick of a child
+commit silently omits them (DOT-509's completed record needed manual
+reconciliation, `972e2ba2`). Reconcile by diffing the specific files
+against the branch tip, expect `git branch -d` to refuse on
+cherry-picked twins (same patches, different SHAs — `git cherry origin/main <branch>` is the patch-equivalence check), and never assume
+a cherry-pick captured what a merge decided.
+
+**Handoff commands are paste-safe: comments above the command, never
+trailing it.** The author's shell chokes on inline `#` comments when a
+handoff block is piped through xargs (measured 2027-01-02: "unmatched
+single quote" on a command that read fine in the handoff file).
 
 **The changelog collector is a separate, narrower exception (author ruling
 2026-10-28).** After a PR merges, its default-branch workflow may push one

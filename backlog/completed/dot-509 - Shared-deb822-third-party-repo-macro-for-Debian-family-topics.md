@@ -1,7 +1,7 @@
 ---
 id: DOT-509
 title: Shared deb822 third-party-repo macro for Debian-family topics
-status: To Do
+status: Done
 dependencies:
   - DOT-529
 created_date: 2026-12-27 16:13
@@ -10,6 +10,7 @@ orchestration:
   lease_owner: opencode-ses_d3a51d9a-pop-os
   lease_expires_at: '2027-01-01T23:28:29.580167Z'
   version: 1
+updated_date: 2027-01-02 06:39
 ---
 
 ## Description
@@ -137,6 +138,30 @@ above is the probed correction to this round's finding 5.
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 
+Shipped as PR #261 (merge b3a1a0e0f96dfb78c245afbbb7aa7312fe21c00c; the
+squash-free merge carries the implementation commit c5f325f9c, five
+review-response commits 67067863c/087f4765d/a0ce2aaf/4a8bee653/0c5082658,
+the coverage commit 02e8dbf37, and the origin/main merge fd523fae9). The
+macro is `roles/deb822_repo`: one tasks file a topic imports with vars
+(name, uris, suites, components, key source, state) plus a caller-set
+positive distribution allow-list; defaults derive every path from the
+keyrings dir and the repo name (no source-path override — the module has
+no filename parameter), and the keyring extension follows the content
+(.gpg dearmoured / .asc armoured). Docker is the migrated proof consumer
+(its package install gated on the shared docker_apt_distributions list);
+managers.yaml's used_by now reads `3 # git, mise, roles/deb822_repo (docker via the macro)`. The key fetch runs every add-half pass with the
+outage contract (tolerated only with a usable local key) and
+source-checksum provenance as the durable rotation signal — the design
+six roborev review rounds drove (11 jobs answered; 24 mutations proven
+red-then-green across them; the slug contract, preflight validation, and
+the interrupted-rotation recovery each arrived as review findings with
+module-source or harness probes backing them). Verified: 33 macro/caller
+tests; the full fast suite green (2 documented baseline failures only);
+CI run 53218242696-bound — run 53218242697 success on the merged head
+fd523fae9 via check-pr-head-ci.py. mise's install path migrates in a
+follow-up slice (its remove.yaml has no repo teardown today — the macro
+makes it a two-line fix); apps/git remains a possible future consumer.
+
 <!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Definition of Done
@@ -146,8 +171,11 @@ above is the probed correction to this round's finding 5.
 <!-- DOD:END -->
 
 ## Run History
+
 <!-- SECTION:RUN_HISTORY:BEGIN -->
+
 <!-- RUN_HISTORY_ENTRY:BEGIN -->
+
 ```yaml
 event_id: run-409176b491ac4f609c60d7f1152d8725
 type: claim_task
@@ -160,6 +188,9 @@ to_status: inprogress
 metadata:
   lease_ttl_seconds: '14400'
 ```
+
 inherits the settled DOT-529 pattern; PR #259 merged c0d122317
+
 <!-- RUN_HISTORY_ENTRY:END -->
+
 <!-- SECTION:RUN_HISTORY:END -->
