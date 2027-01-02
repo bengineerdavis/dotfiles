@@ -3,7 +3,7 @@ id: DOT-509
 title: Shared deb822 third-party-repo macro for Debian-family topics
 status: Done
 dependencies:
-- DOT-529
+  - DOT-529
 created_date: 2026-12-27 16:13
 orchestration:
   status_key: inprogress
@@ -17,12 +17,16 @@ updated_date: 2027-01-02 06:39
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 
-Third-party apt repos are hand-written per topic today — docker and mise each
-carry their own deb822 block (keyring fetch, dearmor, 0644 mode, source add);
-docker tears its source down with plain file (DOT-529), mise has no repo
-teardown yet (DOT-529 deferred it here), and the git PPA block (DOT-508) is
-the reference implementation. The author wants one reusable macro that new
-and existing topics share, working across Debian, Ubuntu, and their flavors.
+Third-party apt repos were hand-written per topic — docker and mise each
+carried their own deb822 block, and the git topic (DOT-508, merged) landed
+the reference implementation. The macro below unifies the pattern; with
+docker migrated as the proof consumer, the remaining known consumer is
+mise — whose install block passes the armoured `.asc` directly as
+`signed_by` (no dearmour step; APT 1.4+ reads armoured keyrings, so that
+shape is content-and-extension consistent) and whose `remove.yaml` carries
+no repository teardown at all today. The author wants one reusable macro
+that new and existing topics share, working across Debian, Ubuntu, and
+their flavors.
 
 Ship:
 
@@ -53,8 +57,10 @@ Constraints:
 - Evidence: the changed test seen failing against a deliberately broken copy,
   with Mutation: and Failing-test: trailers.
 
-Filed at the author's request 2026-12-27; macro-first — the git PPA block
-(DOT-508) is the merged reference implementation (8cac332fc, DOT-508 done) and the first candidate macro consumer.
+Filed at the author's request 2026-12-27; macro-first. (Filing-time note,
+kept for the record: the git PPA block was named a candidate consumer
+once DOT-508 merged — it has since merged, and git remains a possible
+future macro consumer.)
 
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -62,10 +68,10 @@ Filed at the author's request 2026-12-27; macro-first — the git PPA block
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 the macro adds a caller-configured third-party apt repo (deb822 source + topic-owned keyring) idempotently on a Debian-family harness
-- [ ] #2 the guard is a caller-configured positive distribution allow-list, proven by behavioral tests: an allowed distribution (Ubuntu, Pop!\_OS) accepts a PPA-style repo while Debian and Linux Mint are declined for one — and a caller needing the whole Debian family widens the allow-list explicitly, preserving that separate scope
-- [ ] #3 teardown removes the source, the keyring, and any legacy one-line source, meeting managers.yaml's repo+keyring rule
-- [ ] #4 one existing topic (docker or mise) is migrated onto the macro as the proof consumer; the full suite passes
+- [x] #1 the macro adds a caller-configured third-party apt repo (deb822 source + topic-owned keyring) idempotently on a Debian-family harness
+- [x] #2 the guard is a caller-configured positive distribution allow-list, proven by behavioral tests: an allowed distribution (Ubuntu, Pop!\_OS) accepts a PPA-style repo while Debian and Linux Mint are declined for one — and a caller needing the whole Debian family widens the allow-list explicitly, preserving that separate scope
+- [x] #3 teardown removes the source, the keyring, and any legacy one-line source, meeting managers.yaml's repo+keyring rule
+- [x] #4 one existing topic (docker or mise) is migrated onto the macro as the proof consumer; the full suite passes
 
 <!-- AC:END -->
 
@@ -91,6 +97,40 @@ From the DOT-529 implementation and its PR #259 review (recorded 2027-01-01):
 - `home/dotfiles/managers.yaml`'s apt_repository used_by count still
   reads "2 # mise, docker" — git's PR #256 consumer is missing from the
   count (pre-existing staleness; fix alongside the migration).
+
+Implementation status (2027-01-01, this branch): shipped as
+`roles/deb822_repo` (defaults + one tasks file + README), docker migrated
+as the proof consumer per the handoff's recorded direction — docker
+exercises the dearmour path, the legacy `.list`, and both-halves teardown;
+mise's install path migrates in a follow-up slice (its `.asc` shape is
+covered by the macro's `deb822_repo_dearmor: false` tests, and its
+remove.yaml currently has no repo teardown at all — a live
+managers.yaml-doctrine gap the macro makes a two-line fix). One measured
+note: the dearmour-recovery fail task's `dearmor` gate is redundant
+defense — on the no-dearmor path the dearmour task is skipped, and a
+skipped task still DEFINES its register with `failed: false`, so
+`is failed` reads False there (probed 2027-01-01: a genuinely undefined
+register in `is failed` ERRORS the conditional instead — the two cases
+are not the same) — kept anyway as symmetric gating.
+The three facts above are all folded in: the macro carries the check-mode
+documentation with the pattern, and the used_by count now reads
+`3 # git, mise, roles/deb822_repo (docker via the macro)`.
+
+Review round (roborev 2154/2155/2165, answered on this branch): five code
+fixes — the key fetch now runs every add-half pass so a static-URL
+rotation is detected and re-dearmoured (a failed fetch is tolerated only
+while a usable local key exists, fatal otherwise); docker's
+package-install task is gated on the same `docker_apt_distributions`
+allow-list the macro consumes (Mint no longer reaches an apt request for
+packages the declined repo alone supplies); the preflights validate the
+repo name (both halves) and the add-half vars before any state change, so
+an underspecified caller no longer strands a seeded legacy source; the
+`deb822_repo_source` override is removed — the module has no filename
+parameter, so the override could only ever be honored by teardown; and
+the keyring/asc paths derive from `deb822_repo_keyrings_dir`, so one
+override relocates the key artifacts. Six further mutations (MR1–MR6)
+proven red-then-green for the new tests; the register-semantics note
+above is the probed correction to this round's finding 5.
 
 <!-- SECTION:IMPLEMENTATION_NOTES:END -->
 
